@@ -1,4 +1,3 @@
-import type { LocaleCode } from "@spree/sdk";
 import {
   canonicalizeLocale,
   matchLocale,
@@ -16,14 +15,22 @@ const MESSAGE_LOADERS = {
   en: () => import("../../messages/en.json"),
   es: () => import("../../messages/es.json"),
   fr: () => import("../../messages/fr.json"),
+  // Fallback to en.json until storefront copy is finalized and translated.
+  hu: () => import("../../messages/en.json"),
+  it: () => import("../../messages/en.json"),
+  ja: () => import("../../messages/en.json"),
+  ko: () => import("../../messages/en.json"),
   nl: () => import("../../messages/nl.json"),
   pl: () => import("../../messages/pl.json"),
-} as const satisfies Partial<
-  Record<LocaleCode, () => Promise<{ default: unknown }>>
->;
+  pt: () => import("../../messages/en.json"),
+  "pt-PT": () => import("../../messages/en.json"),
+  sv: () => import("../../messages/en.json"),
+  tr: () => import("../../messages/en.json"),
+  "zh-TW": () => import("../../messages/en.json"),
+} as const satisfies Record<string, () => Promise<{ default: unknown }>>;
 
-/** A locale the storefront has a message bundle for; always a `LocaleCode`. */
-export type SupportedLocale = keyof typeof MESSAGE_LOADERS & LocaleCode;
+/** A locale the storefront has a message bundle for. */
+export type SupportedLocale = keyof typeof MESSAGE_LOADERS;
 
 export const DEFAULT_LOCALE: SupportedLocale = "en";
 

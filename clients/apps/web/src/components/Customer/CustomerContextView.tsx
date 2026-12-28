@@ -79,7 +79,7 @@ export const CustomerContextView = ({
             {formatCurrency('statistics')(
               metrics.data?.periods[metrics.data.periods.length - 1]
                 .cumulative_revenue ?? 0,
-              'usd',
+              organization.default_presentment_currency,
             )}
           </StatisticCard>
           <StatisticCard title="First Seen">

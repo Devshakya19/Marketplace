@@ -79,7 +79,10 @@ export const TopCustomersList = ({
             }
           />
           <ToplistValue
-            value={formatCurrency('statistics')(customer.net_revenue, 'usd')}
+            value={formatCurrency('statistics')(
+              customer.net_revenue,
+              organization.default_presentment_currency,
+            )}
             caption={`${customer.order_count} ${
               customer.order_count === 1 ? 'order' : 'orders'
             }`}

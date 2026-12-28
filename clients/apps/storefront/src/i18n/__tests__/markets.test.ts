@@ -19,7 +19,7 @@ function market(overrides: Partial<Market> = {}): Market {
     tax_inclusive: false,
     default: true,
     country_codes: ["US"],
-    supported_locales: ["de", "en", "it"],
+    supported_locales: ["de", "en", "ru"],
     countries: [country("US")],
     ...overrides,
   } as Market;
@@ -64,14 +64,14 @@ describe("Market locale routes", () => {
   });
 
   it("leaves a Market without any renderable locale unroutable", () => {
-    const japan = market({
-      default_locale: "ja",
-      supported_locales: ["ja"],
-      countries: [country("JP")],
+    const russia = market({
+      default_locale: "ru",
+      supported_locales: ["ru"],
+      countries: [country("RU")],
     });
 
-    expect(getMarketLocales(japan)).toEqual([]);
-    expect(getMarketDefaultLocale(japan)).toBeUndefined();
+    expect(getMarketLocales(russia)).toEqual([]);
+    expect(getMarketDefaultLocale(russia)).toBeUndefined();
   });
 
   it("builds deduplicated country and locale targets across Markets", () => {

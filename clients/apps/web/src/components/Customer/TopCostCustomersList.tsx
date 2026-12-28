@@ -95,7 +95,10 @@ export const TopCostCustomersList = ({
             }`}
           />
           <ToplistValue
-            value={formatCurrency('subcent')(cost(stat), 'usd')}
+            value={formatCurrency('subcent')(
+              cost(stat),
+              organization.default_presentment_currency,
+            )}
             caption={`${Math.round(stat.share * 100)}% of costs`}
           />
         </ToplistItem>

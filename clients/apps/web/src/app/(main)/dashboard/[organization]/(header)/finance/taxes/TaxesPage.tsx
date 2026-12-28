@@ -221,7 +221,10 @@ export default function TaxesPage({
             label="Tax remitted by Repalis"
             value={formatCurrency('accounting')(
               summary?.tax_amount ?? 0,
-              summary?.currency ?? 'usd',
+              (summary?.tax_amount ?? 0) > 0
+                ? (summary?.currency ??
+                    organization.default_presentment_currency)
+                : organization.default_presentment_currency,
             )}
             hint="Filed and paid for you"
           />

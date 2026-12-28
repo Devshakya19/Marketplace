@@ -1,9 +1,10 @@
 import { ParsedMetricPeriod } from '@/hooks/queries'
+import { OrganizationContext } from '@/providers/maintainerOrganization'
 import { getFormattedMetricValue, getTimestampFormatter } from '@/utils/metrics'
 import { schemas } from '@repalis/client'
 import dynamic from 'next/dynamic'
 import { useTheme } from 'next-themes'
-import { Suspense, useMemo } from 'react'
+import { Suspense, useContext, useMemo } from 'react'
 import type { AxisTick } from 'recharts/types/util/types'
 
 const GenericChart = dynamic(() =>
@@ -88,9 +89,13 @@ const MetricChart = ({
       fmt(typeof value === 'string' ? new Date(value) : value)
   }, [interval])
 
+  const orgContext = useContext(OrganizationContext)
+  const currency =
+    orgContext?.organization?.default_presentment_currency ?? 'usd'
+
   const valueFormatter = useMemo(
-    () => (value: number) => getFormattedMetricValue(metric, value),
-    [metric],
+    () => (value: number) => getFormattedMetricValue(metric, value, currency),
+    [metric, currency],
   )
 
   const ticks = useMemo((): AxisTick[] | undefined => {

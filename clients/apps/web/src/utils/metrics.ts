@@ -50,12 +50,13 @@ export const parseAsISODateString = createParser({
 export const getFormattedMetricValue = (
   metric: schemas['Metric'],
   value: number,
+  currency: string = 'usd',
 ): string => {
   switch (metric.type) {
     case 'scalar':
       return formatScalar(value)
     case 'currency':
-      return formatCurrency('statistics')(value, 'usd')
+      return formatCurrency('statistics')(value, currency)
     case 'percentage':
       return formatPercentage(value)
     case 'currency_sub_cent':

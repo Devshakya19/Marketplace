@@ -16,7 +16,9 @@ import { useMemo, useState } from 'react'
 // Maximum accepted by the `/v1/customers/top` endpoint.
 const LIMIT = 50
 
-const columns: DataTableColumnDef<schemas['TopCustomer']>[] = [
+const getColumns = (
+  currency: string,
+): DataTableColumnDef<schemas['TopCustomer']>[] => [
   {
     accessorKey: 'name',
     enableSorting: false,
@@ -40,7 +42,7 @@ const columns: DataTableColumnDef<schemas['TopCustomer']>[] = [
     enableSorting: false,
     header: 'Net Revenue',
     cell: ({ getValue }) =>
-      formatCurrency('statistics')(getValue() as number, 'usd'),
+      formatCurrency('statistics')(getValue() as number, currency),
   },
 ]
 
@@ -49,6 +51,7 @@ interface TopCustomersPageProps {
 }
 
 export const TopCustomersPage = ({ organization }: TopCustomersPageProps) => {
+  const columns = getColumns(organization.default_presentment_currency)
   const router = useRouter()
   const [range, setRange] = useState<ChartRange>('30d')
   const [startDate, endDate] = useMemo(

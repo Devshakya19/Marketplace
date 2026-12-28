@@ -62,12 +62,22 @@ const AccountBalance: React.FC<AccountBalanceProps> = ({
     [_onWithdrawSuccess, refetchBalance, hidePayoutConfirmModal],
   )
 
+  const availableCurrency =
+    summary && summary.available_balance.amount > 0
+      ? summary.available_balance.currency
+      : organization.default_presentment_currency
+
   const availableBalance = summary
     ? formatCurrency('accounting')(
         summary.available_balance.amount,
-        summary.available_balance.currency,
+        availableCurrency,
       )
     : null
+
+  const creditCurrency =
+    account.credit_balance > 0
+      ? account.currency
+      : organization.default_presentment_currency
 
   return (
     <Box flexDirection={{ base: 'column', md: 'row' }} gap="2xl">
@@ -105,7 +115,10 @@ const AccountBalance: React.FC<AccountBalanceProps> = ({
         <WellContent>
           <Text variant="heading-s" loading={isLoading}>
             {summary &&
-              formatCurrency('accounting')(account.credit_balance, 'usd')}
+              formatCurrency('accounting')(
+                account.credit_balance,
+                creditCurrency,
+              )}
           </Text>
         </WellContent>
         <WellFooter className="mt-auto">

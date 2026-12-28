@@ -18,7 +18,9 @@ const LIMIT = 200
 const cost = (stat: CustomerStatItem) =>
   parseFloat(String(stat.totals?.['_cost_amount'] ?? '0'))
 
-const columns: DataTableColumnDef<CustomerStatItem>[] = [
+const getColumns = (
+  currency: string,
+): DataTableColumnDef<CustomerStatItem>[] => [
   {
     id: 'customer',
     enableSorting: false,
@@ -47,7 +49,7 @@ const columns: DataTableColumnDef<CustomerStatItem>[] = [
     enableSorting: false,
     header: 'Cost',
     cell: ({ row: { original: stat } }) =>
-      formatCurrency('subcent')(cost(stat), 'usd'),
+      formatCurrency('subcent')(cost(stat), currency),
   },
 ]
 
@@ -56,6 +58,7 @@ interface CostDriversPageProps {
 }
 
 export const CostDriversPage = ({ organization }: CostDriversPageProps) => {
+  const columns = getColumns(organization.default_presentment_currency)
   const router = useRouter()
   const [range, setRange] = useState<ChartRange>('30d')
   const [startDate, endDate] = useMemo(

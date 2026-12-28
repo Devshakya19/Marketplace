@@ -18,18 +18,18 @@ interface RevenueWidgetProps {
 const WIDGET_TITLE = 'Revenue'
 const MONTHS = 5
 
-// Whole dollars, then compact from $10K so the month labels stay narrow.
-const formatBarValue = (cents: number) => {
-  const dollars = Math.round(cents / 100)
-  return Math.abs(dollars) >= 10_000
+// Whole units, then compact from 10K so the month labels stay narrow.
+const formatBarValue = (cents: number, currency: string) => {
+  const units = Math.round(cents / 100)
+  return Math.abs(units) >= 10_000
     ? new Intl.NumberFormat('en-US', {
         style: 'currency',
-        currency: 'usd',
+        currency,
         currencyDisplay: 'narrowSymbol',
         notation: 'compact',
         maximumFractionDigits: 1,
-      }).format(dollars)
-    : formatCurrency('statistics')(dollars * 100, 'usd')
+      }).format(units)
+    : formatCurrency('statistics')(units * 100, currency)
 }
 
 const RevenueWidget = ({ className }: RevenueWidgetProps) => (
@@ -64,7 +64,10 @@ const RevenueWidgetContent = ({ className }: RevenueWidgetProps) => {
       headline={
         <Box alignItems="baseline" columnGap="m">
           <Text variant="heading-m" weight="book">
-            {formatCurrency('statistics')(current, 'usd')}
+            {formatCurrency('statistics')(
+              current,
+              organization.default_presentment_currency,
+            )}
           </Text>
           {currentMonth && (
             <Text color="muted">{format(currentMonth.timestamp, 'MMMM')}</Text>
@@ -85,7 +88,10 @@ const RevenueWidgetContent = ({ className }: RevenueWidgetProps) => {
             key: period.timestamp,
             label: format(period.timestamp, 'MMM'),
             value: period.revenue ?? 0,
-            formatted: formatBarValue(period.revenue ?? 0),
+            formatted: formatBarValue(
+              period.revenue ?? 0,
+              organization.default_presentment_currency,
+            ),
             highlighted: index === periods.length - 1,
             href: `/dashboard/${organization.slug}/analytics/metrics?${new URLSearchParams(
               {

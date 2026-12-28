@@ -14,7 +14,10 @@ import {
 describe("locale configuration", () => {
   it("resolves configured locales case-insensitively", () => {
     expect(resolveSupportedLocale("EN")).toBe("en");
-    expect(resolveSupportedLocale("it")).toBeUndefined();
+    expect(resolveSupportedLocale("pt-pt")).toBe("pt-PT");
+    expect(resolveSupportedLocale("zh_tw")).toBe("zh-TW");
+    expect(resolveSupportedLocale("ar")).toBeUndefined();
+    expect(SUPPORTED_LOCALES).toHaveLength(15);
     expect(SUPPORTED_LOCALES).toContain(DEFAULT_LOCALE);
   });
 

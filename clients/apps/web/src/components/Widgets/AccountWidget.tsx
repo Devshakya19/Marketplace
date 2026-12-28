@@ -53,9 +53,15 @@ const AccountWidgetContent = ({ className }: AccountWidgetProps) => {
   }
 
   const allPayouts = payouts?.items ?? []
+  const availableAmount = summary?.available_balance.amount ?? 0
+  const availableCurrency =
+    availableAmount > 0
+      ? (summary?.available_balance.currency ??
+        org.default_presentment_currency)
+      : org.default_presentment_currency
   const availableBalance = formatCurrency('compact')(
-    summary?.available_balance.amount ?? 0,
-    summary?.available_balance.currency ?? 'usd',
+    availableAmount,
+    availableCurrency,
   )
 
   return (
@@ -107,7 +113,9 @@ const AccountWidgetContent = ({ className }: AccountWidgetProps) => {
           paddingBottom="xl"
         >
           <Text>No payouts yet</Text>
-          <Text color="muted">You may only withdraw funds above $10.</Text>
+          <Text color="muted">
+            {`You may only withdraw funds above ${formatCurrency('compact')(1000, availableCurrency)}.`}
+          </Text>
         </Box>
       )}
     </WidgetContainer>

@@ -119,7 +119,10 @@ const TopCustomersWidgetContent = ({ className }: TopCustomersWidgetProps) => {
                   </Text>
                 </Box>
                 <Text tabularNums>
-                  {formatCurrency('statistics')(customer.net_revenue, 'usd')}
+                  {formatCurrency('statistics')(
+                    customer.net_revenue,
+                    organization.default_presentment_currency,
+                  )}
                 </Text>
               </Box>
             </Link>

@@ -2,6 +2,7 @@
 
 import { Spinner } from '@repalis/orbit'
 import { ParsedMetricsResponse } from '@/hooks/queries'
+import { OrganizationContext } from '@/providers/maintainerOrganization'
 import { getFormattedMetricValue } from '@/utils/metrics'
 import {
   ArrowDownRight,
@@ -85,6 +86,9 @@ const MetricChartBox = ({
   ref?: React.RefObject<HTMLDivElement>
 }) => {
   const { isShown: isModalOpen, show: showModal, hide: hideModal } = useModal()
+  const orgContext = React.useContext(OrganizationContext)
+  const currency =
+    orgContext?.organization?.default_presentment_currency ?? 'usd'
 
   const startDate = useMemo(() => {
     if (!data || !data.periods.length) return null
@@ -157,8 +161,8 @@ const MetricChartBox = ({
 
     const value = hoveredPeriod ? hoveredPeriod[metric] : data.totals[metric]
 
-    return getFormattedMetricValue(metricInfo, value ?? 0)
-  }, [hoveredPeriod, data, metric])
+    return getFormattedMetricValue(metricInfo, value ?? 0, currency)
+  }, [hoveredPeriod, data, metric, currency])
 
   const trend = useMemo(() => {
     if (!data || !previousData) return 0

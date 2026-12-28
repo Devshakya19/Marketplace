@@ -56,7 +56,10 @@ export const CustomerPreview = ({
               ) : revenue == null ? (
                 '—'
               ) : (
-                formatCurrency('compact')(revenue, 'usd')
+                formatCurrency('compact')(
+                  revenue,
+                  organization.default_presentment_currency,
+                )
               )}
             </EntityPreviewRow>
             <EntityPreviewRow label="Orders">

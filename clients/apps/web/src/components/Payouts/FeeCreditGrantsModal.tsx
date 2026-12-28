@@ -64,7 +64,11 @@ export const FeeCreditGrantsModal = ({
                         </span>
                       </div>
                       <span>
-                        {formatCurrency('accounting')(credit.amount, 'usd')}
+                        {formatCurrency('accounting')(
+                          credit.amount,
+                          account.currency ??
+                            organization.default_presentment_currency,
+                        )}
                       </span>
                     </ListItem>
                   ))}
