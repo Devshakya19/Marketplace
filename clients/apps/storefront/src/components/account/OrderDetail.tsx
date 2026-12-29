@@ -2,29 +2,26 @@ import type { LocaleCode, Order, OrderGroup } from "@/lib/repalis/sdk";
 import { formatMoney } from "@/lib/repalis/sdk";
 import Link from "next/link";
 import { getTranslations } from "next-intl/server";
-import { Suspense } from "react";
 import { AddressBlock } from "@/components/order/AddressBlock";
 import {
   DeclinedPayment,
   FailedPaymentNotice,
 } from "@/components/order/FailedPayment";
-import { FulfillmentBlock } from "@/components/order/FulfillmentBlock";
 import { LineItemCard } from "@/components/order/LineItemCard";
-import { OrderPaperwork } from "@/components/order/OrderPaperwork";
 import { OrderTotals } from "@/components/order/OrderTotals";
 import { PaymentInfo } from "@/components/order/PaymentInfo";
-import { ChevronLeft, Truck } from "@/components/ui/icons";
+import { ChevronLeft } from "@/components/ui/icons";
 import { formatDateTime, getStatusLabel } from "@/lib/utils/format";
 import { toPurchase } from "@/lib/utils/purchase";
 import {
   AccountInfoBlock,
-  AccountMessage,
   AccountPill,
   AccountSectionHeader,
   AccountSurface,
   accountEyebrowClassName,
   accountTextLinkClassName,
 } from "./AccountUi";
+import { OrderReceiptActions } from "./OrderReceiptActions";
 
 interface OrderDetailProps {
   /**
@@ -175,43 +172,15 @@ export async function OrderDetail({
         <AccountSurface
           className={hasPayments ? "xl:col-span-3" : "xl:col-span-5"}
         >
-          <AccountSectionHeader title={t("shipment")} />
-          <div className="mt-6 space-y-4">
-            {fulfillmentCount > 0 ? (
-              purchase.segments.flatMap((segment) =>
-                segment.fulfillments.map((fulfillment) => {
-                  // A parcel with no manifest carries its own seller's items.
-                  const manifest = fulfillment.items ?? [];
-                  const itemQuantity =
-                    manifest.length > 0
-                      ? manifest.reduce((sum, line) => sum + line.quantity, 0)
-                      : segment.items.reduce(
-                          (sum, item) => sum + item.quantity,
-                          0,
-                        );
-                  const segmentAddress = segment.shipping_address;
-                  return (
-                    <FulfillmentBlock
-                      key={fulfillment.id}
-                      fulfillment={fulfillment}
-                      currency={purchase.currency}
-                      itemQuantity={itemQuantity}
-                      shipAddress={
-                        segmentAddress &&
-                        segmentAddress.id !== purchase.shipping_address?.id
-                          ? segmentAddress
-                          : null
-                      }
-                    />
-                  );
-                }),
-              )
-            ) : (
-              <AccountMessage>
-                <Truck aria-hidden="true" className="mt-0.5 h-4 w-4 shrink-0" />
-                <p>{t("noShipmentsYet")}</p>
-              </AccountMessage>
-            )}
+          <AccountSectionHeader
+            title="Receipts & Invoices"
+            description="Download your payment receipt or tax invoice for this order."
+          />
+          <div className="mt-6">
+            <OrderReceiptActions
+              orderId={order.id}
+              paid={(order as { payment_status?: string }).payment_status === "paid"}
+            />
           </div>
         </AccountSurface>
 
@@ -254,39 +223,14 @@ export async function OrderDetail({
         )}
       </div>
 
-      {(purchase.shipping_address || purchase.billing_address) && (
-        <div className="grid gap-6 xl:grid-cols-2">
-          {purchase.shipping_address && (
-            <AccountSurface>
-              <AccountSectionHeader title={t("deliveryAddress")} />
-              <div className="mt-6">
-                <AddressBlock address={purchase.shipping_address} />
-              </div>
-            </AccountSurface>
-          )}
-          {purchase.billing_address && (
-            <AccountSurface>
-              <AccountSectionHeader title={t("billingAddress")} />
-              <div className="mt-6">
-                <AddressBlock address={purchase.billing_address} />
-              </div>
-            </AccountSurface>
-          )}
-        </div>
+      {purchase.billing_address && (
+        <AccountSurface>
+          <AccountSectionHeader title={t("billingAddress")} />
+          <div className="mt-6">
+            <AddressBlock address={purchase.billing_address} />
+          </div>
+        </AccountSurface>
       )}
-
-      {purchase.segments.map((segment) => (
-        <Suspense key={`paperwork-${segment.id}`} fallback={null}>
-          <OrderPaperwork
-            orderId={segment.id}
-            orderNumber={purchase.split ? segment.number : undefined}
-            companyName={segment.company_name}
-            billingAddress={purchase.billing_address}
-            forCompany={segment.company_id !== null}
-            locale={locale}
-          />
-        </Suspense>
-      ))}
     </div>
   );
 }

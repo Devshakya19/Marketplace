@@ -125,3 +125,86 @@ export async function getBuyerWallets(
     return { items: [], pagination: EMPTY_PAGINATION };
   }
 }
+
+export async function getBuyerOrderReceipt(
+  orderId: string,
+): Promise<{ status: "ready"; url: string } | { status: "pending" } | { status: "error"; error: string }> {
+  try {
+    const baseUrl =
+      process.env.REPALIS_API_URL ||
+      process.env.NEXT_PUBLIC_API_URL ||
+      "http://localhost:8000";
+    const cookieStore = await cookies();
+    const sessionCookie = cookieStore.get("repalis_session")?.value;
+    if (!sessionCookie) {
+      return { status: "error", error: "Please sign in to download your receipt." };
+    }
+    const res = await fetch(
+      `${baseUrl}/v1/buyer/orders/${encodeURIComponent(orderId)}/receipt`,
+      {
+        headers: { cookie: `repalis_session=${sessionCookie}` },
+        cache: "no-store",
+      },
+    );
+    if (res.status === 202) {
+      return { status: "pending" };
+    }
+    if (!res.ok) {
+      const err = (await res.json().catch(() => ({}))) as { detail?: string };
+      return { status: "error", error: err.detail || "Receipt is not available yet." };
+    }
+    const data = (await res.json()) as { url?: string };
+    if (!data?.url) {
+      return { status: "error", error: "Receipt URL missing." };
+    }
+    return { status: "ready", url: data.url };
+  } catch (err) {
+    return {
+      status: "error",
+      error: err instanceof Error ? err.message : "Could not load receipt.",
+    };
+  }
+}
+
+export async function getBuyerOrderInvoice(
+  orderId: string,
+): Promise<{ status: "ready"; url: string } | { status: "pending" } | { status: "error"; error: string }> {
+  try {
+    const baseUrl =
+      process.env.REPALIS_API_URL ||
+      process.env.NEXT_PUBLIC_API_URL ||
+      "http://localhost:8000";
+    const cookieStore = await cookies();
+    const sessionCookie = cookieStore.get("repalis_session")?.value;
+    if (!sessionCookie) {
+      return { status: "error", error: "Please sign in to download your invoice." };
+    }
+    const headers = { cookie: `repalis_session=${sessionCookie}` };
+    const res = await fetch(
+      `${baseUrl}/v1/buyer/orders/${encodeURIComponent(orderId)}/invoice`,
+      { headers, cache: "no-store" },
+    );
+    if (res.ok) {
+      const data = (await res.json()) as { url?: string };
+      if (data?.url) return { status: "ready", url: data.url };
+    }
+    if (res.status === 404) {
+      const genRes = await fetch(
+        `${baseUrl}/v1/buyer/orders/${encodeURIComponent(orderId)}/invoice`,
+        { method: "POST", headers, cache: "no-store" },
+      );
+      if (genRes.status === 202) {
+        return { status: "pending" };
+      }
+      const err = (await genRes.json().catch(() => ({}))) as { detail?: string };
+      return { status: "error", error: err.detail || "Invoice generation failed." };
+    }
+    const err = (await res.json().catch(() => ({}))) as { detail?: string };
+    return { status: "error", error: err.detail || "Invoice is not available." };
+  } catch (err) {
+    return {
+      status: "error",
+      error: err instanceof Error ? err.message : "Could not load invoice.",
+    };
+  }
+}
