@@ -10,6 +10,7 @@ from repalis.checkout.schemas import CheckoutProductsCreate
 from repalis.checkout.service import checkout as checkout_service
 from repalis.exceptions import ResourceNotFound
 from repalis.checkout.ip_geolocation import IPGeolocationClient
+from repalis.kit.fx import get_usd_fx_rates
 from repalis.kit.pagination import ListResource, PaginationParamsQuery
 from repalis.kit.schemas import Schema
 from repalis.models import User
@@ -22,6 +23,7 @@ from repalis.postgres import (
     get_db_session,
 )
 from repalis.product.schemas import Product as ProductSchema
+from repalis.redis import Redis, get_redis
 from repalis.routing import APIRouter
 from repalis.vectors import vector_service
 
@@ -37,6 +39,31 @@ class MarketplaceCheckoutCreate(Schema):
     product_id: UUID4
     success_url: HttpUrl | None = None
     return_url: HttpUrl | None = None
+
+
+class MarketplaceFxRates(Schema):
+    base: str = "USD"
+    rates: dict[str, float]
+    source: Literal["live", "cache", "fallback"]
+    updated_at: str
+
+
+@router.get(
+    "/fx-rates",
+    summary="Get Live FX Rates",
+    response_model=MarketplaceFxRates,
+)
+async def get_marketplace_fx_rates(
+    redis: Redis = Depends(get_redis),
+) -> MarketplaceFxRates:
+    """Return cached live USD-based FX rates for all supported currencies."""
+    rates, source, updated_at = await get_usd_fx_rates(redis)
+    return MarketplaceFxRates(
+        base="USD",
+        rates=rates,
+        source=source,
+        updated_at=updated_at,
+    )
 
 
 @router.get(
