@@ -38,7 +38,7 @@ interface MediaGalleryProps {
   overlay?: ReactNode;
 }
 
-/** Prefer pre-sized Spree media URLs over the full-resolution original,
+/** Prefer pre-sized Repalis media URLs over the full-resolution original,
  * so the Next.js image optimizer doesn't have to fetch the source file. */
 export function getGalleryImageUrl(media: Media | undefined): string | null {
   if (!media) return null;

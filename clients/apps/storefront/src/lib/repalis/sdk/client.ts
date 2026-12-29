@@ -308,21 +308,185 @@ export function createClient(config: ClientConfig): Client {
     meta: { page, limit, count: 0, pages: 0 },
   });
 
-  const defaultMarket = {
-    id: "mkt_default",
-    name: "Global",
-    currency: "USD",
-    default_locale: "en",
-    supported_locales: ["en"],
-    country_codes: ["US", "IN", "GB", "DE"],
-    countries: [
-      { iso: "US", name: "United States", states_required: true, zipcode_required: true },
-      { iso: "IN", name: "India", states_required: true, zipcode_required: true },
-      { iso: "GB", name: "United Kingdom", states_required: false, zipcode_required: true },
-      { iso: "DE", name: "Germany", states_required: false, zipcode_required: true },
-    ],
-    default: true,
-  };
+  const REPALIS_LOCALES = [
+    "en",
+    "de",
+    "es",
+    "fr",
+    "hu",
+    "it",
+    "ja",
+    "ko",
+    "nl",
+    "pl",
+    "pt",
+    "pt-PT",
+    "sv",
+    "tr",
+    "zh-TW",
+  ];
+
+  const REPALIS_MARKETS = [
+    {
+      id: "mkt_us",
+      name: "United States",
+      currency: "USD",
+      default_locale: "en",
+      supported_locales: REPALIS_LOCALES,
+      country_codes: ["US"],
+      countries: [{ iso: "US", name: "United States", states_required: true, zipcode_required: true }],
+      default: true,
+    },
+    {
+      id: "mkt_in",
+      name: "India",
+      currency: "INR",
+      default_locale: "en",
+      supported_locales: REPALIS_LOCALES,
+      country_codes: ["IN"],
+      countries: [{ iso: "IN", name: "India", states_required: true, zipcode_required: true }],
+      default: false,
+    },
+    {
+      id: "mkt_gb",
+      name: "United Kingdom",
+      currency: "GBP",
+      default_locale: "en",
+      supported_locales: REPALIS_LOCALES,
+      country_codes: ["GB"],
+      countries: [{ iso: "GB", name: "United Kingdom", states_required: false, zipcode_required: true }],
+      default: false,
+    },
+    {
+      id: "mkt_eu",
+      name: "Europe",
+      currency: "EUR",
+      default_locale: "de",
+      supported_locales: REPALIS_LOCALES,
+      country_codes: ["DE", "FR", "ES", "IT", "NL", "PT"],
+      countries: [
+        { iso: "DE", name: "Germany", states_required: false, zipcode_required: true },
+        { iso: "FR", name: "France", states_required: false, zipcode_required: true },
+        { iso: "ES", name: "Spain", states_required: false, zipcode_required: true },
+        { iso: "IT", name: "Italy", states_required: false, zipcode_required: true },
+        { iso: "NL", name: "Netherlands", states_required: false, zipcode_required: true },
+        { iso: "PT", name: "Portugal", states_required: false, zipcode_required: true },
+      ],
+      default: false,
+    },
+    {
+      id: "mkt_pl",
+      name: "Poland",
+      currency: "PLN",
+      default_locale: "pl",
+      supported_locales: REPALIS_LOCALES,
+      country_codes: ["PL"],
+      countries: [{ iso: "PL", name: "Poland", states_required: false, zipcode_required: true }],
+      default: false,
+    },
+    {
+      id: "mkt_hu",
+      name: "Hungary",
+      currency: "HUF",
+      default_locale: "hu",
+      supported_locales: REPALIS_LOCALES,
+      country_codes: ["HU"],
+      countries: [{ iso: "HU", name: "Hungary", states_required: false, zipcode_required: true }],
+      default: false,
+    },
+    {
+      id: "mkt_se",
+      name: "Sweden",
+      currency: "SEK",
+      default_locale: "sv",
+      supported_locales: REPALIS_LOCALES,
+      country_codes: ["SE"],
+      countries: [{ iso: "SE", name: "Sweden", states_required: false, zipcode_required: true }],
+      default: false,
+    },
+    {
+      id: "mkt_jp",
+      name: "Japan",
+      currency: "JPY",
+      default_locale: "ja",
+      supported_locales: REPALIS_LOCALES,
+      country_codes: ["JP"],
+      countries: [{ iso: "JP", name: "Japan", states_required: true, zipcode_required: true }],
+      default: false,
+    },
+    {
+      id: "mkt_kr",
+      name: "South Korea",
+      currency: "KRW",
+      default_locale: "ko",
+      supported_locales: REPALIS_LOCALES,
+      country_codes: ["KR"],
+      countries: [{ iso: "KR", name: "South Korea", states_required: false, zipcode_required: true }],
+      default: false,
+    },
+    {
+      id: "mkt_tr",
+      name: "Turkey",
+      currency: "TRY",
+      default_locale: "tr",
+      supported_locales: REPALIS_LOCALES,
+      country_codes: ["TR"],
+      countries: [{ iso: "TR", name: "Turkey", states_required: false, zipcode_required: true }],
+      default: false,
+    },
+    {
+      id: "mkt_tw",
+      name: "Taiwan",
+      currency: "TWD",
+      default_locale: "zh-TW",
+      supported_locales: REPALIS_LOCALES,
+      country_codes: ["TW"],
+      countries: [{ iso: "TW", name: "Taiwan", states_required: false, zipcode_required: true }],
+      default: false,
+    },
+    {
+      id: "mkt_br",
+      name: "Brazil",
+      currency: "BRL",
+      default_locale: "pt",
+      supported_locales: REPALIS_LOCALES,
+      country_codes: ["BR"],
+      countries: [{ iso: "BR", name: "Brazil", states_required: true, zipcode_required: true }],
+      default: false,
+    },
+    {
+      id: "mkt_ca",
+      name: "Canada",
+      currency: "CAD",
+      default_locale: "en",
+      supported_locales: REPALIS_LOCALES,
+      country_codes: ["CA"],
+      countries: [{ iso: "CA", name: "Canada", states_required: true, zipcode_required: true }],
+      default: false,
+    },
+    {
+      id: "mkt_au",
+      name: "Australia",
+      currency: "AUD",
+      default_locale: "en",
+      supported_locales: REPALIS_LOCALES,
+      country_codes: ["AU"],
+      countries: [{ iso: "AU", name: "Australia", states_required: true, zipcode_required: true }],
+      default: false,
+    },
+    {
+      id: "mkt_ch",
+      name: "Switzerland",
+      currency: "CHF",
+      default_locale: "de",
+      supported_locales: REPALIS_LOCALES,
+      country_codes: ["CH"],
+      countries: [{ iso: "CH", name: "Switzerland", states_required: false, zipcode_required: true }],
+      default: false,
+    },
+  ];
+  const allCountries = REPALIS_MARKETS.flatMap((m) => m.countries);
+  const defaultMarket = REPALIS_MARKETS[0];
 
   async function fallbackOn404<T>(fn: () => Promise<T>, fallback: T): Promise<T> {
     try {
@@ -348,8 +512,8 @@ export function createClient(config: ClientConfig): Client {
             default_currency: "USD",
             default_locale: "en",
             default_country_iso: "US",
-            supported_currencies: ["USD", "INR", "EUR", "GBP"],
-            supported_locales: ["en"],
+            supported_currencies: REPALIS_MARKETS.map((m) => m.currency),
+            supported_locales: REPALIS_LOCALES,
           },
         ),
     },
@@ -357,23 +521,25 @@ export function createClient(config: ClientConfig): Client {
       list: (opts?: RequestOptions) =>
         fallbackOn404(
           () => request("GET", "/v1/storefront/markets", opts),
-          { data: [defaultMarket], meta: { page: 1, limit: 25, count: 1, pages: 1 } },
+          { data: REPALIS_MARKETS, meta: { page: 1, limit: 25, count: REPALIS_MARKETS.length, pages: 1 } },
         ),
       resolve: (country: string, opts?: RequestOptions) =>
         fallbackOn404(
           () => request("GET", `/v1/storefront/markets/${encodeURIComponent(country)}`, opts),
-          defaultMarket,
+          REPALIS_MARKETS.find((m) =>
+            m.country_codes.includes(country.toUpperCase()),
+          ) ?? defaultMarket,
         ),
       countries: {
         list: (opts?: RequestOptions) =>
           fallbackOn404(
             () => request("GET", "/v1/storefront/countries", opts),
-            { data: defaultMarket.countries, meta: { page: 1, limit: 25, count: defaultMarket.countries.length, pages: 1 } },
+            { data: allCountries, meta: { page: 1, limit: 50, count: allCountries.length, pages: 1 } },
           ),
         get: (iso: string, opts?: RequestOptions) =>
           fallbackOn404(
             () => request("GET", `/v1/storefront/countries/${encodeURIComponent(iso)}`, opts),
-            defaultMarket.countries.find((c) => c.iso === iso.toUpperCase()) ?? defaultMarket.countries[0],
+            allCountries.find((c) => c.iso === iso.toUpperCase()) ?? allCountries[0],
           ),
       },
     },
@@ -381,12 +547,12 @@ export function createClient(config: ClientConfig): Client {
       list: (opts?: RequestOptions) =>
         fallbackOn404(
           () => request("GET", "/v1/storefront/countries", opts),
-          { data: defaultMarket.countries, meta: { page: 1, limit: 25, count: defaultMarket.countries.length, pages: 1 } },
+          { data: allCountries, meta: { page: 1, limit: 50, count: allCountries.length, pages: 1 } },
         ),
       get: (iso: string, opts?: RequestOptions) =>
         fallbackOn404(
           () => request("GET", `/v1/storefront/countries/${encodeURIComponent(iso)}`, opts),
-          defaultMarket.countries.find((c) => c.iso === iso.toUpperCase()) ?? defaultMarket.countries[0],
+          allCountries.find((c) => c.iso === iso.toUpperCase()) ?? allCountries[0],
         ),
     },
     products: {
@@ -401,6 +567,9 @@ export function createClient(config: ClientConfig): Client {
         if (orgId) mappedParams.organization_id = orgId;
         if (params?.organization_slug) {
           mappedParams.organization_slug = params.organization_slug;
+        }
+        if (params?.sort) {
+          mappedParams.sort = params.sort;
         }
 
         const res = await request<Record<string, unknown>>(
@@ -434,10 +603,41 @@ export function createClient(config: ClientConfig): Client {
           `/v1/marketplace/products/${encodeURIComponent(slugOrId)}`,
           { ...opts, params },
         );
+        if (!raw.seller && typeof raw.organization_id === "string") {
+          try {
+            const sellersRes = await request<Record<string, unknown>>(
+              "GET",
+              "/v1/marketplace/sellers",
+              { ...opts, params: { limit: 100 } },
+            );
+            const items = Array.isArray(sellersRes.items)
+              ? (sellersRes.items as Record<string, unknown>[])
+              : [];
+            const match = items.find((s) => s.id === raw.organization_id);
+            if (match) {
+              raw.seller = {
+                id: String(match.id),
+                name: String(match.name ?? ""),
+                slug: String(match.slug ?? match.id ?? ""),
+              };
+            }
+          } catch {
+            // Non-fatal: product still renders without seller attribution.
+          }
+        }
         return normalizeRepalisProduct(raw);
       },
       filters: () =>
-        Promise.resolve({ filters: [], sort_options: [] }),
+        Promise.resolve({
+          filters: [],
+          sort_options: [
+            { id: "newest", label: "Newest" },
+            { id: "price_asc", label: "Price: Low to High" },
+            { id: "price_desc", label: "Price: High to Low" },
+            { id: "name_asc", label: "Name: A to Z" },
+            { id: "name_desc", label: "Name: Z to A" },
+          ],
+        }),
     },
     categories: {
       list: (params?: Record<string, unknown>, opts?: RequestOptions) =>

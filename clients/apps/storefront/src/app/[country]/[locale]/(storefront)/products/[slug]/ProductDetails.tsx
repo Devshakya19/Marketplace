@@ -3,7 +3,7 @@
 import type { Product, Seller, Variant } from "@/lib/repalis/sdk";
 import { useTranslations } from "next-intl";
 import { type ReactNode, useEffect, useEffectEvent, useState } from "react";
-import { QuantityPickerField } from "@/components/cart/QuantityPickerField";
+import { toast } from "sonner";
 import {
   EMPTY_RECIPIENT_DRAFT,
   GiftCardRecipientFields,
@@ -15,11 +15,12 @@ import { MediaGallery } from "@/components/products/MediaGallery";
 import { ProductCustomFields } from "@/components/products/ProductCustomFields";
 import { VariantPicker } from "@/components/products/VariantPicker";
 import { Button } from "@/components/ui/button";
-import { ChevronRight } from "@/components/ui/icons";
+import { ChevronRight, ShoppingBag } from "@/components/ui/icons";
 import { WishlistButton } from "@/components/wishlist/WishlistButton";
 import { useCart } from "@/contexts/CartContext";
 import { useStore } from "@/contexts/StoreContext";
 import { useFormatMoney } from "@/hooks/useFormatMoney";
+import { createRepalisCheckout } from "@/lib/data/cart";
 import { trackAddToCart, trackViewItem } from "@/lib/analytics/gtm";
 import {
   trackKlaviyoAddedToCart,
@@ -82,8 +83,8 @@ export function ProductDetails({
     initialVariant(product, initialVariantId),
   );
 
-  const [quantity, setQuantity] = useState(1);
   const [loading, setLoading] = useState(false);
+  const [buying, setBuying] = useState(false);
   const [recipientDraft, setRecipientDraft] = useState(EMPTY_RECIPIENT_DRAFT);
   const recipientReady =
     !product.gift_card || isRecipientDraftComplete(recipientDraft);
@@ -154,23 +155,94 @@ export function ProductDetails({
     setLoading(true);
     const added = await addItem(
       variantId,
-      quantity,
+      1,
       product.gift_card ? recipientFromDraft(recipientDraft) : undefined,
     );
     setLoading(false);
     // A second card is usually for someone else, so the form starts over. A
     // failed add keeps what the shopper typed.
-    if (added) setRecipientDraft(EMPTY_RECIPIENT_DRAFT);
-    trackAddToCart(product, selectedVariant, quantity, currency);
-    // Klaviyo flows act on this event, so a failed add sends nothing.
+    if (added) {
+      setRecipientDraft(EMPTY_RECIPIENT_DRAFT);
+      toast.success("Added to cart");
+    }
+    trackAddToCart(product, selectedVariant, 1, currency);
     if (added)
-      trackKlaviyoAddedToCart(product, selectedVariant, quantity, basePath);
+      trackKlaviyoAddedToCart(product, selectedVariant, 1, basePath);
   };
+
+  const handleBuyNow = async () => {
+    setBuying(true);
+    try {
+      const origin = window.location.origin;
+      const result = await createRepalisCheckout({
+        productId: product.id,
+        returnUrl: window.location.href,
+        successUrl: `${origin}${basePath}/account/orders`,
+      });
+      if (!result.success) {
+        toast.error(result.error);
+        return;
+      }
+      window.location.href = result.url;
+    } finally {
+      setBuying(false);
+    }
+  };
+
+  const firstRawPrice = Array.isArray(product.prices)
+    ? (product.prices[0] as
+        | { amount_type?: string; price_currency?: string }
+        | undefined)
+    : undefined;
+  const amountTypeLabels: Record<string, string> = {
+    fixed: "Fixed price",
+    free: "Free",
+    custom: "Pay what you want",
+    seat_based: "Seat-based",
+    metered_unit: "Usage-based",
+  };
+  const billingLabel =
+    typeof product.is_recurring === "boolean"
+      ? product.is_recurring
+        ? `Subscription (${
+            Number(product.recurring_interval_count ?? 1) > 1
+              ? `Every ${product.recurring_interval_count} ${product.recurring_interval}s`
+              : `Every ${product.recurring_interval ?? "month"}`
+          })`
+        : "One-time purchase"
+      : null;
+  const trialLabel =
+    product.trial_interval && product.trial_interval_count
+      ? `${product.trial_interval_count} ${product.trial_interval}${Number(product.trial_interval_count) > 1 ? "s" : ""}`
+      : null;
+  const pricingModelLabel = firstRawPrice?.amount_type
+    ? (amountTypeLabels[firstRawPrice.amount_type] ?? firstRawPrice.amount_type)
+    : null;
+  const currencyLabel =
+    (firstRawPrice?.price_currency ?? price?.currency)?.toUpperCase() || null;
+  const benefitsCount = Array.isArray(product.benefits)
+    ? product.benefits.length
+    : 0;
+
+  const repalisDetailRows = [
+    billingLabel ? { label: "Billing", value: billingLabel } : null,
+    trialLabel ? { label: "Free trial", value: trialLabel } : null,
+    pricingModelLabel ? { label: "Pricing", value: pricingModelLabel } : null,
+    currencyLabel ? { label: "Currency", value: currencyLabel } : null,
+    seller?.name ? { label: "Seller", value: seller.name } : null,
+    benefitsCount > 0
+      ? {
+          label: "Digital benefits",
+          value: `${benefitsCount} included`,
+        }
+      : null,
+  ].filter((row): row is { label: string; value: string } => row !== null);
 
   const detailsEmpty =
     !sku &&
     !selectedVariant?.options_text &&
-    (product.custom_fields?.length ?? 0) === 0;
+    (product.custom_fields?.length ?? 0) === 0 &&
+    repalisDetailRows.length === 0;
 
   // The chosen variant in words, such as "Black / M", beside the price.
   const variantDescription = selectedVariant?.option_values?.length
@@ -223,8 +295,13 @@ export function ProductDetails({
             <p className="min-w-0 text-foreground wrap-anywhere">
               {variantDescription}
             </p>
-            <p className="flex max-w-full min-w-0 flex-wrap items-baseline justify-end gap-x-3 gap-y-1 text-right text-foreground wrap-anywhere">
+            <p className="flex max-w-full min-w-0 flex-wrap items-baseline justify-end gap-x-2 gap-y-1 text-right text-foreground wrap-anywhere">
               {displayPrice && <span>{displayPrice}</span>}
+              {product.is_recurring && product.recurring_interval && (
+                <span className="text-base text-muted-foreground">
+                  / {String(product.recurring_interval)}
+                </span>
+              )}
               {onSale && strikethroughPrice && (
                 <span className="text-lg text-muted-foreground line-through">
                   {strikethroughPrice}
@@ -275,26 +352,31 @@ export function ProductDetails({
             )}
           >
             <div className="flex gap-3">
-                <QuantityPickerField
-                  quantity={quantity}
-                  onQuantityChange={setQuantity}
-                  size="lg"
-                  className="h-14"
-                />
-
-                <Button
-                  size="lg"
-                  className="h-14 min-w-0 flex-1"
-                  onClick={handleAddToCart}
-                  disabled={loading || !isPurchasable || !recipientReady}
-                >
-                  {loading
-                    ? t("adding")
-                    : isPurchasable
-                      ? t("addToCart")
-                      : t("outOfStock")}
-                </Button>
-              </div>
+              <Button
+                size="lg"
+                className="h-14 min-w-0 flex-1"
+                onClick={handleBuyNow}
+                disabled={buying || !isPurchasable || !recipientReady}
+              >
+                {buying
+                  ? "Starting checkout..."
+                  : isPurchasable
+                    ? "Buy Now"
+                    : t("outOfStock")}
+              </Button>
+              <Button
+                type="button"
+                variant="outline"
+                size="icon"
+                className="h-14 w-14 shrink-0"
+                onClick={handleAddToCart}
+                disabled={loading || !isPurchasable || !recipientReady}
+                aria-label={t("addToCart")}
+                title={t("addToCart")}
+              >
+                <ShoppingBag aria-hidden="true" className="size-5" />
+              </Button>
+            </div>
           </div>
 
           {/* Stock status — stock with no price cannot be bought, so it reads as out of stock like the button; a guest who must sign in to see prices gets no button, so stock alone decides */}
@@ -312,13 +394,36 @@ export function ProductDetails({
           {product.description_html && (
             <div className="mt-10 md:mt-12">
               <h2 className="sr-only">{t("description")}</h2>
-              {/* Description is admin-authored HTML from the Spree CMS backend (trusted source) */}
+              {/* Description is admin-authored HTML from the Repalis CMS backend (trusted source) */}
               <div
                 className="prose prose-neutral max-w-none text-body font-light text-foreground md:text-lg md:leading-snug prose-headings:font-light prose-headings:text-foreground prose-a:text-foreground prose-strong:font-normal prose-strong:text-foreground"
                 dangerouslySetInnerHTML={{
                   __html: product.description_html,
                 }}
               />
+            </div>
+          )}
+
+          {Array.isArray(product.benefits) && product.benefits.length > 0 && (
+            <div className="mt-8 border-t border-border pt-6">
+              <h2 className="text-sm font-normal uppercase tracking-wider text-muted-foreground">
+                Included benefits
+              </h2>
+              <ul className="mt-3 space-y-2">
+                {(product.benefits as Array<{ id?: string; description?: string }>).map(
+                  (benefit, idx) => (
+                    <li
+                      key={benefit.id ?? idx}
+                      className="flex items-start gap-2 text-body font-light text-foreground"
+                    >
+                      <span aria-hidden="true" className="text-muted-foreground">
+                        •
+                      </span>
+                      <span>{benefit.description ?? "Digital benefit"}</span>
+                    </li>
+                  ),
+                )}
+              </ul>
             </div>
           )}
 
@@ -356,6 +461,19 @@ export function ProductDetails({
                     </div>
                   )}
                   <ProductCustomFields customFields={product.custom_fields} />
+                  {repalisDetailRows.map((row) => (
+                    <div
+                      key={row.label}
+                      className="grid grid-cols-2 items-start gap-x-6 py-3"
+                    >
+                      <dt className="text-body text-muted-foreground">
+                        {row.label}
+                      </dt>
+                      <dd className="min-w-0 text-right text-body text-foreground wrap-anywhere">
+                        {row.value}
+                      </dd>
+                    </div>
+                  ))}
                 </dl>
               )}
             </DisclosurePanel>
