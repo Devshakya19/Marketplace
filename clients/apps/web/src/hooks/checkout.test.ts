@@ -190,7 +190,16 @@ describe('useCheckoutConfirmedRedirect', () => {
     expect(postMessageMock).not.toHaveBeenCalled()
   })
 
-  it('redirects to /portal/request instead of internal success URL when customer_session_token is missing', async () => {
+  it('redirects to Storefront orders instead of internal success URL when customer_session_token is missing', async () => {
+    const hrefSetter = vi.fn()
+    Object.defineProperty(window, 'location', {
+      value: { ...window.location },
+      writable: true,
+    })
+    Object.defineProperty(window.location, 'href', {
+      set: hrefSetter,
+    })
+
     await callHook({
       embed: false,
       listenFulfillment: vi.fn(() => Promise.resolve()),
@@ -200,10 +209,9 @@ describe('useCheckoutConfirmedRedirect', () => {
       customerSessionToken: null,
     })
 
-    expect(pushMock).toHaveBeenCalledTimes(1)
-    const pushedURL = pushMock.mock.calls[0][0] as string
-    expect(pushedURL).toMatch(/^\/test-org\/portal\/request\?/)
-    expect(pushedURL).toContain('email=beppe%40example.com')
+    expect(hrefSetter).toHaveBeenCalledWith(
+      expect.stringMatching(/\/in\/en\/account\/orders$/),
+    )
   })
 
   it('emits success postMessage with redirect=true and customer_session_token for external URL', async () => {
