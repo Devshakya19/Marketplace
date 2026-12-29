@@ -12,7 +12,6 @@ import {
   Header,
   HeaderDesktopNavigation,
   HeaderMobileMenu,
-  HeaderSearchCategories,
 } from "@/components/layout/Header";
 import { MainContent, SkipLink } from "@/components/layout/SkipLink";
 import { routeParams } from "@/i18n/route-params";
@@ -191,22 +190,6 @@ async function StorefrontCategoryNavigation({
   );
 }
 
-async function StorefrontSearchCategories({
-  basePath,
-  country,
-  locale,
-}: StorefrontNavigationProps) {
-  const rootCategories = await getRootCategories(country, locale);
-
-  return (
-    <HeaderSearchCategories
-      rootCategories={rootCategories}
-      basePath={basePath}
-      locale={locale as Locale}
-    />
-  );
-}
-
 async function StorefrontFooterCategoryLinks({
   basePath,
   country,
@@ -254,15 +237,6 @@ export default async function StorefrontLayout({
         desktopNavigation={
           <Suspense fallback={null}>
             <StorefrontDesktopNavigation
-              basePath={basePath}
-              country={country}
-              locale={locale}
-            />
-          </Suspense>
-        }
-        searchSuggestions={
-          <Suspense fallback={null}>
-            <StorefrontSearchCategories
               basePath={basePath}
               country={country}
               locale={locale}

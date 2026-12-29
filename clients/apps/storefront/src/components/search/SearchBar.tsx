@@ -440,12 +440,12 @@ export function SearchBar({
     renderOption(s, s.item.name);
 
   return (
-    <div ref={rootRef} className="flex min-h-0 flex-1 flex-col">
-      <form className="px-5 pt-6 sm:px-6" onSubmit={handleSubmit}>
-        <div className="flex items-center gap-3 border-b border-border bg-transparent pb-3 text-foreground transition-colors hover:not-focus-within:border-b-foreground/40 focus-within:border-b-foreground motion-reduce:transition-none">
+    <div ref={rootRef} className="relative w-full">
+      <form onSubmit={handleSubmit}>
+        <div className="flex h-10 items-center gap-2.5 rounded-full border border-border bg-muted/60 px-3.5 text-foreground transition-colors hover:not-focus-within:border-foreground/30 focus-within:border-foreground focus-within:bg-background focus-within:ring-2 focus-within:ring-ring/20 motion-reduce:transition-none">
           <Search
             aria-hidden="true"
-            className="size-5 shrink-0 text-muted-foreground"
+            className="size-4 shrink-0 text-muted-foreground"
           />
           <input
             ref={inputRef}
@@ -466,61 +466,63 @@ export function SearchBar({
             }
             aria-autocomplete="list"
             aria-label={t("search")}
-            className="w-full border-none bg-transparent text-xl leading-7 font-light text-foreground outline-none placeholder:text-muted-foreground"
+            className="min-w-0 flex-1 border-none bg-transparent text-sm font-normal text-foreground outline-none placeholder:text-muted-foreground"
           />
-          <button
-            type="submit"
-            aria-label={ts("viewSearchResults")}
-            className={iconButtonClass}
-          >
-            <ArrowRight aria-hidden="true" className="size-5" />
-          </button>
+          {query.trim().length > 0 && (
+            <button
+              type="submit"
+              aria-label={ts("viewSearchResults")}
+              className={iconButtonClass}
+            >
+              <ArrowRight aria-hidden="true" className="size-4" />
+            </button>
+          )}
         </div>
       </form>
 
-      <div
-        className="flex-1 overflow-y-auto overscroll-contain px-5 py-6 sm:px-6"
-        onMouseDown={handleSuggestionsMouseDown}
-      >
-        {showSuggestions ? (
-          <div className="space-y-8">
-            <div className="space-y-2">
-              <h2 className="text-2xl font-light tracking-tight text-foreground">
+      {showSuggestions && (
+        <div
+          className="absolute top-[calc(100%+0.5rem)] right-0 z-50 max-h-[min(70vh,34rem)] w-full min-w-[min(24rem,calc(100vw-2rem))] overflow-y-auto overscroll-contain rounded-2xl border border-border bg-background p-5 shadow-xl sm:w-[26rem]"
+          onMouseDown={handleSuggestionsMouseDown}
+        >
+          <div className="space-y-6">
+            <div className="space-y-1">
+              <p className="text-sm font-medium text-foreground">
                 {ts("resultsFor", { query: trimmedQuery })}
-              </h2>
+              </p>
               {loading && (
-                <p className="text-sm font-light text-muted-foreground">
+                <p className="text-xs font-light text-muted-foreground">
                   {t("searching")}
                 </p>
               )}
             </div>
 
             {suggestions.length > 0 ? (
-              <div className="space-y-5">
+              <div className="space-y-4">
                 <div
                   id="search-suggestions"
                   role="listbox"
                   aria-label={t("search")}
                   aria-busy={loading}
-                  className={`space-y-8 transition-opacity ${loading ? "opacity-60" : ""}`}
+                  className={`space-y-6 transition-opacity ${loading ? "opacity-60" : ""}`}
                 >
                   {renderGroup("product", t("searchGroupProducts"), (s) =>
                     renderOption(
                       s,
                       s.kind === "product" ? (
                         <>
-                          <div className="relative aspect-square w-20 shrink-0 overflow-hidden bg-muted">
+                          <div className="relative aspect-square w-14 shrink-0 overflow-hidden rounded-lg bg-muted">
                             <ProductImage
                               src={s.item.thumbnail_url}
                               alt={s.item.name}
                               fill
-                              sizes="5rem"
+                              sizes="3.5rem"
                               className="object-cover object-center transition duration-500 group-hover:scale-[1.02] motion-reduce:transition-none"
-                              iconClassName="h-5 w-5"
+                              iconClassName="h-4 w-4"
                             />
                           </div>
-                          <div className="min-w-0 flex-1 space-y-2">
-                            <p className="line-clamp-2 text-body font-light">
+                          <div className="min-w-0 flex-1 space-y-1">
+                            <p className="line-clamp-2 text-sm font-normal">
                               {s.item.name}
                             </p>
                             {s.item.price?.amount && (
@@ -584,15 +586,13 @@ export function SearchBar({
                 ))}
               </div>
             ) : (
-              <p className="text-body font-light text-muted-foreground">
+              <p className="text-sm font-light text-muted-foreground">
                 {t("noSearchResults")}
               </p>
             )}
           </div>
-        ) : (
-          idleContent
-        )}
-      </div>
+        </div>
+      )}
     </div>
   );
 }

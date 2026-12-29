@@ -11,10 +11,9 @@ import {
 } from "@/components/layout/DesktopMegaMenu";
 import { headerIconActionClass } from "@/components/layout/link-styles";
 import { toNavCategories } from "@/components/layout/navigation";
-import { SearchToggle } from "@/components/layout/SearchToggle";
 import { StoreLogo } from "@/components/layout/StoreLogo";
 import { WishlistLink } from "@/components/layout/WishlistLink";
-import { IntentLink } from "@/components/navigation/IntentLink";
+import { SearchBar } from "@/components/search/SearchBar";
 import { User } from "@/components/ui/icons";
 import { getStore } from "@/lib/data/store";
 import { isMarketplaceEnabled } from "@/lib/repalis";
@@ -45,8 +44,6 @@ interface HeaderProps {
   mobileNavigation: ReactNode;
   /** Shown from `xl`: the category links and their panels. */
   desktopNavigation: ReactNode;
-  /** Shown in the search drawer before a query is typed. */
-  searchSuggestions?: ReactNode;
 }
 
 interface HeaderDesktopNavigationProps {
@@ -103,47 +100,11 @@ export function HeaderMobileMenu({
   );
 }
 
-interface HeaderSearchCategoriesProps {
-  rootCategories: Category[];
-  basePath: string;
-  locale: Locale;
-}
-
-/** The top-level categories as chips in the search drawer. */
-export async function HeaderSearchCategories({
-  rootCategories,
-  basePath,
-  locale,
-}: HeaderSearchCategoriesProps) {
-  if (rootCategories.length === 0) return null;
-  const t = await getTranslations({ locale, namespace: "search" });
-
-  return (
-    <section className="space-y-4">
-      <h2 className="text-[0.8125rem] leading-4 font-normal uppercase text-muted-foreground">
-        {t("categories")}
-      </h2>
-      <div className="flex flex-wrap gap-2">
-        {rootCategories.map((category) => (
-          <IntentLink
-            key={category.id}
-            href={`${basePath}/c/${category.permalink}`}
-            className="inline-flex min-h-9 items-center rounded-full border border-border px-4 text-sm font-light text-foreground transition-colors hover:not-focus-visible:border-foreground/40 focus-visible:border-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/50 motion-reduce:transition-none"
-          >
-            {category.name}
-          </IntentLink>
-        ))}
-      </div>
-    </section>
-  );
-}
-
 export async function Header({
   basePath,
   locale,
   mobileNavigation,
   desktopNavigation,
-  searchSuggestions,
 }: HeaderProps) {
   const [t, ta, store] = await Promise.all([
     getTranslations({ locale, namespace: "header" }),
@@ -160,7 +121,7 @@ export async function Header({
       />
       {/* Its height is --site-header-height in globals.css. */}
       <div className="border-b border-border bg-background">
-        <div className="flex h-16 w-full items-center gap-6 px-5 md:px-8 xl:h-18 xl:gap-8">
+        <div className="flex h-16 w-full items-center gap-4 px-5 md:gap-6 md:px-8 xl:h-18 xl:gap-8">
           <Link
             href={basePath || "/"}
             aria-label={t("storeHome", { store: store.name })}
@@ -171,8 +132,10 @@ export async function Header({
           <div className="hidden h-full min-w-0 flex-1 xl:block">
             {desktopNavigation}
           </div>
-          <div className="ml-auto flex items-center gap-6">
-            <SearchToggle basePath={basePath} suggestions={searchSuggestions} />
+          <div className="ml-auto flex items-center gap-4 md:gap-6">
+            <div className="hidden w-56 md:block lg:w-72">
+              <SearchBar basePath={basePath} />
+            </div>
             <WishlistLink
               href={`${basePath}/account/wishlist`}
               className="hidden xl:inline-flex"
@@ -189,6 +152,9 @@ export async function Header({
               {mobileNavigation}
             </div>
           </div>
+        </div>
+        <div className="border-t border-border px-5 py-2.5 md:hidden">
+          <SearchBar basePath={basePath} />
         </div>
       </div>
     </header>
