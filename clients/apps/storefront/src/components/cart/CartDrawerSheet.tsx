@@ -182,14 +182,14 @@ export function CartDrawerSheet() {
                           onClick={closeCart}
                           tabIndex={-1}
                           aria-hidden="true"
-                          className="relative block aspect-product w-20 shrink-0 overflow-hidden bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/50 sm:w-32 max-lg:landscape:w-16"
+                          className="relative block aspect-[4/3] w-20 shrink-0 overflow-hidden bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/50 sm:w-24 max-lg:landscape:w-16"
                         >
                           <ProductImage
                             src={item.thumbnail_url}
                             alt={item.name}
                             fill
-                            className="h-full w-full object-cover"
-                            sizes="(min-width: 640px) 128px, 80px"
+                            className="h-full w-full object-contain object-center p-1"
+                            sizes="(min-width: 640px) 96px, 80px"
                           />
                         </IntentLink>
 

@@ -1,4 +1,4 @@
-import { headers } from "next/headers";
+import { cookies, headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { Suspense } from "react";
 import { AccountShellLoading } from "@/components/account/AccountSectionLoading";
@@ -32,8 +32,19 @@ export async function AuthenticatedAccountLayoutContent({
   children,
   params,
 }: AuthenticatedAccountLayoutProps) {
-  const [{ country, locale }, requestHeaders, accessToken, refreshToken] =
-    await Promise.all([params, headers(), getAccessToken(), getRefreshToken()]);
+  const [
+    { country, locale },
+    requestHeaders,
+    cookieStore,
+    accessToken,
+    refreshToken,
+  ] = await Promise.all([
+    params,
+    headers(),
+    cookies(),
+    getAccessToken(),
+    getRefreshToken(),
+  ]);
 
   const basePath = `/${country}/${locale}`;
   const pathname = requestHeaders.get(REQUEST_PATHNAME_HEADER);
@@ -41,11 +52,10 @@ export async function AuthenticatedAccountLayoutContent({
   const requestedPath = `${pathname ?? ""}${search?.startsWith("?") ? search : ""}`;
   const returnTo = resolveAccountRedirect(requestedPath, basePath);
   const loginHref = buildAccountLoginHref(basePath, returnTo);
+  const hasUserSession = Boolean(cookieStore.get("repalis_session")?.value);
 
-  // A refresh token is also a recoverable session credential. Let the client
-  // session action rotate it in a cookie-writable context before deciding that
-  // the customer is anonymous.
-  if (!accessToken && !refreshToken) redirect(loginHref);
+  // A refresh token or Repalis user session cookie is a valid credential.
+  if (!accessToken && !refreshToken && !hasUserSession) redirect(loginHref);
 
   return (
     <AuthenticatedAccountShell loginHref={loginHref}>

@@ -18,7 +18,7 @@ const COOKIE_MAX_AGE = 365 * 24 * 60 * 60;
 const HAS_COUNTRY_LOCALE =
   /^\/([a-z]{2})\/([a-z]{2,3}(?:-[a-z0-9]{2,8})*)(\/|$)/i;
 
-export interface SpreeMiddlewareConfig {
+export interface RepalisMiddlewareConfig {
   /** Default country ISO code (default: 'us') */
   defaultCountry?: RouteCountry;
   /** Default locale code (default: 'en') */
@@ -102,8 +102,8 @@ function nextWithLocaleContext(
  * - Syncing repalis_country / repalis_locale cookies with URL segments so
  *   server-side data fetching (via `getLocaleOptions()`) uses the correct market
  */
-export function createSpreeMiddleware(
-  config: SpreeMiddlewareConfig = {},
+export function createRepalisMiddleware(
+  config: RepalisMiddlewareConfig = {},
 ): (request: NextRequest) => NextResponse {
   const defaultCountry = config.defaultCountry ?? "us";
   const supportedLocales = config.supportedLocales ?? [];
@@ -173,7 +173,8 @@ export function createSpreeMiddleware(
       if (
         isProtectedAccountPath(pathname, canonicalPrefix) &&
         !request.cookies.get(accessTokenCookieName)?.value &&
-        !request.cookies.get(refreshTokenCookieName)?.value
+        !request.cookies.get(refreshTokenCookieName)?.value &&
+        !request.cookies.get("repalis_session")?.value
       ) {
         const loginHref = buildAccountLoginHref(
           canonicalPrefix,

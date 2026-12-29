@@ -43,14 +43,14 @@ export function CartPageLineItem({
           href={productHref}
           tabIndex={-1}
           aria-hidden="true"
-          className="group relative block aspect-product w-32 shrink-0 overflow-hidden bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/50 sm:w-36"
+          className="group relative block aspect-[4/3] w-24 shrink-0 overflow-hidden bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/50 sm:w-28"
         >
           <ProductImage
             src={item.thumbnail_url}
             alt={item.name}
             fill
-            className="h-full w-full object-cover object-center transition duration-500 group-hover:scale-[1.02] motion-reduce:transition-none"
-            sizes="(min-width: 640px) 144px, 128px"
+            className="h-full w-full object-contain object-center p-1 transition duration-500 group-hover:scale-[1.02] motion-reduce:transition-none"
+            sizes="(min-width: 640px) 112px, 96px"
           />
         </IntentLink>
 

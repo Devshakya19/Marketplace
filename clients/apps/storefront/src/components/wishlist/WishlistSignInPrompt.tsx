@@ -54,14 +54,6 @@ export function WishlistSignInPrompt({
               {t("signIn")}
             </Link>
           </Button>
-          <Button asChild variant="outline" className="w-full">
-            <Link
-              href={`${basePath}/account/register${redirectQuery}`}
-              onClick={onClose}
-            >
-              {t("createAccount")}
-            </Link>
-          </Button>
         </div>
       </DialogContent>
     </Dialog>

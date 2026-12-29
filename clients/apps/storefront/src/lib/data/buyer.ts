@@ -1,6 +1,6 @@
 "use server";
 
-import { createClient, type operations } from "@repalis/client";
+import type { operations } from "@repalis/client";
 import { cookies } from "next/headers";
 
 type BuyerOrdersResponse =
@@ -25,18 +25,23 @@ export type {
   BuyerWalletsResponse,
 };
 
-async function getRepalisBuyerClient() {
+async function buyerGet<T>(path: string): Promise<T | null> {
   const baseUrl =
     process.env.REPALIS_API_URL ||
     process.env.NEXT_PUBLIC_API_URL ||
-    "http://127.0.0.1:8000";
+    "http://localhost:8000";
   const cookieStore = await cookies();
   const cookieHeader = cookieStore
     .getAll()
     .map((c) => `${c.name}=${c.value}`)
     .join("; ");
 
-  return createClient(baseUrl, undefined, cookieHeader ? { cookie: cookieHeader } : undefined);
+  const res = await fetch(`${baseUrl}${path}`, {
+    headers: cookieHeader ? { cookie: cookieHeader } : undefined,
+    cache: "no-store",
+  });
+  if (!res.ok) return null;
+  return (await res.json()) as T;
 }
 
 const EMPTY_PAGINATION = { total_count: 0, max_page: 0 };
@@ -46,14 +51,10 @@ export async function getBuyerOrders(
   limit = 20,
 ): Promise<BuyerOrdersResponse> {
   try {
-    const client = await getRepalisBuyerClient();
-    const { data, error } = await client.GET("/v1/buyer/orders", {
-      params: { query: { page, limit } },
-    });
-    if (error || !data) {
-      return { items: [], pagination: EMPTY_PAGINATION };
-    }
-    return data;
+    const data = await buyerGet<BuyerOrdersResponse>(
+      `/v1/buyer/orders?page=${page}&limit=${limit}`,
+    );
+    return data ?? { items: [], pagination: EMPTY_PAGINATION };
   } catch {
     return { items: [], pagination: EMPTY_PAGINATION };
   }
@@ -61,12 +62,9 @@ export async function getBuyerOrders(
 
 export async function getBuyerOrder(id: string): Promise<BuyerOrder | null> {
   try {
-    const client = await getRepalisBuyerClient();
-    const { data, error } = await client.GET("/v1/buyer/orders/{id}", {
-      params: { path: { id } },
-    });
-    if (error || !data) return null;
-    return data;
+    return await buyerGet<BuyerOrder>(
+      `/v1/buyer/orders/${encodeURIComponent(id)}`,
+    );
   } catch {
     return null;
   }
@@ -77,14 +75,10 @@ export async function getBuyerSubscriptions(
   limit = 20,
 ): Promise<BuyerSubscriptionsResponse> {
   try {
-    const client = await getRepalisBuyerClient();
-    const { data, error } = await client.GET("/v1/buyer/subscriptions", {
-      params: { query: { page, limit } },
-    });
-    if (error || !data) {
-      return { items: [], pagination: EMPTY_PAGINATION };
-    }
-    return data;
+    const data = await buyerGet<BuyerSubscriptionsResponse>(
+      `/v1/buyer/subscriptions?page=${page}&limit=${limit}`,
+    );
+    return data ?? { items: [], pagination: EMPTY_PAGINATION };
   } catch {
     return { items: [], pagination: EMPTY_PAGINATION };
   }
@@ -95,14 +89,10 @@ export async function getBuyerBenefitGrants(
   limit = 50,
 ): Promise<BuyerBenefitGrantsResponse> {
   try {
-    const client = await getRepalisBuyerClient();
-    const { data, error } = await client.GET("/v1/buyer/benefit-grants", {
-      params: { query: { page, limit } },
-    });
-    if (error || !data) {
-      return { items: [], pagination: EMPTY_PAGINATION };
-    }
-    return data;
+    const data = await buyerGet<BuyerBenefitGrantsResponse>(
+      `/v1/buyer/benefit-grants?page=${page}&limit=${limit}`,
+    );
+    return data ?? { items: [], pagination: EMPTY_PAGINATION };
   } catch {
     return { items: [], pagination: EMPTY_PAGINATION };
   }
@@ -113,14 +103,10 @@ export async function getBuyerMeters(
   limit = 20,
 ): Promise<BuyerMetersResponse> {
   try {
-    const client = await getRepalisBuyerClient();
-    const { data, error } = await client.GET("/v1/buyer/meters", {
-      params: { query: { page, limit } },
-    });
-    if (error || !data) {
-      return { items: [], pagination: EMPTY_PAGINATION };
-    }
-    return data;
+    const data = await buyerGet<BuyerMetersResponse>(
+      `/v1/buyer/meters?page=${page}&limit=${limit}`,
+    );
+    return data ?? { items: [], pagination: EMPTY_PAGINATION };
   } catch {
     return { items: [], pagination: EMPTY_PAGINATION };
   }
@@ -131,14 +117,10 @@ export async function getBuyerWallets(
   limit = 20,
 ): Promise<BuyerWalletsResponse> {
   try {
-    const client = await getRepalisBuyerClient();
-    const { data, error } = await client.GET("/v1/buyer/wallets", {
-      params: { query: { page, limit } },
-    });
-    if (error || !data) {
-      return { items: [], pagination: EMPTY_PAGINATION };
-    }
-    return data;
+    const data = await buyerGet<BuyerWalletsResponse>(
+      `/v1/buyer/wallets?page=${page}&limit=${limit}`,
+    );
+    return data ?? { items: [], pagination: EMPTY_PAGINATION };
   } catch {
     return { items: [], pagination: EMPTY_PAGINATION };
   }

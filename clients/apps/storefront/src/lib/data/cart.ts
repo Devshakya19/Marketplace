@@ -4,207 +4,189 @@ import type {
   Cart,
   CreateCartParams,
   GiftCardRecipientParams,
+  LineItem,
 } from "@/lib/repalis/sdk";
-import { SpreeError } from "@/lib/repalis/sdk";
+import { formatMoney } from "@/lib/repalis/sdk";
 import { updateTag } from "next/cache";
-import { unstable_rethrow } from "next/navigation";
+import { cookies } from "next/headers";
 import {
   cacheTagSuffix,
   clearCartCookies,
   DEFAULT_SURFACE,
-  getAccessToken,
-  getCartId,
-  getCartOptions,
-  getCartToken,
-  getClientForSurface,
-  getLocaleOptions,
-  getRefreshToken,
-  isPoisonedDtcCartId,
-  requireCartId,
   type Surface,
-  setCartCookies,
 } from "@/lib/repalis";
-import { isCartGone } from "@/lib/utils/cart-gone";
 import { actionResult } from "./utils";
 
-/** Cache tag for a surface's cart, so DTC and wholesale carts invalidate independently. */
+const LOCAL_CART_COOKIE = "repalis_local_cart";
+const CART_MAX_AGE = 60 * 60 * 24 * 30;
+
+interface StoredCartItem {
+  id: string;
+  variant_id: string;
+  product_id: string;
+  slug: string;
+  name: string;
+  thumbnail: string | null;
+  quantity: number;
+  price_cents: number;
+  currency: string;
+}
+
+interface StoredCart {
+  id: string;
+  items: StoredCartItem[];
+}
+
 function cartTag(surface: Surface): string {
   return `cart${cacheTagSuffix(surface)}`;
 }
 
-/**
- * Whether a cart belongs to the given surface's sales channel. Cross-surface
- * isolation guard: a cart carries the channel it was created on (`channel_id`),
- * and each surface only shows its own channel's cart. Prevents a cart-id cookie
- * that was poisoned with another surface's cart from resurrecting
- * that cart via the intentionally cross-channel `carts.get` endpoint.
- *
- * Returns true when the cart's channel is unknown (null) or matches — i.e. only
- * a *confirmed* mismatch rejects, so this never hides a legitimate cart.
- */
-async function cartBelongsToSurface(
-  cart: Cart,
-  surface: Surface,
-): Promise<boolean> {
-  if (!cart.channel_id) return true; // channel unknown — can't reject
-
-  try {
-    const channel = await getClientForSurface(surface).channel.get();
-    return channel.id === cart.channel_id;
-  } catch (error) {
-    unstable_rethrow(error);
-    // Channel lookup failed (transient) — don't reject on an unknown.
-    return true;
-  }
+function getApiBaseUrl(): string {
+  return (
+    process.env.REPALIS_API_URL ||
+    process.env.NEXT_PUBLIC_API_URL ||
+    "http://localhost:8000"
+  );
 }
 
-/**
- * Get the current cart for a surface. Returns null if no cart exists or it
- * could not be read; `lookUpCart` tells the two apart.
- */
-export async function getCart(
-  explicitCartId?: string,
-  surface: Surface = DEFAULT_SURFACE,
-): Promise<Cart | null> {
+async function readStoredCart(): Promise<StoredCart | null> {
   try {
-    return await loadCart(explicitCartId, surface, false);
-  } catch (error) {
-    unstable_rethrow(error);
+    const cookieStore = await cookies();
+    const raw = cookieStore.get(LOCAL_CART_COOKIE)?.value;
+    if (!raw) return null;
+    const parsed = JSON.parse(raw) as StoredCart;
+    if (!parsed || !Array.isArray(parsed.items)) return null;
+    return parsed;
+  } catch {
     return null;
   }
 }
 
-/**
- * The cart this browser holds, or null when it holds none; a failed read is no
- * success. Clears the cookies of a cart that is gone, so the browser calls it
- * inside `whileUsingCart`: a late answer must not clear a newer cart's.
- */
-export async function lookUpCart(surface: Surface = DEFAULT_SURFACE) {
+async function writeStoredCart(stored: StoredCart | null): Promise<void> {
+  const cookieStore = await cookies();
+  if (!stored || stored.items.length === 0) {
+    cookieStore.delete(LOCAL_CART_COOKIE);
+    return;
+  }
+  cookieStore.set(LOCAL_CART_COOKIE, JSON.stringify(stored), {
+    path: "/",
+    httpOnly: true,
+    sameSite: "lax",
+    maxAge: CART_MAX_AGE,
+  });
+}
+
+function toCartObject(stored: StoredCart | null): Cart | null {
+  if (!stored || stored.items.length === 0) return null;
+
+  const currency = (stored.items[0]?.currency || "USD").toUpperCase();
+  let totalCents = 0;
+  let itemCount = 0;
+
+  const lineItems: LineItem[] = stored.items.map((item) => {
+    const lineCents = item.price_cents * item.quantity;
+    totalCents += lineCents;
+    itemCount += item.quantity;
+    const unitAmount = (item.price_cents / 100).toFixed(2);
+    const lineAmount = (lineCents / 100).toFixed(2);
+
+    return {
+      id: item.id,
+      variant_id: item.variant_id,
+      product_id: item.product_id,
+      slug: item.slug,
+      name: item.name,
+      thumbnail: item.thumbnail,
+      thumbnail_url: item.thumbnail,
+      quantity: item.quantity,
+      price: unitAmount,
+      total: lineAmount,
+      display_price: formatMoney(item.price_cents / 100, item.currency),
+      display_total: formatMoney(lineCents / 100, item.currency),
+      currency: item.currency,
+      options_text: "",
+      purchasable: true,
+      in_stock: true,
+    } as unknown as LineItem;
+  });
+
+  const totalAmount = (totalCents / 100).toFixed(2);
+  const displayTotal = formatMoney(totalCents / 100, currency);
+
+  return {
+    id: stored.id,
+    token: stored.id,
+    number: stored.id,
+    currency,
+    item_count: itemCount,
+    total_quantity: itemCount,
+    items: lineItems,
+    amount: totalAmount,
+    total: totalAmount,
+    item_total: totalAmount,
+    display_total: displayTotal,
+    display_item_total: displayTotal,
+    display_amount: displayTotal,
+    discount_total: "0.00",
+    display_discount_total: formatMoney(0, currency),
+    tax_total: "0.00",
+    display_tax_total: formatMoney(0, currency),
+    ship_total: "0.00",
+    display_ship_total: formatMoney(0, currency),
+    included_tax_total: "0.00",
+    additional_tax_total: "0.00",
+    adjustment_total: "0.00",
+    completed_at: null,
+    requirements: [],
+  } as unknown as Cart;
+}
+
+export async function getCart(
+  _explicitCartId?: string,
+  _surface: Surface = DEFAULT_SURFACE,
+): Promise<Cart | null> {
+  return toCartObject(await readStoredCart());
+}
+
+export async function lookUpCart(_surface: Surface = DEFAULT_SURFACE) {
   return actionResult(
-    async () => ({ cart: await loadCart(undefined, surface, true) }),
+    async () => ({ cart: toCartObject(await readStoredCart()) }),
     "Failed to load cart",
   );
 }
 
-/**
- * Throws when the cart could not be read, which says nothing about the cart.
- * `updateCookies` lets it drop a cart that is gone, or keep the one it found.
- */
-async function loadCart(
-  explicitCartId: string | undefined,
-  surface: Surface,
-  updateCookies: boolean,
-): Promise<Cart | null> {
-  const spreeToken = await getCartToken(surface, explicitCartId);
-  const token = await getAccessToken();
-  const cartId = explicitCartId ?? (await getCartId(surface));
-  const client = getClientForSurface(surface);
-
-  if (!cartId && !token) return null;
-
-  try {
-    if (cartId) {
-      // Guard the cookie-derived cart against cross-surface poisoning. Skipped
-      // for an explicit cartId (the shared checkout resolves surface itself and
-      // legitimately reads a cart by id across channels).
-      if (!explicitCartId && (await isPoisonedDtcCartId(cartId, surface))) {
-        if (updateCookies) await dropSurfaceCartCookies(surface);
-        return null;
-      }
-
-      const cart = await client.carts.get(cartId, { spreeToken, token });
-
-      if (!explicitCartId && !(await cartBelongsToSurface(cart, surface))) {
-        if (updateCookies) await dropSurfaceCartCookies(surface);
-        return null;
-      }
-
-      return cart;
-    }
-
-    // Authenticated user without stored cart ID — find their most recent cart.
-    // carts.list is channel-scoped on the backend, so this only returns carts
-    // for the surface's channel; still verify before adopting into the cookie.
-    if (token) {
-      const response = await client.carts.list({ token });
-      if (response.data.length > 0) {
-        const cart = response.data[0];
-        if (!(await cartBelongsToSurface(cart, surface))) return null;
-        if (updateCookies) {
-          await setCartCookies(cart.id, cart.token, surface);
-        }
-        return cart;
-      }
-    }
-
-    return null;
-  } catch (error) {
-    if (!isCartGone(error) && !(await isCartOfEndedSession(error))) throw error;
-    // Cart not found (e.g., order was completed) — clear stale cookies.
-    // Wrapped in try/catch because clearCartCookies sets cookies, which
-    // is not allowed in Server Components (only in Server Actions).
-    if (!explicitCartId && updateCookies) {
-      await dropSurfaceCartCookies(surface);
-    }
-    return null;
-  }
-}
-
-/**
- * Whether Spree asks for a sign-in to open the cart while this browser has no
- * session left to renew: a customer's cart no longer opens with its token
- * alone. Kept, it would fail every read and every add to cart. The customer
- * gets it back by signing in.
- */
-async function isCartOfEndedSession(error: unknown): Promise<boolean> {
-  return (
-    error instanceof SpreeError &&
-    error.code === "authentication_required" &&
-    !(await getAccessToken()) &&
-    !(await getRefreshToken())
-  );
-}
-
-/** Best-effort cookie clear (cookies aren't writable during a Server Component render). */
-async function dropSurfaceCartCookies(surface: Surface): Promise<void> {
-  try {
-    await clearCartCookies(surface);
-  } catch {
-    // Ignore — cookie clearing is best-effort
-  }
-}
-
-/**
- * Get existing cart or create a new one on a surface. Wholesale carts are
- * created through the wholesale client so the order attributes to the wholesale
- * channel and inherits its no-guest-checkout rule.
- */
 export async function getOrCreateCart(
-  params?: CreateCartParams,
-  surface: Surface = DEFAULT_SURFACE,
+  _params?: CreateCartParams,
+  _surface: Surface = DEFAULT_SURFACE,
 ): Promise<Cart> {
-  // A cart that could not be read is not replaced with a new one.
-  const existing = await loadCart(undefined, surface, true);
-  if (existing) return existing;
-
-  const token = await getAccessToken();
-  const localeOptions = await getLocaleOptions();
-  const cartParams =
-    params && Object.keys(params).length > 0 ? params : undefined;
-  const cart = await getClientForSurface(surface).carts.create(cartParams, {
-    ...localeOptions,
-    ...(token ? { token } : undefined),
-  });
-
-  await setCartCookies(cart.id, cart.token, surface);
-
-  updateTag(cartTag(surface));
-  return cart;
+  const existing = await readStoredCart();
+  if (existing) {
+    return (
+      toCartObject(existing) ??
+      ({
+        id: existing.id,
+        token: existing.id,
+        currency: "USD",
+        item_count: 0,
+        items: [],
+      } as unknown as Cart)
+    );
+  }
+  const fresh: StoredCart = { id: `cart_${crypto.randomUUID()}`, items: [] };
+  await writeStoredCart(fresh);
+  return {
+    id: fresh.id,
+    token: fresh.id,
+    currency: "USD",
+    item_count: 0,
+    items: [],
+  } as unknown as Cart;
 }
 
 export async function clearCart(surface: Surface = DEFAULT_SURFACE) {
   return actionResult(async () => {
-    await clearCartCookies(surface);
+    await writeStoredCart(null);
+    await clearCartCookies(surface).catch(() => {});
     updateTag(cartTag(surface));
     return {};
   }, "Failed to clear cart");
@@ -214,21 +196,63 @@ export async function addToCart(
   variantId: string,
   quantity: number,
   surface: Surface = DEFAULT_SURFACE,
-  recipient?: GiftCardRecipientParams,
+  _recipient?: GiftCardRecipientParams,
 ) {
   return actionResult(async () => {
-    const cart = await getOrCreateCart(undefined, surface);
-    const spreeToken = await getCartToken(surface);
-    const token = await getAccessToken();
-
-    const updatedCart = await getClientForSurface(surface).carts.items.create(
-      cart.id,
-      { variant_id: variantId, quantity, recipient },
-      { spreeToken, token },
+    const res = await fetch(
+      `${getApiBaseUrl()}/v1/marketplace/products/${encodeURIComponent(variantId)}`,
+      { cache: "no-store" },
     );
+    if (!res.ok) {
+      throw new Error("Product not found");
+    }
+    const product = (await res.json()) as {
+      id: string;
+      name: string;
+      prices?: Array<{
+        price_amount?: number | null;
+        price_per_seat?: number | null;
+        price_currency?: string;
+        is_archived?: boolean;
+      }>;
+      medias?: Array<{ public_url?: string | null }>;
+    };
 
+    const activePrice =
+      product.prices?.find((p) => !p.is_archived) ?? product.prices?.[0];
+    const priceCents =
+      typeof activePrice?.price_amount === "number"
+        ? activePrice.price_amount
+        : typeof activePrice?.price_per_seat === "number"
+          ? activePrice.price_per_seat
+          : 0;
+    const currency = (activePrice?.price_currency || "USD").toUpperCase();
+    const thumbnail = product.medias?.[0]?.public_url ?? null;
+
+    const stored = (await readStoredCart()) ?? {
+      id: `cart_${crypto.randomUUID()}`,
+      items: [],
+    };
+    const existing = stored.items.find((i) => i.variant_id === variantId);
+    if (existing) {
+      existing.quantity += Math.max(1, quantity);
+    } else {
+      stored.items.push({
+        id: `li_${product.id}`,
+        variant_id: product.id,
+        product_id: product.id,
+        slug: product.id,
+        name: product.name,
+        thumbnail,
+        quantity: Math.max(1, quantity),
+        price_cents: priceCents,
+        currency,
+      });
+    }
+
+    await writeStoredCart(stored);
     updateTag(cartTag(surface));
-    return { cart: updatedCart };
+    return { cart: toCartObject(stored)! };
   }, "Failed to add item to cart");
 }
 
@@ -238,18 +262,19 @@ export async function updateCartItem(
   surface: Surface = DEFAULT_SURFACE,
 ) {
   return actionResult(async () => {
-    const options = await getCartOptions(surface);
-    const cartId = await requireCartId(surface);
+    const stored = await readStoredCart();
+    if (!stored) throw new Error("Cart not found");
 
-    const cart = await getClientForSurface(surface).carts.items.update(
-      cartId,
-      lineItemId,
-      { quantity },
-      options,
-    );
+    if (quantity <= 0) {
+      stored.items = stored.items.filter((i) => i.id !== lineItemId);
+    } else {
+      const target = stored.items.find((i) => i.id === lineItemId);
+      if (target) target.quantity = quantity;
+    }
 
+    await writeStoredCart(stored);
     updateTag(cartTag(surface));
-    return { cart };
+    return { cart: toCartObject(stored)! };
   }, "Failed to update cart item");
 }
 
@@ -258,40 +283,74 @@ export async function removeCartItem(
   surface: Surface = DEFAULT_SURFACE,
 ) {
   return actionResult(async () => {
-    const options = await getCartOptions(surface);
-    const cartId = await requireCartId(surface);
+    const stored = await readStoredCart();
+    if (!stored) throw new Error("Cart not found");
 
-    const cart = await getClientForSurface(surface).carts.items.delete(
-      cartId,
-      lineItemId,
-      options,
-    );
-
+    stored.items = stored.items.filter((i) => i.id !== lineItemId);
+    await writeStoredCart(stored);
     updateTag(cartTag(surface));
-    return { cart };
+    return { cart: toCartObject(stored)! };
   }, "Failed to remove cart item");
 }
 
 export async function associateCartWithUser(
-  surface: Surface = DEFAULT_SURFACE,
+  _surface: Surface = DEFAULT_SURFACE,
 ) {
-  return actionResult(async () => {
-    const spreeToken = await getCartToken(surface);
-    const token = await getAccessToken();
-    const cartId = await getCartId(surface);
-    if (!cartId || !token) return {};
+  return actionResult(async () => ({}), "Failed to associate cart");
+}
 
-    try {
-      await getClientForSurface(surface).carts.associate(cartId, {
-        spreeToken,
-        token,
-      });
-      updateTag(cartTag(surface));
-    } catch {
-      // Cart might already belong to another user — clear it
-      await clearCartCookies(surface);
-      updateTag(cartTag(surface));
+export async function createRepalisCheckout(params: {
+  productId: string;
+  returnUrl?: string;
+  successUrl?: string;
+}): Promise<
+  | { success: true; url: string }
+  | { success: false; error: string }
+> {
+  try {
+    const cookieStore = await cookies();
+    const sessionCookie = cookieStore.get("repalis_session")?.value;
+    const res = await fetch(`${getApiBaseUrl()}/v1/marketplace/checkouts`, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        ...(sessionCookie
+          ? { cookie: `repalis_session=${sessionCookie}` }
+          : undefined),
+      },
+      body: JSON.stringify({
+        product_id: params.productId,
+        return_url: params.returnUrl,
+        success_url: params.successUrl,
+      }),
+      cache: "no-store",
+    });
+    if (!res.ok) {
+      const err = (await res.json().catch(() => ({}))) as { detail?: string };
+      return {
+        success: false,
+        error: err.detail || "Could not start checkout",
+      };
     }
-    return {};
-  }, "Failed to associate cart");
+    const checkout = (await res.json()) as {
+      url?: string | null;
+      client_secret?: string;
+    };
+    const webBase =
+      process.env.NEXT_PUBLIC_FRONTEND_URL || "http://localhost:3000";
+    const url =
+      checkout.url ||
+      (checkout.client_secret
+        ? `${webBase}/checkout/${checkout.client_secret}`
+        : "");
+    if (!url) {
+      return { success: false, error: "Missing checkout URL" };
+    }
+    return { success: true, url };
+  } catch (error) {
+    return {
+      success: false,
+      error: error instanceof Error ? error.message : "Could not start checkout",
+    };
+  }
 }

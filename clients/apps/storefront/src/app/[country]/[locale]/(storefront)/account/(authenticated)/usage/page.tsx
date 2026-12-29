@@ -1,4 +1,4 @@
-import { connection } from "next/server";
+import { Suspense } from "react";
 import {
   AccountEmptyState,
   AccountSectionHeader,
@@ -7,8 +7,7 @@ import {
 import { Info } from "@/components/ui/icons";
 import { getBuyerMeters } from "@/lib/data/buyer";
 
-export default async function UsagePage() {
-  await connection();
+async function UsageContent() {
   const { items: meters } = await getBuyerMeters();
 
   return (
@@ -59,5 +58,13 @@ export default async function UsagePage() {
         </div>
       )}
     </div>
+  );
+}
+
+export default function UsagePage() {
+  return (
+    <Suspense fallback={null}>
+      <UsageContent />
+    </Suspense>
   );
 }

@@ -1,4 +1,4 @@
-import { connection } from "next/server";
+import { Suspense } from "react";
 import {
   AccountEmptyState,
   AccountPill,
@@ -10,8 +10,7 @@ import { getBuyerSubscriptions } from "@/lib/data/buyer";
 import { formatMoney } from "@/lib/repalis/sdk";
 import { formatDateTime } from "@/lib/utils/format";
 
-export default async function SubscriptionsPage() {
-  await connection();
+async function SubscriptionsContent() {
   const { items: subscriptions } = await getBuyerSubscriptions();
 
   return (
@@ -65,5 +64,13 @@ export default async function SubscriptionsPage() {
         </div>
       )}
     </div>
+  );
+}
+
+export default function SubscriptionsPage() {
+  return (
+    <Suspense fallback={null}>
+      <SubscriptionsContent />
+    </Suspense>
   );
 }

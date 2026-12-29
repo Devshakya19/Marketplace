@@ -2,6 +2,7 @@
 
 import type { Customer } from "@/lib/repalis/sdk";
 import { updateTag } from "next/cache";
+import { cookies } from "next/headers";
 import { unstable_rethrow } from "next/navigation";
 import {
   cacheTagSuffix,
@@ -48,7 +49,7 @@ async function finalizeAuth(token: string, refreshToken: string) {
     try {
       await getClient().carts.associate(cartId, {
         token,
-        spreeToken: cartToken,
+        cartToken: cartToken,
       });
     } catch {
       // Cart belongs to another user or is invalid — clear stale cookies
@@ -60,12 +61,47 @@ async function finalizeAuth(token: string, refreshToken: string) {
   updateTag("cart");
 }
 
+async function fetchRepalisSessionUser(): Promise<Customer | null> {
+  try {
+    const cookieStore = await cookies();
+    const sessionCookie = cookieStore.get("repalis_session")?.value;
+    if (!sessionCookie) return null;
+
+    const baseUrl =
+      process.env.REPALIS_API_URL ||
+      process.env.NEXT_PUBLIC_API_URL ||
+      "http://localhost:8000";
+    const res = await fetch(`${baseUrl}/v1/users/me`, {
+      headers: {
+        cookie: `repalis_session=${sessionCookie}`,
+      },
+      cache: "no-store",
+    });
+    if (!res.ok) return null;
+    const data = (await res.json()) as {
+      id?: string;
+      email?: string;
+      first_name?: string | null;
+      last_name?: string | null;
+    };
+    if (!data?.id || !data?.email) return null;
+    return {
+      id: data.id,
+      email: data.email,
+      first_name: data.first_name ?? null,
+      last_name: data.last_name ?? null,
+    } as Customer;
+  } catch {
+    return null;
+  }
+}
+
 /**
  * Get the currently authenticated customer. Returns null if not logged in.
  */
 export async function getCustomer(): Promise<Customer | null> {
   const token = await getAccessToken();
-  if (!token) return null;
+  if (!token) return fetchRepalisSessionUser();
 
   try {
     return await fetchCustomer();
@@ -95,7 +131,8 @@ export async function syncSession(): Promise<{
 }> {
   const state = await ensureFreshSession();
   if (state === "anonymous" || state === "expired") {
-    return { customer: null, refreshed: false };
+    const repalisUser = await fetchRepalisSessionUser();
+    return { customer: repalisUser, refreshed: false };
   }
   if (state === "stale") {
     // The expired JWT couldn't be refreshed due to a transient failure — keep
@@ -263,6 +300,46 @@ export async function updateCustomer(data: {
   email?: string;
 }) {
   return actionResult(async () => {
+    const cookieStore = await cookies();
+    const sessionCookie = cookieStore.get("repalis_session")?.value;
+    if (sessionCookie) {
+      const baseUrl =
+        process.env.REPALIS_API_URL ||
+        process.env.NEXT_PUBLIC_API_URL ||
+        "http://localhost:8000";
+      const res = await fetch(`${baseUrl}/v1/users/me`, {
+        method: "PATCH",
+        headers: {
+          "Content-Type": "application/json",
+          cookie: `repalis_session=${sessionCookie}`,
+        },
+        body: JSON.stringify({
+          first_name: data.first_name ?? null,
+          last_name: data.last_name ?? null,
+        }),
+        cache: "no-store",
+      });
+      if (!res.ok) {
+        const err = (await res.json().catch(() => ({}))) as { detail?: string };
+        throw new Error(err.detail || "Failed to update profile");
+      }
+      const updated = (await res.json()) as {
+        id: string;
+        email: string;
+        first_name?: string | null;
+        last_name?: string | null;
+      };
+      updateTag("customer");
+      return {
+        customer: {
+          id: updated.id,
+          email: updated.email,
+          first_name: updated.first_name ?? null,
+          last_name: updated.last_name ?? null,
+        } as Customer,
+      };
+    }
+
     let customer;
     try {
       customer = await withAuthRefresh(async (options) => {

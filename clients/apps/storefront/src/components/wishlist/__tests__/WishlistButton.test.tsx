@@ -89,10 +89,5 @@ describe("WishlistButton", () => {
     expect(
       dialog.querySelector(`a[href="/us/en/account?redirect=${returnTo}"]`),
     ).toHaveTextContent("signIn");
-    expect(
-      dialog.querySelector(
-        `a[href="/us/en/account/register?redirect=${returnTo}"]`,
-      ),
-    ).toHaveTextContent("createAccount");
   });
 });
