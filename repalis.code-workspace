@@ -23,6 +23,10 @@
     {
       "path": "sdk",
       "name": "sdk"
+    },
+    {
+      "path": "clients/apps/storefront",
+      "name": "storefront"
     }
   ],
   "settings": {
