@@ -12,7 +12,6 @@ import {
 import { headerIconActionClass } from "@/components/layout/link-styles";
 import { toNavCategories } from "@/components/layout/navigation";
 import { StoreLogo } from "@/components/layout/StoreLogo";
-import { WishlistLink } from "@/components/layout/WishlistLink";
 import { SearchBar } from "@/components/search/SearchBar";
 import { User } from "@/components/ui/icons";
 import { getStore } from "@/lib/data/store";
@@ -132,20 +131,16 @@ export async function Header({
           <div className="hidden h-full min-w-0 flex-1 xl:block">
             {desktopNavigation}
           </div>
-          <div className="ml-auto flex items-center gap-4 md:gap-6">
+          <div className="ml-auto flex items-center gap-3 md:gap-4">
             <div className="hidden w-56 md:block lg:w-72">
               <SearchBar basePath={basePath} />
             </div>
-            <WishlistLink
-              href={`${basePath}/account/wishlist`}
-              className="hidden xl:inline-flex"
-            />
             <Link
               href={`${basePath}/account`}
               aria-label={t("account")}
               className={cn(headerIconActionClass, "hidden xl:inline-flex")}
             >
-              <User aria-hidden="true" className="size-6" />
+              <User aria-hidden="true" className="size-5" />
             </Link>
             <CartButton />
             <div className="flex items-center xl:hidden">

@@ -36,7 +36,7 @@ export function CartButton() {
       aria-label={t("openCart")}
       className={headerIconActionClass}
     >
-      <ShoppingBag aria-hidden="true" className="size-6" />
+      <ShoppingBag aria-hidden="true" className="size-5" />
       {count > 0 && (
         <span aria-hidden="true" className={headerCountBadgeClass}>
           {count}

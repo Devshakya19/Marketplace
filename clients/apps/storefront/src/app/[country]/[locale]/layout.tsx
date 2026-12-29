@@ -13,7 +13,6 @@ import { Toaster } from "@/components/ui/sonner";
 import { AuthProvider } from "@/contexts/AuthContext";
 import { CartProvider } from "@/contexts/CartContext";
 import { StoreProvider } from "@/contexts/StoreContext";
-import { WishlistProvider } from "@/contexts/WishlistContext";
 import {
   DEFAULT_LOCALE,
   loadMessages,
@@ -219,13 +218,11 @@ export function CountryLocaleProviders({
       >
         <AuthProvider>
           <CartProvider>
-            <WishlistProvider>
-              <JsonLd data={buildOrganizationJsonLd(store)} />
-              {children}
-              <CartDrawer />
-              <Toaster />
-              <AgentBridge />
-            </WishlistProvider>
+            <JsonLd data={buildOrganizationJsonLd(store)} />
+            {children}
+            <CartDrawer />
+            <Toaster />
+            <AgentBridge />
           </CartProvider>
         </AuthProvider>
       </StoreProvider>

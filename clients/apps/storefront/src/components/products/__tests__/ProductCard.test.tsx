@@ -10,21 +10,6 @@ vi.mock("next-intl", () => ({
   useLocale: () => "en",
 }));
 
-// The real heart reads the wishlist context; the card only places it.
-vi.mock("@/components/wishlist/WishlistButton", () => ({
-  WishlistButton: ({
-    productName,
-    variantId,
-  }: {
-    productName: string;
-    variantId: string;
-  }) => (
-    <button type="button" data-variant-id={variantId}>
-      {`wishlist:${productName}`}
-    </button>
-  ),
-}));
-
 vi.mock("@/contexts/StoreContext", () => ({
   useStore: () => ({ currency: "USD", locale: "en", loading: false }),
 }));
@@ -265,17 +250,6 @@ describe("ProductCard", () => {
 
       expect(screen.getByRole("button", { name: "Black" })).toBeInTheDocument();
       expect(screen.getByRole("button", { name: "Red" })).toBeInTheDocument();
-    });
-
-    it("puts the wishlist heart on the tile for the shown variant", () => {
-      render(<ProductCard product={swatchProduct} variant="listing" />);
-
-      const heart = screen.getByRole("button", {
-        name: `wishlist:${swatchProduct.name}`,
-      });
-      expect(heart).toHaveAttribute("data-variant-id", "var-black");
-      fireEvent.mouseEnter(screen.getByRole("button", { name: "Red" }));
-      expect(heart).toHaveAttribute("data-variant-id", "var-red");
     });
 
     it("renders no swatches when no option is a colour", () => {

@@ -17,7 +17,6 @@ import { ProductCustomFields } from "@/components/products/ProductCustomFields";
 import { VariantPicker } from "@/components/products/VariantPicker";
 import { Button } from "@/components/ui/button";
 import { ChevronRight, ShoppingBag } from "@/components/ui/icons";
-import { WishlistButton } from "@/components/wishlist/WishlistButton";
 import { useCart } from "@/contexts/CartContext";
 import { useStore } from "@/contexts/StoreContext";
 import { useFormatMoney } from "@/hooks/useFormatMoney";
@@ -44,11 +43,6 @@ interface ProductDetailsProps {
   breadcrumbs?: ReactNode;
   /** Products from the same category, rendered below the details. */
   relatedProducts?: ReactNode;
-  /**
-   * Whether the wishlist heart shows. The wishlist belongs to the storefront
-   * channel, so the wholesale portal turns it off.
-   */
-  showWishlist?: boolean;
 }
 
 export function ProductDetails({
@@ -58,7 +52,6 @@ export function ProductDetails({
   initialVariantId,
   breadcrumbs,
   relatedProducts,
-  showWishlist = true,
 }: ProductDetailsProps) {
   const router = useRouter();
   const { addItem, closeCart } = useCart();
@@ -242,10 +235,6 @@ export function ProductDetails({
   const variantDescription = selectedVariant?.option_values?.length
     ? selectedVariant.option_values.map((value) => value.label).join(" / ")
     : null;
-  const wishlistVariantId =
-    selectedVariant?.id ||
-    product.default_variant?.id ||
-    product.default_variant_id;
   const available = inStock && isPurchasable;
 
   return (
@@ -275,14 +264,6 @@ export function ProductDetails({
             <h1 className="min-w-0 text-display text-foreground wrap-anywhere">
               {product.name}
             </h1>
-            {showWishlist && wishlistVariantId && (
-              <WishlistButton
-                productId={product.id}
-                variantId={wishlistVariantId}
-                productName={product.name}
-                className="mt-1 size-12 shrink-0 items-center justify-center rounded-full bg-muted transition-colors hover:bg-border md:mt-3"
-              />
-            )}
           </div>
 
           <div className="mt-4 flex flex-wrap items-baseline justify-between gap-x-6 gap-y-2 text-2xl font-light tracking-tight md:mt-6">

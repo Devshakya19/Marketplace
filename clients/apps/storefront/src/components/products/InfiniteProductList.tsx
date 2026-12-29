@@ -34,8 +34,6 @@ interface InfiniteProductListProps {
   listId?: string;
   listName?: string;
   currency?: CurrencyCode;
-  /** Whether cards carry the wishlist heart. */
-  showWishlist?: boolean;
 }
 
 /**
@@ -66,7 +64,6 @@ export function InfiniteProductList({
   listId,
   listName,
   currency,
-  showWishlist,
 }: InfiniteProductListProps) {
   const t = useTranslations("products");
   const [products, setProducts] = useState<Product[]>(initialProducts);
@@ -170,7 +167,6 @@ export function InfiniteProductList({
             fetchPriority={index < 3 ? "high" : undefined}
             currency={currency}
             variant="listing"
-            showWishlist={showWishlist}
           />
         ))}
         {Array.from({ length: placeholderCount }, (_, index) => (

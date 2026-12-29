@@ -71,7 +71,31 @@ export const ChevronDownIcon = /* @__PURE__ */ icon(
 );
 export const ArrowRight = /* @__PURE__ */ icon(paths.ArrowRight, "ArrowRight");
 export const X = /* @__PURE__ */ icon(paths.X, "X");
-export const User = /* @__PURE__ */ icon(paths.User, "User");
+export function User({
+  size = 24,
+  weight: _weight,
+  ...props
+}: IconProps) {
+  return (
+    <svg
+      aria-hidden="true"
+      xmlns="http://www.w3.org/2000/svg"
+      width={size}
+      height={size}
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth={1.75}
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      {...props}
+    >
+      <circle cx="12" cy="12" r="9.5" />
+      <circle cx="12" cy="9.5" r="3" />
+      <path d="M6.8 18.5a6.2 6.2 0 0 1 10.4 0" />
+    </svg>
+  );
+}
 export const ArrowLeft = /* @__PURE__ */ icon(paths.ArrowLeft, "ArrowLeft");
 export const Trash2 = /* @__PURE__ */ icon(paths.Trash, "Trash2");
 export const Plus = /* @__PURE__ */ icon(paths.Plus, "Plus");
@@ -89,10 +113,30 @@ export const ChevronLeft = /* @__PURE__ */ icon(paths.CaretLeft, "ChevronLeft");
 export const Check = /* @__PURE__ */ icon(paths.Check, "Check");
 export const CheckIcon = /* @__PURE__ */ icon(paths.Check, "CheckIcon");
 export const Tag = /* @__PURE__ */ icon(paths.Tag, "Tag");
-export const ShoppingBag = /* @__PURE__ */ icon(
-  paths.ShoppingCartSimple,
-  "ShoppingBag",
-);
+export function ShoppingBag({
+  size = 24,
+  weight: _weight,
+  ...props
+}: IconProps) {
+  return (
+    <svg
+      aria-hidden="true"
+      xmlns="http://www.w3.org/2000/svg"
+      width={size}
+      height={size}
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth={1.75}
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      {...props}
+    >
+      <path d="M6 7.5h12l1.2 12a1.5 1.5 0 0 1-1.5 1.65H6.3a1.5 1.5 0 0 1-1.5-1.65L6 7.5Z" />
+      <path d="M9 7.5V6a3 3 0 0 1 6 0v1.5" />
+    </svg>
+  );
+}
 export const Search = /* @__PURE__ */ icon(paths.MagnifyingGlass, "Search");
 export const MapPin = /* @__PURE__ */ icon(paths.MapPin, "MapPin");
 export const LogOut = /* @__PURE__ */ icon(paths.SignOut, "LogOut");

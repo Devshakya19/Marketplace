@@ -22,11 +22,11 @@ export const headerLinkClass = `relative inline-flex h-full items-center whitesp
  * transparent pseudo-element keeps a 44px pointer target.
  */
 export const headerIconActionClass =
-  "relative inline-flex h-fit w-fit shrink-0 cursor-pointer items-center justify-center rounded-none border-0 bg-transparent p-0 text-foreground transition-colors outline-none before:absolute before:top-1/2 before:left-1/2 before:h-full before:min-h-11 before:w-full before:min-w-11 before:-translate-x-1/2 before:-translate-y-1/2 before:content-[''] hover:text-muted-foreground focus-visible:ring-2 focus-visible:ring-ring/50 [&>svg]:pointer-events-none [&>svg]:block [&>svg]:shrink-0";
+  "relative inline-flex size-10 shrink-0 cursor-pointer items-center justify-center rounded-full border border-transparent bg-transparent text-foreground transition-colors outline-none hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring/50 [&>svg]:pointer-events-none [&>svg]:block [&>svg]:shrink-0";
 
-/** The small black count on the cart and wishlist icons. */
+/** The small black count on the cart icon. */
 export const headerCountBadgeClass =
-  "pointer-events-none absolute -top-1 -right-1.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-foreground px-1 text-[0.625rem] leading-none font-normal text-background tabular-nums";
+  "pointer-events-none absolute top-0.5 right-0.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-foreground px-1 text-[0.625rem] leading-none font-medium text-background tabular-nums";
 
 /** A header text action, shown from `xl` (the wholesale portal's header). */
 export const headerDesktopActionClass = cn(

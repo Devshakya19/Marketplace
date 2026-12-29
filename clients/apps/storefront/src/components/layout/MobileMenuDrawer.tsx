@@ -307,13 +307,6 @@ export function MobileMenuDrawer({
                     {t("myAccount")}
                   </Link>
                   <Link
-                    href={`${basePath}/account/wishlist`}
-                    onClick={close}
-                    className={secondaryLinkClass}
-                  >
-                    {t("wishlist")}
-                  </Link>
-                  <Link
                     href={`${basePath}/#contact`}
                     onClick={close}
                     className={secondaryLinkClass}

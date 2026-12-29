@@ -57,12 +57,6 @@ export default function AccountPage() {
       icon: CreditCard,
     },
     {
-      href: "/account/wishlist",
-      title: t("wishlist"),
-      description: t("wishlist"),
-      icon: Heart,
-    },
-    {
       href: "/account/credit-cards",
       title: t("paymentMethods"),
       description: t("paymentMethodsDescription"),

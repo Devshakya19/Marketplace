@@ -22,11 +22,6 @@ vi.mock("@/components/products/ProductCustomFields", () => ({
   ProductCustomFields: () => null,
 }));
 
-// The real heart reads the wishlist context; the page only places it.
-vi.mock("@/components/wishlist/WishlistButton", () => ({
-  WishlistButton: () => null,
-}));
-
 const cart = vi.hoisted(() => ({ addItem: vi.fn() }));
 
 vi.mock("@/contexts/CartContext", () => ({
