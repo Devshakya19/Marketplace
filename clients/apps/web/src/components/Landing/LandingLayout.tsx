@@ -137,7 +137,7 @@ const LandingPageMobileNavigation = () => {
         title="Sign in"
         isShown={isModalShown}
         hide={hideModal}
-        modalContent={<AuthModal />}
+        modalContent={<AuthModal returnTo="/dashboard" />}
         className="lg:w-full lg:max-w-[480px]"
       />
     </>

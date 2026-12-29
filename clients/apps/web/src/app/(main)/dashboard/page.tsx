@@ -1,5 +1,5 @@
 import { getLastVisitedOrg } from '@/utils/cookies'
-import { getUserOrganizations } from '@/utils/user'
+import { getAuthenticatedUser, getUserOrganizations } from '@/utils/user'
 import { cookies } from 'next/headers'
 import { redirect } from 'next/navigation'
 
@@ -14,7 +14,14 @@ export default async function Page({
   const qs = query ? `?${query}` : ''
 
   if (userOrganizations.length === 0) {
-    redirect(`/onboarding/start${qs}`)
+    const user = await getAuthenticatedUser()
+    if (user && !user.accepted_terms_of_service) {
+      redirect('/onboarding/buyer')
+    }
+    const storefrontUrl =
+      process.env.NEXT_PUBLIC_STOREFRONT_URL || 'http://localhost:3001'
+    const country = (user?.country || 'US').toLowerCase()
+    redirect(`${storefrontUrl}/${country}/en`)
   }
 
   const lastVisitedOrg = getLastVisitedOrg(await cookies(), userOrganizations)

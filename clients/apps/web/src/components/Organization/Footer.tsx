@@ -38,7 +38,7 @@ const Footer = () => {
           />
           <Box flexDirection="column" rowGap="xl">
             <Link
-              href="/signup"
+              href="/auth"
               className="w-fit border-b border-current pb-0.5"
             >
               <Box
@@ -50,6 +50,23 @@ const Footer = () => {
               >
                 <Text as="span" variant="body" color="inherit">
                   Get Started
+                </Text>
+                <ArrowOutwardOutlined fontSize="inherit" />
+              </Box>
+            </Link>
+            <Link
+              href="/onboarding/start"
+              className="w-fit border-b border-current pb-0.5"
+            >
+              <Box
+                as="span"
+                display="inline-flex"
+                alignItems="center"
+                columnGap="s"
+                color="text-secondary"
+              >
+                <Text as="span" variant="body" color="inherit">
+                  Become a Seller
                 </Text>
                 <ArrowOutwardOutlined fontSize="inherit" />
               </Box>

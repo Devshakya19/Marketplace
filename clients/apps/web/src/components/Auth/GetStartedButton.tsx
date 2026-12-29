@@ -26,12 +26,12 @@ const GetStartedButton = ({
 }: GetStartedButtonProps) => {
   const posthog = usePostHog()
   const { isShown: isModalShown, hide: hideModal, show: showModal } = useModal()
-  const [view, setView] = useState<'choose' | 'signup' | 'login'>('choose')
+  const [view, setView] = useState<'signup' | 'login'>('signup')
   const text = _text || 'Get Started'
 
   const onClick = useCallback(() => {
     posthog.capture('global:user:signup:click')
-    setView('choose')
+    setView('signup')
     showModal()
   }, [posthog, showModal])
 
@@ -62,21 +62,13 @@ const GetStartedButton = ({
   }
 
   const modalTitles = {
-    choose: 'Get started',
     signup: 'Get started',
     login: 'Sign in',
   } as const
   const modalTitle = modalTitles[view]
 
   const modalContents = {
-    choose: (
-      <GetStartedChoose
-        onSandbox={handleSandbox}
-        onGetStarted={handleGetStarted}
-        onLogin={() => setView('login')}
-      />
-    ),
-    signup: <AuthModal returnTo="/onboarding/personal" signup />,
+    signup: <AuthModal returnTo="/dashboard" signup />,
     login: <AuthModal returnTo="/dashboard" />,
   }
   const modalContent = modalContents[view]
