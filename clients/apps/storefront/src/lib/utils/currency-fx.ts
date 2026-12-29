@@ -1,19 +1,42 @@
 import { formatMoney, type LineItem } from "@/lib/repalis/sdk";
 
 /**
- * Approximate rates relative to 1 USD for multi-currency cart previews.
- * Final settlement uses the payment processor's live rate at checkout.
+ * Emergency fallback rates relative to 1 USD for multi-currency cart previews
+ * when live FX rates are unavailable. Live rates are fetched via /api/fx-rates.
  */
-const USD_RATES: Record<string, number> = {
+export const FALLBACK_USD_RATES: Record<string, number> = {
   USD: 1,
-  INR: 85,
-  EUR: 0.92,
+  INR: 86.5,
+  EUR: 0.96,
   GBP: 0.79,
-  CAD: 1.38,
-  AUD: 1.54,
-  SGD: 1.34,
-  JPY: 152,
+  CAD: 1.43,
+  AUD: 1.6,
+  SGD: 1.36,
+  JPY: 157,
   AED: 3.67,
+  PLN: 4.08,
+  HUF: 395,
+  CHF: 0.9,
+  SEK: 11.0,
+  NOK: 11.3,
+  DKK: 7.15,
+  BRL: 6.15,
+  MXN: 20.5,
+  NZD: 1.77,
+  KRW: 1460,
+  SAR: 3.75,
+  ZAR: 18.7,
+  TRY: 35.3,
+  ILS: 3.65,
+  CZK: 24.1,
+  RON: 4.77,
+  HKD: 7.78,
+  THB: 34.2,
+  IDR: 16200,
+  MYR: 4.47,
+  PHP: 58.0,
+  TWD: 32.7,
+  VND: 25400,
 };
 
 export interface CartSellerMeta {
@@ -38,12 +61,13 @@ export function convertApproxMoney(
   amount: number,
   fromCurrency: string,
   toCurrency: string,
+  rates: Record<string, number> = FALLBACK_USD_RATES,
 ): number | null {
   const from = fromCurrency.toUpperCase();
   const to = toCurrency.toUpperCase();
   if (from === to) return amount;
-  const fromRate = USD_RATES[from];
-  const toRate = USD_RATES[to];
+  const fromRate = rates[from] ?? FALLBACK_USD_RATES[from];
+  const toRate = rates[to] ?? FALLBACK_USD_RATES[to];
   if (!fromRate || !toRate) return null;
   return (amount / fromRate) * toRate;
 }
@@ -93,6 +117,7 @@ export function groupCartItemsBySeller(
 export function formatEstimatedCombinedTotal(
   items: CartLineWithSeller[],
   targetCurrency: string,
+  rates: Record<string, number> = FALLBACK_USD_RATES,
 ): {
   targetCurrency: string;
   formatted: string;
@@ -106,7 +131,7 @@ export function formatEstimatedCombinedTotal(
     const cur = (item.currency || "USD").toUpperCase();
     const lineAmount = Number.parseFloat(item.total ?? item.price ?? "0") || 0;
     if (cur !== target) isConverted = true;
-    const converted = convertApproxMoney(lineAmount, cur, target);
+    const converted = convertApproxMoney(lineAmount, cur, target, rates);
     if (converted === null) return null;
     sum += converted;
   }

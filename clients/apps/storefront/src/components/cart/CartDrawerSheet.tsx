@@ -30,6 +30,7 @@ import {
   getCurrencyTotals,
   groupCartItemsBySeller,
 } from "@/lib/utils/currency-fx";
+import { useLiveFxRates } from "@/lib/hooks/use-fx-rates";
 import { extractBasePath } from "@/lib/utils/path";
 
 const ExpressCheckoutButton = dynamic(
@@ -103,9 +104,11 @@ export function CartDrawerSheet() {
   const currencyTotals = getCurrencyTotals(lineItems);
   const hasMultipleCurrencies = currencyTotals.length > 1;
   const hasMultipleSellers = sellerGroups.length > 1;
+  const fxRates = useLiveFxRates();
   const estimatedCombined = formatEstimatedCombinedTotal(
     lineItems,
     marketCurrency || "INR",
+    fxRates,
   );
   const hasDiscount =
     cart?.discount_total != null && parseFloat(cart.discount_total) < 0;
