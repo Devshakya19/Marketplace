@@ -27,13 +27,14 @@ interface CheckoutPageProps {
   }>;
   searchParams?: Promise<{
     product?: string;
+    from_cart?: string;
   }>;
 }
 
 async function CheckoutDataLoader({ params, searchParams }: CheckoutPageProps) {
   const [{ id, country: urlCountry, locale }, query] = await Promise.all([
     params.then(routeParams),
-    searchParams ?? Promise.resolve({} as { product?: string }),
+    searchParams ?? Promise.resolve({} as { product?: string; from_cart?: string }),
   ]);
   const basePath = `/${urlCountry}/${locale}`;
 
@@ -42,11 +43,14 @@ async function CheckoutDataLoader({ params, searchParams }: CheckoutPageProps) {
     id === "direct" && typeof query.product === "string"
       ? query.product
       : undefined;
+  const fromCart = query.from_cart === "1";
   const targetProductId = directProductId ?? cart?.items[0]?.product_id;
-  const backHref = directProductId
-    ? `${basePath}/products/${encodeURIComponent(directProductId)}`
-    : `${basePath}/cart`;
-  const backLabel = directProductId ? "Back to product" : "Back to cart";
+  const backHref =
+    directProductId && !fromCart
+      ? `${basePath}/products/${encodeURIComponent(directProductId)}`
+      : `${basePath}/cart`;
+  const backLabel =
+    directProductId && !fromCart ? "Back to product" : "Back to cart";
 
   if (!targetProductId) {
     return (
@@ -101,7 +105,8 @@ async function CheckoutDataLoader({ params, searchParams }: CheckoutPageProps) {
       basePath={basePath}
       backHref={backHref}
       backLabel={backLabel}
-      isDirect={Boolean(directProductId)}
+      isDirect={Boolean(directProductId) && !fromCart}
+      purchasedProductId={fromCart ? targetProductId : undefined}
       defaultCountry={urlCountry.toUpperCase()}
       authenticatedUser={authenticatedUser}
     />

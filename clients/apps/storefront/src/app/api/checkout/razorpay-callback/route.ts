@@ -28,6 +28,7 @@ export async function POST(request: Request) {
     "/in/en/cart",
   );
   const clearCart = url.searchParams.get("clear_cart") === "1";
+  const removeProductId = url.searchParams.get("remove_product");
 
   const failRedirect = (message: string) => {
     const target = new URL(returnTo, url.origin);
@@ -105,6 +106,33 @@ export async function POST(request: Request) {
   const response = NextResponse.redirect(successTarget, 303);
   if (clearCart) {
     response.cookies.delete("repalis_local_cart");
+  } else if (removeProductId) {
+    const rawCart = cookieStore.get("repalis_local_cart")?.value;
+    if (rawCart) {
+      try {
+        const parsed = JSON.parse(rawCart) as {
+          id?: string;
+          items?: Array<{ product_id?: string }>;
+        };
+        if (parsed && Array.isArray(parsed.items)) {
+          parsed.items = parsed.items.filter(
+            (item) => item.product_id !== removeProductId,
+          );
+          if (parsed.items.length === 0) {
+            response.cookies.delete("repalis_local_cart");
+          } else {
+            response.cookies.set("repalis_local_cart", JSON.stringify(parsed), {
+              path: "/",
+              httpOnly: true,
+              sameSite: "lax",
+              maxAge: 60 * 60 * 24 * 30,
+            });
+          }
+        }
+      } catch {
+        // ignore malformed cart cookie
+      }
+    }
   }
   return response;
 }

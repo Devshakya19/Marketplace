@@ -26,6 +26,7 @@ import {
   clearCart,
   confirmStorefrontCheckout,
   prepareStorefrontRazorpayOrder,
+  removeCartProduct,
   type StorefrontCheckoutSession,
   updateStorefrontCheckout,
 } from "@/lib/data/cart";
@@ -46,6 +47,7 @@ interface StorefrontCheckoutViewProps {
   backHref: string;
   backLabel: string;
   isDirect: boolean;
+  purchasedProductId?: string;
   defaultCountry: string;
   authenticatedUser: AuthenticatedBuyer | null;
 }
@@ -294,6 +296,7 @@ export function StorefrontCheckoutView({
   backHref,
   backLabel,
   isDirect,
+  purchasedProductId,
   defaultCountry,
   authenticatedUser,
 }: StorefrontCheckoutViewProps) {
@@ -380,7 +383,10 @@ export function StorefrontCheckoutView({
 
   const finalizeSuccess = async () => {
     setPaymentStage("success");
-    if (!isDirect) {
+    if (purchasedProductId) {
+      await removeCartProduct(purchasedProductId);
+      await refreshCart();
+    } else if (!isDirect) {
       await clearCart();
       await refreshCart();
     }
@@ -541,7 +547,10 @@ export function StorefrontCheckoutView({
         callbackUrl.searchParams.set("client_secret", readyCheckout.client_secret);
         callbackUrl.searchParams.set("redirect_to", `${basePath}/account/orders`);
         callbackUrl.searchParams.set("return_to", returnTo);
-        callbackUrl.searchParams.set("clear_cart", isDirect ? "0" : "1");
+        callbackUrl.searchParams.set("clear_cart", !isDirect && !purchasedProductId ? "1" : "0");
+        if (purchasedProductId) {
+          callbackUrl.searchParams.set("remove_product", purchasedProductId);
+        }
 
         const rzp = new window.Razorpay({
           key: keyId,

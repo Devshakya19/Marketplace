@@ -21,9 +21,15 @@ import {
   SheetTitle,
 } from "@/components/ui/sheet";
 import { useCart } from "@/contexts/CartContext";
+import { useStore } from "@/contexts/StoreContext";
 import { useFormatMoney } from "@/hooks/useFormatMoney";
 import { useOpenOnceMounted } from "@/hooks/useLazyOverlay";
 import { trackRemoveFromCart, trackViewCart } from "@/lib/analytics/gtm";
+import {
+  formatEstimatedCombinedTotal,
+  getCurrencyTotals,
+  groupCartItemsBySeller,
+} from "@/lib/utils/currency-fx";
 import { extractBasePath } from "@/lib/utils/path";
 
 const ExpressCheckoutButton = dynamic(
@@ -53,6 +59,7 @@ export function CartDrawerSheet() {
   } = useCart();
   const t = useTranslations("cart");
   const tc = useTranslations("common");
+  const { currency: marketCurrency } = useStore();
   const formatMoney = useFormatMoney();
   const [expressProcessing, setExpressProcessing] = useState(false);
   const pathname = usePathname();
@@ -92,6 +99,14 @@ export function CartDrawerSheet() {
 
   const lineItems = cart?.items || [];
   const isEmpty = lineItems.length === 0;
+  const sellerGroups = groupCartItemsBySeller(lineItems);
+  const currencyTotals = getCurrencyTotals(lineItems);
+  const hasMultipleCurrencies = currencyTotals.length > 1;
+  const hasMultipleSellers = sellerGroups.length > 1;
+  const estimatedCombined = formatEstimatedCombinedTotal(
+    lineItems,
+    marketCurrency || "INR",
+  );
   const hasDiscount =
     cart?.discount_total != null && parseFloat(cart.discount_total) < 0;
 
@@ -259,13 +274,15 @@ export function CartDrawerSheet() {
 
           {!isEmpty && !loading && cart && (
             <div className="shrink-0 border-t border-border bg-background max-lg:landscape:min-h-0 max-lg:landscape:max-h-[50dvh] max-lg:landscape:overflow-y-auto max-lg:landscape:overscroll-contain">
-              <div className="space-y-2 px-4 pt-3 pb-3 sm:px-5 sm:pt-5 sm:pb-5 max-lg:landscape:space-y-1.5 max-lg:landscape:px-3 max-lg:landscape:pt-2 max-lg:landscape:pb-2">
+                  <div className="space-y-2 px-4 pt-3 pb-3 sm:px-5 sm:pt-5 sm:pb-5 max-lg:landscape:space-y-1.5 max-lg:landscape:px-3 max-lg:landscape:pt-2 max-lg:landscape:pb-2">
                 {!expressProcessing && (
                   <>
                     <div className={TOTAL_ROW_CLASS}>
                       <span>{tc("subtotal")}</span>
-                      <span className="text-foreground">
-                        {formatMoney(cart.item_total, cart.currency)}
+                      <span className="text-right text-foreground">
+                        {currencyTotals.length > 0
+                          ? currencyTotals.map((ct) => ct.formatted).join(" + ")
+                          : formatMoney(cart.item_total, cart.currency)}
                       </span>
                     </div>
                     {hasDiscount && (
@@ -285,41 +302,66 @@ export function CartDrawerSheet() {
                     <div className="border-t border-border pt-3 sm:pt-5 max-lg:landscape:pt-2">
                       <div className="flex items-center justify-between gap-4 text-body font-normal text-foreground max-lg:landscape:gap-2">
                         <span>{tc("total")}</span>
-                        <span>{formatMoney(cart.total, cart.currency)}</span>
+                        <span className="text-right tabular-nums">
+                          {hasMultipleCurrencies
+                            ? estimatedCombined
+                              ? `≈ ${estimatedCombined.formatted} ${estimatedCombined.targetCurrency}`
+                              : currencyTotals.map((ct) => ct.formatted).join(" + ")
+                            : currencyTotals[0]?.formatted ??
+                              formatMoney(cart.total, cart.currency)}
+                        </span>
                       </div>
+                      {hasMultipleCurrencies && (
+                        <p className="mt-1 text-xs font-light text-muted-foreground">
+                          Mixed currencies converted at estimated rate. Each
+                          seller settles in their own currency.
+                        </p>
+                      )}
                     </div>
                   </>
                 )}
 
-                {/* Express Checkout — must stay mounted during processing */}
-                {parseFloat(cart.total ?? "0") > 0 && (
-                  <div className="pt-3 sm:pt-5 max-lg:landscape:pt-2">
-                    <ExpressCheckoutButton
-                      cart={cart}
-                      basePath={basePath}
-                      onComplete={async () => {
-                        await refreshCart();
-                        closeCart();
-                      }}
-                      onProcessingChange={setExpressProcessing}
-                    />
-                  </div>
-                )}
-
                 {!expressProcessing && (
                   <>
-                    <Button
-                      className="mt-3 w-full sm:mt-5 max-lg:landscape:mt-2 max-lg:landscape:h-11"
-                      asChild
-                    >
-                      <Link
-                        href={`${basePath}/checkout/${cart.id}`}
-                        onClick={closeCart}
+                    {hasMultipleSellers ? (
+                      <div className="mt-3 space-y-2 sm:mt-4">
+                        {sellerGroups.map((group) => (
+                          <Button
+                            key={group.sellerKey}
+                            variant="default"
+                            className="w-full justify-between"
+                            asChild
+                          >
+                            <Link
+                              href={`${basePath}/checkout/direct?product=${encodeURIComponent(group.primaryProductId)}&from_cart=1`}
+                              onClick={closeCart}
+                            >
+                              <span className="truncate">
+                                Checkout {group.sellerName}
+                              </span>
+                              <span className="shrink-0 tabular-nums">
+                                {group.currencyTotals
+                                  .map((ct) => ct.formatted)
+                                  .join(" + ")}
+                              </span>
+                            </Link>
+                          </Button>
+                        ))}
+                      </div>
+                    ) : (
+                      <Button
+                        className="mt-3 w-full sm:mt-5 max-lg:landscape:mt-2 max-lg:landscape:h-11"
+                        asChild
                       >
-                        <span>{t("checkout")}</span>
-                        <ArrowRight aria-hidden="true" className="size-5" />
-                      </Link>
-                    </Button>
+                        <Link
+                          href={`${basePath}/checkout/${cart.id}`}
+                          onClick={closeCart}
+                        >
+                          <span>{t("checkout")}</span>
+                          <ArrowRight aria-hidden="true" className="size-5" />
+                        </Link>
+                      </Button>
+                    )}
                     <Link
                       href={`${basePath}/cart`}
                       onClick={closeCart}

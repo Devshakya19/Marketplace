@@ -7,7 +7,13 @@ import { useTranslations } from "next-intl";
 import { useState } from "react";
 import { IntentLink } from "@/components/navigation/IntentLink";
 import { Button } from "@/components/ui/button";
+import { useStore } from "@/contexts/StoreContext";
 import { useFormatMoney } from "@/hooks/useFormatMoney";
+import {
+  formatEstimatedCombinedTotal,
+  getCurrencyTotals,
+  groupCartItemsBySeller,
+} from "@/lib/utils/currency-fx";
 
 const ExpressCheckoutButton = dynamic(
   () =>
@@ -34,8 +40,17 @@ export function CartOrderSummary({
   const t = useTranslations("cart");
   const tc = useTranslations("common");
   const tp = useTranslations("policies");
+  const { currency: marketCurrency } = useStore();
   const formatMoney = useFormatMoney();
   const [expressProcessing, setExpressProcessing] = useState(false);
+  const sellerGroups = groupCartItemsBySeller(cart.items);
+  const currencyTotals = getCurrencyTotals(cart.items);
+  const hasMultipleCurrencies = currencyTotals.length > 1;
+  const hasMultipleSellers = sellerGroups.length > 1;
+  const estimatedCombined = formatEstimatedCombinedTotal(
+    cart.items,
+    marketCurrency || "INR",
+  );
   const hasDiscount =
     cart.discount_total != null && Number.parseFloat(cart.discount_total) < 0;
   const showAmountDue =
@@ -53,8 +68,10 @@ export function CartOrderSummary({
         <dl className="mt-6 space-y-3 text-body font-light text-muted-foreground">
           <div className="flex items-center justify-between gap-4">
             <dt>{tc("subtotal")}</dt>
-            <dd className="text-foreground">
-              {formatMoney(cart.item_total, cart.currency)}
+            <dd className="text-right text-foreground tabular-nums">
+              {currencyTotals.length > 0
+                ? currencyTotals.map((ct) => ct.formatted).join(" + ")
+                : formatMoney(cart.item_total, cart.currency)}
             </dd>
           </div>
           {hasDiscount && (
@@ -86,10 +103,21 @@ export function CartOrderSummary({
             <dt className="text-body font-normal text-foreground">
               {tc("total")}
             </dt>
-            <dd className="text-body font-normal text-foreground">
-              {formatMoney(cart.total, cart.currency)}
+            <dd className="text-right text-body font-normal text-foreground tabular-nums">
+              {hasMultipleCurrencies
+                ? estimatedCombined
+                  ? `≈ ${estimatedCombined.formatted} ${estimatedCombined.targetCurrency}`
+                  : currencyTotals.map((ct) => ct.formatted).join(" + ")
+                : currencyTotals[0]?.formatted ??
+                  formatMoney(cart.total, cart.currency)}
             </dd>
           </div>
+          {hasMultipleCurrencies && (
+            <p className="text-xs font-light text-muted-foreground">
+              Estimated combined total in {marketCurrency}. Each seller checks
+              out in their own currency.
+            </p>
+          )}
           {isPositive(cart.gift_card_total) && (
             <div className="flex items-center justify-between gap-4 text-body font-light text-foreground">
               <dt>{t("giftCard")}</dt>
@@ -126,11 +154,36 @@ export function CartOrderSummary({
         )}
         {!expressProcessing && (
           <>
-            <Button className="mt-7 w-full" asChild>
-              <Link href={`${basePath}/checkout/${cart.id}`}>
-                {t("proceedToCheckout")}
-              </Link>
-            </Button>
+            {hasMultipleSellers ? (
+              <div className="mt-7 space-y-2.5">
+                {sellerGroups.map((group) => (
+                  <Button
+                    key={group.sellerKey}
+                    className="w-full justify-between"
+                    asChild
+                  >
+                    <Link
+                      href={`${basePath}/checkout/direct?product=${encodeURIComponent(group.primaryProductId)}&from_cart=1`}
+                    >
+                      <span className="truncate">
+                        Checkout {group.sellerName}
+                      </span>
+                      <span className="shrink-0 tabular-nums">
+                        {group.currencyTotals
+                          .map((ct) => ct.formatted)
+                          .join(" + ")}
+                      </span>
+                    </Link>
+                  </Button>
+                ))}
+              </div>
+            ) : (
+              <Button className="mt-7 w-full" asChild>
+                <Link href={`${basePath}/checkout/${cart.id}`}>
+                  {t("proceedToCheckout")}
+                </Link>
+              </Button>
+            )}
             <IntentLink
               href={`${basePath}/products`}
               className="mt-3 inline-flex w-full justify-center text-center text-sm font-light text-muted-foreground underline decoration-1 underline-offset-4 transition hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/50"

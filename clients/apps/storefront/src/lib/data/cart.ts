@@ -30,6 +30,9 @@ interface StoredCartItem {
   quantity: number;
   price_cents: number;
   currency: string;
+  seller_id?: string;
+  seller_name?: string;
+  seller_slug?: string;
 }
 
 interface StoredCart {
@@ -104,6 +107,9 @@ function toCartObject(stored: StoredCart | null): Cart | null {
       display_price: formatMoney(item.price_cents / 100, item.currency),
       display_total: formatMoney(lineCents / 100, item.currency),
       currency: item.currency,
+      seller_id: item.seller_id,
+      seller_name: item.seller_name,
+      seller_slug: item.seller_slug,
       options_text: "",
       purchasable: true,
       in_stock: true,
@@ -209,6 +215,9 @@ export async function addToCart(
     const product = (await res.json()) as {
       id: string;
       name: string;
+      organization_id?: string;
+      organization?: { id?: string; name?: string; slug?: string } | null;
+      seller?: { id?: string; name?: string; slug?: string } | null;
       prices?: Array<{
         price_amount?: number | null;
         price_per_seat?: number | null;
@@ -228,6 +237,11 @@ export async function addToCart(
           : 0;
     const currency = (activePrice?.price_currency || "USD").toUpperCase();
     const thumbnail = product.medias?.[0]?.public_url ?? null;
+    const sellerId =
+      product.seller?.id || product.organization?.id || product.organization_id;
+    const sellerName =
+      product.seller?.name || product.organization?.name || "Repalis Marketplace";
+    const sellerSlug = product.seller?.slug || product.organization?.slug;
 
     const stored = (await readStoredCart()) ?? {
       id: `cart_${crypto.randomUUID()}`,
@@ -236,6 +250,9 @@ export async function addToCart(
     const existing = stored.items.find((i) => i.variant_id === variantId);
     if (existing) {
       existing.quantity += Math.max(1, quantity);
+      if (sellerId) existing.seller_id = sellerId;
+      if (sellerName) existing.seller_name = sellerName;
+      if (sellerSlug) existing.seller_slug = sellerSlug;
     } else {
       stored.items.push({
         id: `li_${product.id}`,
@@ -247,6 +264,9 @@ export async function addToCart(
         quantity: Math.max(1, quantity),
         price_cents: priceCents,
         currency,
+        seller_id: sellerId,
+        seller_name: sellerName,
+        seller_slug: sellerSlug,
       });
     }
 
@@ -291,6 +311,20 @@ export async function removeCartItem(
     updateTag(cartTag(surface));
     return { cart: toCartObject(stored)! };
   }, "Failed to remove cart item");
+}
+
+export async function removeCartProduct(
+  productId: string,
+  surface: Surface = DEFAULT_SURFACE,
+) {
+  return actionResult(async () => {
+    const stored = await readStoredCart();
+    if (!stored) return { cart: null };
+    stored.items = stored.items.filter((i) => i.product_id !== productId);
+    await writeStoredCart(stored);
+    updateTag(cartTag(surface));
+    return { cart: toCartObject(stored) };
+  }, "Failed to remove purchased item");
 }
 
 export async function associateCartWithUser(
