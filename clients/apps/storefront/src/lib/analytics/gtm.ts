@@ -7,7 +7,7 @@ import type {
   OrderGroup,
   Product,
   Variant,
-} from "@spree/sdk";
+} from "@/lib/repalis/sdk";
 
 interface GA4Item {
   item_id: string;

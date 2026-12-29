@@ -1,4 +1,4 @@
-import type { Policy } from "@spree/sdk";
+import type { Policy } from "@/lib/repalis/sdk";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 const { listPolicies, connection } = vi.hoisted(() => ({

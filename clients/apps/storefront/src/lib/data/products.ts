@@ -1,6 +1,6 @@
 "use server";
 
-import type { CountryCode, LocaleCode, ProductListParams } from "@spree/sdk";
+import type { CountryCode, LocaleCode, ProductListParams } from "@/lib/repalis/sdk";
 import { cacheLife, cacheTag } from "next/cache";
 import {
   cacheTagSuffix,
@@ -9,7 +9,7 @@ import {
   getLiveAccessToken,
   getLocaleOptions,
   type Surface,
-} from "@/lib/spree";
+} from "@/lib/repalis";
 
 /**
  * Cached product list fetch. Cache key is derived from all function

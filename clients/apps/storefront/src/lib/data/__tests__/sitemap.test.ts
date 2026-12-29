@@ -12,7 +12,7 @@ const cache = vi.hoisted(() => ({
   tag: vi.fn(),
 }));
 
-vi.mock("@/lib/spree", () => ({
+vi.mock("@/lib/repalis", () => ({
   getClient: () => ({
     markets: { list: api.marketsList },
     products: { list: api.productsList },

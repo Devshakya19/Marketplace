@@ -1,4 +1,4 @@
-import type { CustomField, Price, Product, Store, Variant } from "@spree/sdk";
+import type { CustomField, Price, Product, Store, Variant } from "@/lib/repalis/sdk";
 import { describe, expect, it } from "vitest";
 import {
   buildItemListJsonLd,

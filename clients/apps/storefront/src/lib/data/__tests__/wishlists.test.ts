@@ -18,7 +18,7 @@ const mocks = vi.hoisted(() => ({
   updateTag: vi.fn(),
 }));
 
-vi.mock("@/lib/spree", () => ({
+vi.mock("@/lib/repalis", () => ({
   getClient: () => mockClient,
   getAccessToken: mocks.getAccessToken,
   getRefreshToken: mocks.getRefreshToken,

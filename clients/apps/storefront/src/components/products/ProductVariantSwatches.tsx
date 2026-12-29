@@ -1,6 +1,6 @@
 "use client";
 
-import type { OptionValue } from "@spree/sdk";
+import type { OptionValue } from "@/lib/repalis/sdk";
 import type { CSSProperties } from "react";
 import { cn } from "@/lib/utils";
 import type { ProductColorVariant } from "@/lib/utils/product-card";

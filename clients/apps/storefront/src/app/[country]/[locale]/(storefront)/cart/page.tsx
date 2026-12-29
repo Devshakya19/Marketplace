@@ -1,6 +1,6 @@
 "use client";
 
-import type { LineItem } from "@spree/sdk";
+import type { LineItem } from "@/lib/repalis/sdk";
 import { usePathname } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { useEffect, useRef } from "react";

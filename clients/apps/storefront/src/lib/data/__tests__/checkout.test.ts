@@ -15,7 +15,7 @@ const mockClient = {
   request: vi.fn(),
 };
 
-vi.mock("@/lib/spree", () => ({
+vi.mock("@/lib/repalis", () => ({
   getClient: () => mockClient,
   getClientForSurface: () => mockClient,
   cacheTagSuffix: () => "",
@@ -45,7 +45,7 @@ vi.mock("@/lib/spree", () => ({
   ),
 }));
 
-vi.mock("@spree/sdk", () => ({
+vi.mock("@/lib/repalis/sdk", () => ({
   SpreeError: class SpreeError extends Error {
     code: string;
     status: number;
@@ -64,7 +64,7 @@ vi.mock("next/cache", () => ({
   updateTag: vi.fn(),
 }));
 
-import { SpreeError } from "@spree/sdk";
+import { SpreeError } from "@/lib/repalis/sdk";
 import {
   applyCode,
   getCheckoutOrder,
@@ -426,7 +426,7 @@ describe("checkout server actions", () => {
 
   describe("updateCartMarket", () => {
     it("updates the cart the browser holds now, not the one the page read", async () => {
-      const { requireCartId } = await import("@/lib/spree");
+      const { requireCartId } = await import("@/lib/repalis");
       vi.mocked(requireCartId).mockClear();
       vi.mocked(requireCartId).mockResolvedValueOnce("order-2");
       mockClient.carts.update.mockResolvedValue(mockOrder);
@@ -520,7 +520,7 @@ describe("checkout server actions", () => {
 
   describe("applyCode", () => {
     it("returns a refusal for a cart this browser no longer holds", async () => {
-      const { requireCartId } = await import("@/lib/spree");
+      const { requireCartId } = await import("@/lib/repalis");
       vi.mocked(requireCartId).mockRejectedValueOnce(
         new Error("Reload the page"),
       );
@@ -546,7 +546,7 @@ describe("checkout server actions", () => {
     });
 
     it("falls back to gift card when discount code returns 422", async () => {
-      const { SpreeError } = await import("@spree/sdk");
+      const { SpreeError } = await import("@/lib/repalis/sdk");
       mockClient.carts.discountCodes.apply.mockRejectedValue(
         new SpreeError(
           {
@@ -567,7 +567,7 @@ describe("checkout server actions", () => {
     });
 
     it("returns error when both discount and gift card fail", async () => {
-      const { SpreeError } = await import("@spree/sdk");
+      const { SpreeError } = await import("@/lib/repalis/sdk");
       mockClient.carts.discountCodes.apply.mockRejectedValue(
         new SpreeError(
           {
@@ -597,7 +597,7 @@ describe("checkout server actions", () => {
     });
 
     it("shows backend gift card error when gift card is expired", async () => {
-      const { SpreeError } = await import("@spree/sdk");
+      const { SpreeError } = await import("@/lib/repalis/sdk");
       mockClient.carts.discountCodes.apply.mockRejectedValue(
         new SpreeError(
           {
@@ -638,7 +638,7 @@ describe("checkout server actions", () => {
     });
 
     it("does not fall back to gift card on 500 errors", async () => {
-      const { SpreeError } = await import("@spree/sdk");
+      const { SpreeError } = await import("@/lib/repalis/sdk");
       mockClient.carts.discountCodes.apply.mockRejectedValue(
         new SpreeError(
           {

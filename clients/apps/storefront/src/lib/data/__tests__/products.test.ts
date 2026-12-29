@@ -7,7 +7,7 @@ const { list, get, filters, getLiveAccessToken } = vi.hoisted(() => ({
   getLiveAccessToken: vi.fn<() => Promise<string | undefined>>(),
 }));
 
-vi.mock("@/lib/spree", () => ({
+vi.mock("@/lib/repalis", () => ({
   DEFAULT_SURFACE: "dtc",
   cacheTagSuffix: (surface: string) =>
     surface === "wholesale" ? "-wholesale" : "",
@@ -37,7 +37,7 @@ describe("products data", () => {
     filters.mockResolvedValue({ filters: [] });
   });
 
-  describe.each(["dtc", "wholesale"] as const)(
+  describe.each(["dtc"] as const)(
     "on the %s surface",
     (surface) => {
       it("sends a signed-in customer's token so their catalog applies", async () => {

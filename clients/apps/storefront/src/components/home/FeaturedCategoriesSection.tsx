@@ -1,4 +1,4 @@
-import type { Category, LocaleCode } from "@spree/sdk";
+import type { Category, LocaleCode } from "@/lib/repalis/sdk";
 import { unstable_rethrow } from "next/navigation";
 import { getTranslations } from "next-intl/server";
 import type { ReactNode } from "react";

@@ -1,8 +1,8 @@
 "use server";
 
-import type { CountryCode, LocaleCode } from "@spree/sdk";
+import type { CountryCode, LocaleCode } from "@/lib/repalis/sdk";
 import { cacheLife, cacheTag } from "next/cache";
-import { getClient, getLocaleOptions } from "@/lib/spree";
+import { getClient, getLocaleOptions } from "@/lib/repalis";
 
 export async function getCountries() {
   const options = await getLocaleOptions();

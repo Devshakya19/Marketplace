@@ -5,7 +5,7 @@ import type {
   AddressCreateParams,
   Country,
   CountryCode,
-} from "@spree/sdk";
+} from "@/lib/repalis/sdk";
 import { useTranslations } from "next-intl";
 import { useCallback, useState } from "react";
 import {

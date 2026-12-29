@@ -1,4 +1,4 @@
-import type { Seller } from "@spree/sdk";
+import type { Seller } from "@/lib/repalis/sdk";
 import { getTranslations } from "next-intl/server";
 import type { ReactNode } from "react";
 import { ListingHeader } from "@/components/products/ProductListing";

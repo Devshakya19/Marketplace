@@ -1,5 +1,5 @@
 // @vitest-environment node
-import { SpreeError } from "@spree/sdk";
+import { SpreeError } from "@/lib/repalis/sdk";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 const api = vi.hoisted(() => ({
@@ -11,13 +11,13 @@ const api = vi.hoisted(() => ({
 }));
 
 vi.mock("@/lib/data/products", () => ({ cachedGetProduct: api.getProduct }));
-vi.mock("@/lib/spree/missing-resource", () => ({
+vi.mock("@/lib/repalis/missing-resource", () => ({
   isMissingStorefrontResource: api.isMissing,
 }));
 vi.mock("@/lib/data/markets", () => ({
   getStorefrontMarkets: api.listMarkets,
 }));
-vi.mock("@/lib/spree", () => ({
+vi.mock("@/lib/repalis", () => ({
   DEFAULT_SURFACE: "dtc",
   isMarketplaceEnabled: () => api.marketplace,
 }));

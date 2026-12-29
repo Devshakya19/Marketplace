@@ -1,4 +1,4 @@
-import type { CurrencyCode, LocaleCode, Product } from "@spree/sdk";
+import type { CurrencyCode, LocaleCode, Product } from "@/lib/repalis/sdk";
 import { unstable_rethrow } from "next/navigation";
 import { getTranslations } from "next-intl/server";
 import { HomeSectionMessage } from "@/components/home/HomeSectionMessage";
@@ -9,7 +9,7 @@ import {
   PRODUCT_CARD_SWATCH_EXPAND,
 } from "@/lib/data/cached";
 import { cachedListProducts } from "@/lib/data/products";
-import { getLiveAccessToken } from "@/lib/spree";
+import { getLiveAccessToken } from "@/lib/repalis";
 
 /** Two desktop pages of six. */
 const FEATURED_PRODUCTS_LIMIT = 12;

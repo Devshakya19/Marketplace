@@ -1,4 +1,4 @@
-import type { CurrencyCode } from "@spree/sdk";
+import type { CurrencyCode } from "@/lib/repalis/sdk";
 /**
  * Gateway type registry for conditional SDK loading.
  *

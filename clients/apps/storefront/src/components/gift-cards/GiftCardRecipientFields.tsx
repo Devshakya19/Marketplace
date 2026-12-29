@@ -1,6 +1,6 @@
 "use client";
 
-import type { GiftCardRecipientParams } from "@spree/sdk";
+import type { GiftCardRecipientParams } from "@/lib/repalis/sdk";
 import { useTranslations } from "next-intl";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Input } from "@/components/ui/input";

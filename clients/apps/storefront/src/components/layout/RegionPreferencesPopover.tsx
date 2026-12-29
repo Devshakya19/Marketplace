@@ -1,6 +1,6 @@
 "use client";
 
-import type { LocaleCode } from "@spree/sdk";
+import type { LocaleCode } from "@/lib/repalis/sdk";
 import { useTranslations } from "next-intl";
 import {
   type ComponentProps,

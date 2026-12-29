@@ -1,6 +1,6 @@
 "use client";
 
-import type { CurrencyCode } from "@spree/sdk";
+import type { CurrencyCode } from "@/lib/repalis/sdk";
 import { useFormatMoney } from "@/hooks/useFormatMoney";
 import { cn } from "@/lib/utils";
 

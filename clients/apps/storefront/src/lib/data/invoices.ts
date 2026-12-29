@@ -6,10 +6,10 @@ import {
   type InvoiceRequest,
   type OrderDocument,
   SpreeError,
-} from "@spree/sdk";
+} from "@/lib/repalis/sdk";
 import { revalidatePath } from "next/cache";
 import { MAX_ORDER_DOCUMENT_BYTES } from "@/lib/constants/order-documents";
-import { getClient, withAuthRefresh } from "@/lib/spree";
+import { getClient, withAuthRefresh } from "@/lib/repalis";
 import { isPlausibleTaxId, normalizeTaxId } from "@/lib/utils/vat";
 import { actionResult, withFallback } from "./utils";
 

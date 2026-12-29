@@ -4,7 +4,7 @@ import type {
   Product,
   ProductFiltersResponse,
   ProductListParams,
-} from "@spree/sdk";
+} from "@/lib/repalis/sdk";
 import Image from "next/image";
 import Link from "next/link";
 import { unstable_rethrow } from "next/navigation";

@@ -1,4 +1,4 @@
-import type { Product, Variant } from "@spree/sdk";
+import type { Product, Variant } from "@/lib/repalis/sdk";
 import { describe, expect, it } from "vitest";
 import { initialVariant, lineItemAmount } from "../price";
 

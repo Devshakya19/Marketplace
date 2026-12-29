@@ -1,6 +1,6 @@
 "use client";
 
-import type { Category, Collection, Product, Seller } from "@spree/sdk";
+import type { Category, Collection, Product, Seller } from "@/lib/repalis/sdk";
 import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { type ReactNode, useEffect, useRef, useState } from "react";

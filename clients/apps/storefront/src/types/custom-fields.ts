@@ -1,7 +1,7 @@
 // Checkout's own shapes for the order fields shoppers fill in. The fields
 // themselves are the SDK's `CustomFieldDefinition`.
 
-import type { CustomFieldDefinition } from "@spree/sdk";
+import type { CustomFieldDefinition } from "@/lib/repalis/sdk";
 
 export type CustomFieldType = CustomFieldDefinition["field_type"];
 

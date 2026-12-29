@@ -1,4 +1,4 @@
-import type { PaginatedResponse, Price, Product } from "@spree/sdk";
+import type { PaginatedResponse, Price, Product } from "@/lib/repalis/sdk";
 import { markdownUrl } from "@/lib/markdown/rewrites";
 import { markdownLink } from "@/lib/markdown/text";
 import { strikethroughAmount } from "@/lib/utils/price";

@@ -1,5 +1,5 @@
 import { notFound } from "next/navigation";
-import { isMarketplaceEnabled } from "@/lib/spree";
+import { isMarketplaceEnabled } from "@/lib/repalis";
 
 /**
  * The one gate for every seller route: single-vendor stores have no seller

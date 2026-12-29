@@ -1,4 +1,4 @@
-import { SpreeError } from "@spree/sdk";
+import { SpreeError } from "@/lib/repalis/sdk";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 const mockClient = {
@@ -13,7 +13,7 @@ const withAuthRefresh = vi.fn(
   async (fn: (options: unknown) => unknown) => await fn({}),
 );
 
-vi.mock("@/lib/spree", () => ({
+vi.mock("@/lib/repalis", () => ({
   getClient: () => mockClient,
   withAuthRefresh: (fn: (options: unknown) => unknown) => withAuthRefresh(fn),
 }));

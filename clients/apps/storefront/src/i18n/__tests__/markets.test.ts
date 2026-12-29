@@ -1,4 +1,4 @@
-import type { Country, Market } from "@spree/sdk";
+import type { Country, Market } from "@/lib/repalis/sdk";
 import { describe, expect, it } from "vitest";
 import {
   findMarketForCountry,

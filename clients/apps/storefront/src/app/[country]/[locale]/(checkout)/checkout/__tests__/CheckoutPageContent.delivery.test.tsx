@@ -1,4 +1,4 @@
-import type { Cart } from "@spree/sdk";
+import type { Cart } from "@/lib/repalis/sdk";
 import { act, fireEvent, render, screen } from "@testing-library/react";
 import { type Ref, useImperativeHandle } from "react";
 import { beforeEach, describe, expect, it, vi } from "vitest";

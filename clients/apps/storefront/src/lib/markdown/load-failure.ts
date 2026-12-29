@@ -1,11 +1,11 @@
-import type { LocaleCode } from "@spree/sdk";
-import { SpreeError } from "@spree/sdk";
+import type { LocaleCode } from "@/lib/repalis/sdk";
+import { SpreeError } from "@/lib/repalis/sdk";
 import { type RouteCountry, storeApiOptions } from "@/lib/codes";
 import {
   markdownErrorResponse,
   markdownNotFound,
 } from "@/lib/markdown/response";
-import { isMissingStorefrontResource } from "@/lib/spree/missing-resource";
+import { isMissingStorefrontResource } from "@/lib/repalis/missing-resource";
 
 /**
  * The response when a cached Store API call for a page's record failed.

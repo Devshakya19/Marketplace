@@ -5,9 +5,9 @@ import type {
   CountryCode,
   LocaleCode,
   ProductListParams,
-} from "@spree/sdk";
+} from "@/lib/repalis/sdk";
 import { cacheLife, cacheTag } from "next/cache";
-import { getClient, getLiveAccessToken, getLocaleOptions } from "@/lib/spree";
+import { getClient, getLiveAccessToken, getLocaleOptions } from "@/lib/repalis";
 
 async function cachedListCategories(
   params: CategoryListParams | undefined,

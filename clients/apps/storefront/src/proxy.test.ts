@@ -6,7 +6,7 @@ const { isMissingStorefrontResource } = vi.hoisted(() => ({
   isMissingStorefrontResource: vi.fn(),
 }));
 
-vi.mock("@/lib/spree/missing-resource", () => ({
+vi.mock("@/lib/repalis/missing-resource", () => ({
   isMissingStorefrontResource,
 }));
 
@@ -70,8 +70,8 @@ describe("proxy", () => {
     expect(cookie).toContain("spree_missing_page=1");
     expect(cookie).toContain("Path=/us/en/products/gone");
     // The middleware's country and language cookies survive the rewrite.
-    expect(response.cookies.get("spree_country")?.value).toBe("us");
-    expect(response.cookies.get("spree_locale")?.value).toBe("en");
+    expect(response.cookies.get("repalis_country")?.value).toBe("us");
+    expect(response.cookies.get("repalis_locale")?.value).toBe("en");
   });
 
   it("skips the check for in-app navigations, prefetches and actions", async () => {
@@ -156,7 +156,7 @@ describe("proxy", () => {
       // The router matches the extension in any case.
       ["/us/en/products/t-shirt.MD", true],
       ["/us/en/c/men.Md", true],
-      ["/api/webhooks/spree", false],
+      ["/api/webhooks/repalis", false],
       ["/_next/static/chunks/main.js", false],
     ] as const) {
       expect(
@@ -190,7 +190,7 @@ describe("proxy", () => {
 
     await proxy(
       new NextRequest("https://store.example/us/en/products/catalog-only", {
-        headers: { cookie: `_spree_jwt=${token}` },
+        headers: { cookie: `_repalis_jwt=${token}` },
       }),
     );
 
@@ -206,7 +206,7 @@ describe("proxy", () => {
 
     await proxy(
       new NextRequest("https://store.example/us/en/products/t-shirt", {
-        headers: { cookie: `_spree_jwt=${token}` },
+        headers: { cookie: `_repalis_jwt=${token}` },
       }),
     );
 
@@ -223,7 +223,7 @@ describe("proxy", () => {
     const response = await proxy(
       new NextRequest("https://store.example/us/en/products/catalog-only", {
         headers: {
-          cookie: `spree_missing_page=1; _spree_jwt=${token}`,
+          cookie: `spree_missing_page=1; _repalis_jwt=${token}`,
           "sec-fetch-dest": "empty",
         },
       }),
@@ -250,7 +250,7 @@ describe("proxy", () => {
     const response = await proxy(
       new NextRequest("https://store.example/us/en/products/gone", {
         headers: {
-          cookie: `spree_missing_page=1; _spree_jwt=${token}`,
+          cookie: `spree_missing_page=1; _repalis_jwt=${token}`,
           "sec-fetch-dest": "empty",
         },
       }),
@@ -269,7 +269,7 @@ describe("proxy", () => {
 
     const response = await proxy(
       new NextRequest("https://store.example/us/en/products/elsewhere", {
-        headers: { cookie: `_spree_jwt=${token}` },
+        headers: { cookie: `_repalis_jwt=${token}` },
       }),
     );
     expect(response.cookies.get("spree_missing_page")?.value).toBe(
@@ -280,7 +280,7 @@ describe("proxy", () => {
     const followUp = await proxy(
       new NextRequest("https://store.example/us/en/products/elsewhere", {
         headers: {
-          cookie: `spree_missing_page=customer:42; _spree_jwt=${token}`,
+          cookie: `spree_missing_page=customer:42; _repalis_jwt=${token}`,
           "sec-fetch-dest": "empty",
         },
       }),

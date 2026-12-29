@@ -1,4 +1,4 @@
-import type { CustomFieldDefinition } from "@spree/sdk";
+import type { CustomFieldDefinition } from "@/lib/repalis/sdk";
 import { act, render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { createRef } from "react";

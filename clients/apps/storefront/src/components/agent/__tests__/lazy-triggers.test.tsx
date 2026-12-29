@@ -50,7 +50,6 @@ describe("agent bridge on overlays that load on demand", () => {
         key="menu"
         rootCategories={[]}
         basePath="/us/en"
-        wholesaleEnabled={false}
       />,
     ],
   ])(

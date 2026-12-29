@@ -1,6 +1,6 @@
 "use server";
 
-import type { CountryCode, LocaleCode } from "@spree/sdk";
+import type { CountryCode, LocaleCode } from "@/lib/repalis/sdk";
 import {
   type Collection,
   type CollectionListParams,
@@ -9,11 +9,11 @@ import {
   type ProductFiltersResponse,
   type ProductListParams,
   SpreeError,
-} from "@spree/sdk";
+} from "@/lib/repalis/sdk";
 import { cacheLife, cacheTag } from "next/cache";
 import { unstable_rethrow } from "next/navigation";
 import { getProductFilters } from "@/lib/data/products";
-import { getClient, getLiveAccessToken, getLocaleOptions } from "@/lib/spree";
+import { getClient, getLiveAccessToken, getLocaleOptions } from "@/lib/repalis";
 
 type LocaleOptions = { locale?: LocaleCode; country?: CountryCode };
 

@@ -1,6 +1,6 @@
 "use client";
 
-import type { Country, CountryCode, State } from "@spree/sdk";
+import type { Country, CountryCode, State } from "@/lib/repalis/sdk";
 import { useTranslations } from "next-intl";
 import { useState } from "react";
 import { Alert, AlertDescription } from "@/components/ui/alert";

@@ -9,7 +9,7 @@ import type {
   Country,
   CountryCode,
   State,
-} from "@spree/sdk";
+} from "@/lib/repalis/sdk";
 import Link from "next/link";
 import { useTranslations } from "next-intl";
 import {

@@ -1,4 +1,4 @@
-import type { LocaleCode } from "@spree/sdk";
+import type { LocaleCode } from "@/lib/repalis/sdk";
 import type { RouteCountry } from "@/lib/codes";
 
 const ONE_YEAR = 60 * 60 * 24 * 365;
@@ -29,6 +29,6 @@ export function setStoreCookies(
   country: RouteCountry,
   locale: LocaleCode,
 ): void {
-  setCookie("spree_country", country);
-  setCookie("spree_locale", locale);
+  setCookie("repalis_country", country);
+  setCookie("repalis_locale", locale);
 }

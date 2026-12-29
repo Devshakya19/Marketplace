@@ -1,4 +1,4 @@
-import { SpreeError } from "@spree/sdk";
+import { SpreeError } from "@/lib/repalis/sdk";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 const mockClient = {
@@ -14,7 +14,7 @@ const setCartCookies = vi.fn();
 const getAccessToken = vi.fn();
 const getCartId = vi.fn();
 
-vi.mock("@/lib/spree", () => ({
+vi.mock("@/lib/repalis", () => ({
   getClient: () => mockClient,
   keepReplacedCart: (...args: unknown[]) => keepReplacedCart(...args),
   setCartCookies: (...args: unknown[]) => setCartCookies(...args),

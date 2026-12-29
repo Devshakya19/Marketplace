@@ -1,6 +1,6 @@
 "use client";
 
-import type { LineItem } from "@spree/sdk";
+import type { LineItem } from "@/lib/repalis/sdk";
 import { useTranslations } from "next-intl";
 import { CartLineItemOptions } from "@/components/cart/CartLineItemOptions";
 import { CartPrice } from "@/components/cart/CartPrice";

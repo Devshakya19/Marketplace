@@ -1,4 +1,4 @@
-import type { ProductListParams, ProductSort } from "@spree/sdk";
+import type { ProductListParams, ProductSort } from "@/lib/repalis/sdk";
 import type { ActiveFilters } from "@/types/filters";
 
 /**

@@ -15,7 +15,7 @@ const api = vi.hoisted(() => ({
 
 const marketplace = vi.hoisted(() => ({ enabled: false }));
 
-vi.mock("@/lib/spree", () => ({
+vi.mock("@/lib/repalis", () => ({
   isMarketplaceEnabled: () => marketplace.enabled,
 }));
 

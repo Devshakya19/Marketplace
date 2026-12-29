@@ -1,6 +1,6 @@
 "use client";
 
-import type { OptionType, Variant } from "@spree/sdk";
+import type { OptionType, Variant } from "@/lib/repalis/sdk";
 import { Toggle } from "@ui-sdk/react/toggle";
 import { useTranslations } from "next-intl";
 import { useMemo } from "react";

@@ -1,4 +1,4 @@
-import type { Address } from "@spree/sdk";
+import type { Address } from "@/lib/repalis/sdk";
 import { describe, expect, it } from "vitest";
 import { groupByBook } from "./AddressSelector";
 

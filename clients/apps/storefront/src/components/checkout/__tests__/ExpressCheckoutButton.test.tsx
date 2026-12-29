@@ -1,4 +1,4 @@
-import type { Cart, Fulfillment } from "@spree/sdk";
+import type { Cart, Fulfillment } from "@/lib/repalis/sdk";
 import { act, render, screen } from "@testing-library/react";
 import { type ReactNode, useState } from "react";
 import { beforeEach, describe, expect, it, vi } from "vitest";

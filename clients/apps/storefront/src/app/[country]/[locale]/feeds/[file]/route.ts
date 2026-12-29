@@ -1,5 +1,5 @@
-import { getConfig } from "@/lib/spree";
-import { buyerIpFrom } from "@/lib/spree/buyer-ip";
+import { getConfig } from "@/lib/repalis";
+import { buyerIpFrom } from "@/lib/repalis/buyer-ip";
 
 /** A feed's slug as Spree writes it, with the extension of its format. */
 const FEED_FILE = /^([a-z0-9_-]+)\.(?:xml|jsonl)$/;
@@ -43,9 +43,9 @@ function unavailable(reason: string, error?: unknown): Response {
 function refusalReason(status: number): string {
   switch (status) {
     case 401:
-      return "the Store API answered 401. Check SPREE_PUBLISHABLE_KEY, and that the default sales channel shows prices to guests.";
+      return "the Store API answered 401. Check REPALIS_PUBLISHABLE_KEY, and that the default sales channel shows prices to guests.";
     case 403:
-      return "the Store API answered 403. SPREE_PUBLISHABLE_KEY must be a server-side key (Settings → API keys).";
+      return "the Store API answered 403. REPALIS_PUBLISHABLE_KEY must be a server-side key (Settings → API keys).";
     default:
       return `the Store API answered ${status}.`;
   }
@@ -112,7 +112,7 @@ export async function GET(
     // The client closed the connection, so nobody reads this answer.
     if (request.signal.aborted) return new Response(null, { status: 499 });
     return unavailable(
-      "the Store API could not be reached, or it redirected the request. SPREE_API_URL must be its final address.",
+      "the Store API could not be reached, or it redirected the request. REPALIS_API_URL must be its final address.",
       error,
     );
   }

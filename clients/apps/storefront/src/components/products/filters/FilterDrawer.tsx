@@ -5,7 +5,7 @@ import type {
   OptionFilter,
   ProductFiltersResponse,
   StockAvailability,
-} from "@spree/sdk";
+} from "@/lib/repalis/sdk";
 import { useTranslations } from "next-intl";
 import type { CSSProperties } from "react";
 import {

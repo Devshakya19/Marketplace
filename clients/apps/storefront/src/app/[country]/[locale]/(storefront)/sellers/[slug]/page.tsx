@@ -14,7 +14,7 @@ import { getProductFilters } from "@/lib/data/products";
 import { getSeller, getSellerProducts } from "@/lib/data/sellers";
 import { buildHreflangLanguages } from "@/lib/metadata/alternates";
 import { buildCanonicalUrl } from "@/lib/seo";
-import { isMarketplaceEnabled } from "@/lib/spree";
+import { isMarketplaceEnabled } from "@/lib/repalis";
 import { getStoreUrl } from "@/lib/store";
 import { parseListingSearchParams } from "@/lib/utils/listing-search-params";
 

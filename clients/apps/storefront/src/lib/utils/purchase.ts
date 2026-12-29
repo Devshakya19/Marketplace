@@ -19,8 +19,8 @@ import type {
   OrderGroup,
   Payment,
   StockLocation,
-} from "@spree/sdk";
-import { isOrderGroup, isZeroMoney, sumMoney } from "@spree/sdk";
+} from "@/lib/repalis/sdk";
+import { isOrderGroup, isZeroMoney, sumMoney } from "@/lib/repalis/sdk";
 
 /** What a completed checkout comes back as. */
 export type CompletedPurchase = Order | OrderGroup;

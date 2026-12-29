@@ -1,6 +1,6 @@
 "use client";
 
-import type { Cart } from "@spree/sdk";
+import type { Cart } from "@/lib/repalis/sdk";
 import { useTranslations } from "next-intl";
 import {
   type Ref,

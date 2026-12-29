@@ -1,9 +1,9 @@
-import { SpreeError } from "@spree/sdk";
+import { SpreeError } from "@/lib/repalis/sdk";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 const getPolicyFromApi = vi.fn();
 
-vi.mock("@/lib/spree", () => ({
+vi.mock("@/lib/repalis", () => ({
   getClient: () => ({ policies: { get: getPolicyFromApi } }),
   getLocaleOptions: vi.fn().mockResolvedValue({ country: "US", locale: "en" }),
 }));

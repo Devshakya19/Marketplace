@@ -1,4 +1,4 @@
-import type { Market } from "@spree/sdk";
+import type { Market } from "@/lib/repalis/sdk";
 import {
   DEFAULT_LOCALE,
   resolveRenderableLocale,

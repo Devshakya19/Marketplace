@@ -1,6 +1,6 @@
 "use client";
 
-import type { Cart } from "@spree/sdk";
+import type { Cart } from "@/lib/repalis/sdk";
 import { CouponCode } from "@/components/checkout/CouponCode";
 import { Summary } from "@/components/checkout/Summary";
 

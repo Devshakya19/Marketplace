@@ -1,4 +1,4 @@
-import type { Cart, CustomFieldDefinition } from "@spree/sdk";
+import type { Cart, CustomFieldDefinition } from "@/lib/repalis/sdk";
 import type { CustomFieldType, CustomFieldValue } from "@/types/custom-fields";
 
 /** The code of a requirement for a required custom field the cart has no value for. */

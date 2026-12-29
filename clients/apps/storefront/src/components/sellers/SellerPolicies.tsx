@@ -1,6 +1,6 @@
 "use client";
 
-import type { Policy } from "@spree/sdk";
+import type { Policy } from "@/lib/repalis/sdk";
 import {
   Sheet,
   SheetCloseButton,

@@ -8,20 +8,18 @@ import type {
   LocaleCode,
   Order,
   OrderGroup,
-} from "@spree/sdk";
-import { SpreeError } from "@spree/sdk";
+} from "@/lib/repalis/sdk";
+import { SpreeError } from "@/lib/repalis/sdk";
 import { updateTag } from "next/cache";
 import { unstable_rethrow } from "next/navigation";
 import {
   cacheTagSuffix,
-  getCartId,
   getCartOptions,
   getClientForSurface,
   getLocaleOptions,
-  isWholesaleEnabled,
   requireCartId,
   type Surface,
-} from "@/lib/spree";
+} from "@/lib/repalis";
 import { isFillableField, toFieldValue } from "@/lib/utils/custom-fields";
 import type {
   CheckoutOrderFields,
@@ -30,66 +28,20 @@ import type {
 import { getCart } from "./cart";
 import { getOrder } from "./orders";
 import { actionResult, withFallback } from "./utils";
-import { getWholesaleChannel } from "./wholesale";
 
 /**
- * Determine which surface a checkout belongs to by matching its cart id against
- * the per-surface cart-id cookie. Cheap and correct for in-session actions,
- * where the cookie is always present. For the offsite-payment return path — where
- * the cookie may be gone — use {@link resolveSurfaceForCartVerified} instead.
- * Defaults to DTC when it matches neither.
+ * Determine which surface a checkout belongs to.
  */
-export async function resolveSurfaceForCart(cartId: string): Promise<Surface> {
-  if (!isWholesaleEnabled()) return "dtc";
-  const wholesaleCartId = await getCartId("wholesale");
-  return wholesaleCartId === cartId ? "wholesale" : "dtc";
+export async function resolveSurfaceForCart(_cartId: string): Promise<Surface> {
+  return "dtc";
 }
 
-/**
- * Result of the verified surface resolution. `"unverified"` is distinct from
- * `"dtc"` on purpose: it means the wholesale check couldn't run to completion
- * (transient fetch/channel failure), so the surface is *unknown*, not confirmed
- * DTC. Callers on the offsite-payment path must fail closed on `"unverified"`
- * rather than routing a possibly-wholesale checkout through the DTC client.
- */
 export type VerifiedSurface = Surface | "unverified";
 
-/**
- * Like {@link resolveSurfaceForCart}, but confirms an ambiguous cart against its
- * own `channel_id` rather than trusting the cookie. Used on the offsite-payment
- * return, where the wholesale cart cookie can be dropped during the redirect and
- * a cookie-only check would route a wholesale checkout through the DTC client.
- * The extra fetch only runs when wholesale is enabled and the cookie didn't
- * already resolve the cart.
- *
- * Returns `"unverified"` when the wholesale lookup fails so the caller can fail
- * closed — a transient failure must not be mistaken for a confirmed DTC cart.
- */
 export async function resolveSurfaceForCartVerified(
-  cartId: string,
+  _cartId: string,
 ): Promise<VerifiedSurface> {
-  if (!isWholesaleEnabled()) return "dtc";
-
-  const wholesaleCartId = await getCartId("wholesale");
-  if (wholesaleCartId === cartId) return "wholesale";
-
-  // Cookie says DTC or is absent — verify against the cart's channel. Only a
-  // *positive* signal decides the surface: a fetched cart whose channel matches
-  // wholesale → "wholesale"; a fetched cart whose channel differs → confirmed
-  // "dtc". Anything else (fetch threw, cart null, channel null) is "unverified"
-  // so the caller fails closed instead of defaulting to DTC.
-  try {
-    const [cart, channel] = await Promise.all([
-      getCart(cartId, "wholesale"),
-      getWholesaleChannel(),
-    ]);
-    if (!cart || !channel) return "unverified";
-    if (cart.channel_id == null) return "unverified";
-    return cart.channel_id === channel.id ? "wholesale" : "dtc";
-  } catch (error) {
-    unstable_rethrow(error);
-    return "unverified";
-  }
+  return "dtc";
 }
 
 /** Checkout cache tag, segmented per surface. */
@@ -332,7 +284,7 @@ function customFieldErrors(
     if (!key) continue;
     fieldErrors[key] = [
       ...(fieldErrors[key] ?? []),
-      ...messages.map((message) =>
+      ...(messages as Array<string | { message: string }>).map((message) =>
         typeof message === "string" ? message : message.message,
       ),
     ];

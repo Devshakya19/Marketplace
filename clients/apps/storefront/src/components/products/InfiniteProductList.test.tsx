@@ -1,4 +1,4 @@
-import type { Product } from "@spree/sdk";
+import type { Product } from "@/lib/repalis/sdk";
 import { act, render, screen, waitFor } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { InfiniteProductList } from "./InfiniteProductList";

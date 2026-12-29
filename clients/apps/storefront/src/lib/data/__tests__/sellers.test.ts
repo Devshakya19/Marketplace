@@ -1,11 +1,11 @@
-import { SpreeError } from "@spree/sdk";
+import { SpreeError } from "@/lib/repalis/sdk";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 const listSellers = vi.fn();
 const getSellerFromApi = vi.fn();
 const listProducts = vi.fn();
 
-vi.mock("@/lib/spree", () => ({
+vi.mock("@/lib/repalis", () => ({
   getClient: () => ({
     sellers: { list: listSellers, get: getSellerFromApi },
     products: { list: listProducts },

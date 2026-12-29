@@ -4,7 +4,7 @@ import type { AddressInfo } from "node:net";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { GET } from "./route";
 
-vi.mock("@/lib/spree", () => ({
+vi.mock("@/lib/repalis", () => ({
   getConfig: () => ({
     baseUrl: "https://api.internal.example/",
     publishableKey: "pk_storefront",
@@ -62,7 +62,7 @@ describe("product feed route", () => {
     const response = await get("google.xml", {
       country: "de",
       locale: "pt-BR",
-      headers: { "x-forwarded-for": "203.0.113.7", cookie: "_spree_jwt=x" },
+      headers: { "x-forwarded-for": "203.0.113.7", cookie: "_repalis_jwt=x" },
     });
 
     expect(response.status).toBe(200);

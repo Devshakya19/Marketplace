@@ -1,6 +1,6 @@
 "use client";
 
-import type { LocaleCode } from "@spree/sdk";
+import type { LocaleCode } from "@/lib/repalis/sdk";
 import { usePathname } from "next/navigation";
 import { useState } from "react";
 import { useCart } from "@/contexts/CartContext";

@@ -12,7 +12,7 @@ import {
   resolveMarkdownMarket,
 } from "@/lib/markdown/response";
 import { markdownUrl } from "@/lib/markdown/rewrites";
-import { DEFAULT_SURFACE } from "@/lib/spree";
+import { DEFAULT_SURFACE } from "@/lib/repalis";
 import {
   LISTING_PARAM_KEYS,
   parseListingSearchParams,

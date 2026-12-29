@@ -5,7 +5,7 @@ import type {
   OrderGroup,
   OrderListParams,
   PaginatedResponse,
-} from "@spree/sdk";
+} from "@/lib/repalis/sdk";
 import {
   DEFAULT_SURFACE,
   getCartOptions,
@@ -13,7 +13,7 @@ import {
   getClientForSurface,
   type Surface,
   withAuthRefresh,
-} from "@/lib/spree";
+} from "@/lib/repalis";
 import { withFallback } from "./utils";
 
 /**

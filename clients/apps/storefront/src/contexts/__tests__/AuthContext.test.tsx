@@ -22,6 +22,8 @@ vi.mock("@/lib/data/customer", () => ({
   login: vi.fn(),
   logout: vi.fn(),
   register: vi.fn(),
+  requestEmailOtp: vi.fn(),
+  verifyEmailOtp: vi.fn(),
 }));
 
 vi.mock("@/lib/analytics/klaviyo", () => ({
@@ -137,22 +139,19 @@ describe("AuthContext Klaviyo identify", () => {
     expect(identifyKlaviyo).toHaveBeenCalledWith("test@example.com");
   });
 
-  it("identifies the shopper after signing up", async () => {
+  it("identifies the shopper after verifying email OTP", async () => {
     vi.mocked(register).mockResolvedValue({
       success: true,
-      user: mockCustomer,
     } as never);
     const { result } = renderHook(() => useAuth(), { wrapper });
 
     await act(async () => {
       await result.current.register({
         email: "test@example.com",
-        password: "secret",
-        password_confirmation: "secret",
       });
     });
 
-    expect(identifyKlaviyo).toHaveBeenCalledWith("test@example.com");
+    expect(register).toHaveBeenCalledWith({ email: "test@example.com" });
   });
 
   it("does not identify after a failed sign-in", async () => {

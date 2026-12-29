@@ -1,4 +1,4 @@
-import type { Fulfillment } from "@spree/sdk";
+import type { Fulfillment } from "@/lib/repalis/sdk";
 import { describe, expect, it } from "vitest";
 import { isDigitalOnly } from "@/lib/utils/fulfillment";
 

@@ -1,6 +1,6 @@
 "use client";
 
-import type { Cart, CountryCode, Fulfillment } from "@spree/sdk";
+import type { Cart, CountryCode, Fulfillment } from "@/lib/repalis/sdk";
 import {
   Elements,
   ExpressCheckoutElement,

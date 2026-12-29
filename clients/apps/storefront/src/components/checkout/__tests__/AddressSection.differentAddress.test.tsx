@@ -1,4 +1,4 @@
-import type { Address, Cart, Country } from "@spree/sdk";
+import type { Address, Cart, Country } from "@/lib/repalis/sdk";
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it, vi } from "vitest";

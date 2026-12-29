@@ -7,7 +7,7 @@ import type {
   CartAddressParams,
   Country,
   CountryCode,
-} from "@spree/sdk";
+} from "@/lib/repalis/sdk";
 import dynamic from "next/dynamic";
 import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";

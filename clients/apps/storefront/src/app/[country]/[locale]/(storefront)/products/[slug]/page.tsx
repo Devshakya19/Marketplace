@@ -1,4 +1,4 @@
-import type { Category } from "@spree/sdk";
+import type { Category } from "@/lib/repalis/sdk";
 import type { Metadata } from "next";
 import { notFound, unstable_rethrow } from "next/navigation";
 import { getTranslations } from "next-intl/server";
@@ -17,7 +17,7 @@ import {
   buildCanonicalUrl,
   buildProductJsonLd,
 } from "@/lib/seo";
-import { isMarketplaceEnabled } from "@/lib/spree";
+import { isMarketplaceEnabled } from "@/lib/repalis";
 import { getStoreUrl } from "@/lib/store";
 import { cn } from "@/lib/utils";
 import { initialVariant } from "@/lib/utils/price";

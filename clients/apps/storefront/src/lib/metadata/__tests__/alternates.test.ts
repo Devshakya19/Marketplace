@@ -1,4 +1,4 @@
-import type { Country, Market } from "@spree/sdk";
+import type { Country, Market } from "@/lib/repalis/sdk";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import type { MarketLocaleTarget } from "@/i18n/markets";
 import { getStorefrontMarkets } from "@/lib/data/markets";

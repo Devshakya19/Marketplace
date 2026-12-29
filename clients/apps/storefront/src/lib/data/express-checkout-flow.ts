@@ -6,7 +6,7 @@ import type {
   CountryCode,
   Order,
   OrderGroup,
-} from "@spree/sdk";
+} from "@/lib/repalis/sdk";
 import {
   getCheckoutOrder,
   selectDeliveryRate,

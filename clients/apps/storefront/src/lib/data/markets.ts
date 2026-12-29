@@ -1,10 +1,10 @@
 "use server";
 
-import type { CountryCode, CurrencyCode, LocaleCode, Market } from "@spree/sdk";
+import type { CountryCode, CurrencyCode, LocaleCode, Market } from "@/lib/repalis/sdk";
 import { cacheLife, cacheTag } from "next/cache";
 import { DEFAULT_LOCALE, resolveSupportedLocale } from "@/i18n/locales";
 import { countryCodeOf, type RouteCountry } from "@/lib/codes";
-import { getClient, getLocaleOptions } from "@/lib/spree";
+import { getClient, getLocaleOptions } from "@/lib/repalis";
 import { getDefaultCountry, getDefaultLocale } from "@/lib/store";
 
 async function cachedListMarkets(options: {

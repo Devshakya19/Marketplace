@@ -4,7 +4,7 @@ import type {
   Price,
   Product,
   Variant,
-} from "@spree/sdk";
+} from "@/lib/repalis/sdk";
 import { describe, expect, it } from "vitest";
 import {
   buildCategoryMarkdown,

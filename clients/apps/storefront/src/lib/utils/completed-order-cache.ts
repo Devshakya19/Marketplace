@@ -1,4 +1,4 @@
-import type { Order, OrderGroup } from "@spree/sdk";
+import type { Order, OrderGroup } from "@/lib/repalis/sdk";
 
 /**
  * Client-side cache for completed order data using sessionStorage.

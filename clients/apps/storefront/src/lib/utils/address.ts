@@ -1,4 +1,4 @@
-import type { AddressCreateParams, CountryCode } from "@spree/sdk";
+import type { AddressCreateParams, CountryCode } from "@/lib/repalis/sdk";
 
 export interface AddressFormData {
   first_name: string;

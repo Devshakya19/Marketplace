@@ -1,4 +1,4 @@
-import type { Payment, PaymentSource } from "@spree/sdk";
+import type { Payment, PaymentSource } from "@/lib/repalis/sdk";
 
 /**
  * Logos in public/payment-methods/, by the `type` the Store API gives a

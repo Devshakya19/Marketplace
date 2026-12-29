@@ -1,4 +1,4 @@
-import type { Cart, CustomFieldDefinition } from "@spree/sdk";
+import type { Cart, CustomFieldDefinition } from "@/lib/repalis/sdk";
 import { describe, expect, it } from "vitest";
 import {
   awaitsShopperFields,

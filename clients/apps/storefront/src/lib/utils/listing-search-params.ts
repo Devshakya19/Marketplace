@@ -12,7 +12,7 @@
  * filters/sort/query change.
  */
 
-import type { StockAvailability } from "@spree/sdk";
+import type { StockAvailability } from "@/lib/repalis/sdk";
 import type { ActiveFilters } from "@/types/filters";
 import { isAvailabilityStatus } from "@/types/filters";
 

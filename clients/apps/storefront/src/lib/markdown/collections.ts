@@ -1,4 +1,4 @@
-import type { Collection, PaginatedResponse } from "@spree/sdk";
+import type { Collection, PaginatedResponse } from "@/lib/repalis/sdk";
 import {
   type ListedProduct,
   type ListingPagination,

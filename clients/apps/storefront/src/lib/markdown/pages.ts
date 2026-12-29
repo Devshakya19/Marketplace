@@ -7,7 +7,7 @@ import type {
   Price,
   Product,
   Variant,
-} from "@spree/sdk";
+} from "@/lib/repalis/sdk";
 import {
   type ListedProduct,
   type ListingPagination,

@@ -1,6 +1,6 @@
 "use client";
 
-import type { Country, State } from "@spree/sdk";
+import type { Country, State } from "@/lib/repalis/sdk";
 import { useLocale, useTranslations } from "next-intl";
 import { useMemo } from "react";
 import { checkoutFieldClassName } from "@/components/checkout/CheckoutSection";

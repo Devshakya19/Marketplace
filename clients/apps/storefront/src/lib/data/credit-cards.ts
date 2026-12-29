@@ -1,8 +1,8 @@
 "use server";
 
-import type { CreditCard } from "@spree/sdk";
+import type { CreditCard } from "@/lib/repalis/sdk";
 import { updateTag } from "next/cache";
-import { getClient, withAuthRefresh } from "@/lib/spree";
+import { getClient, withAuthRefresh } from "@/lib/repalis";
 import { actionResult, withFallback } from "./utils";
 
 export async function getCreditCards(): Promise<{ data: CreditCard[] }> {

@@ -1,4 +1,4 @@
-import type { CustomField } from "@spree/sdk";
+import type { CustomField } from "@/lib/repalis/sdk";
 
 /** Custom field types whose value is plain text. */
 const TEXT_FIELD_TYPES = new Set<string>(["short_text", "long_text"]);

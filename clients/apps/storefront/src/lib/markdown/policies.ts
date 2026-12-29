@@ -1,4 +1,4 @@
-import type { Policy } from "@spree/sdk";
+import type { Policy } from "@/lib/repalis/sdk";
 import type { MarkdownPageContext } from "@/lib/markdown/pages";
 import {
   escapeLinkUrl,

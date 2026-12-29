@@ -1,10 +1,10 @@
-import type { LocaleCode } from "@spree/sdk";
-import { type Client, createClient, type Store } from "@spree/sdk";
+import type { LocaleCode } from "@/lib/repalis/sdk";
+import { type Client, createClient, type Store } from "@/lib/repalis/sdk";
 import { cacheLife, cacheTag } from "next/cache";
 import { unstable_rethrow } from "next/navigation";
 import { cache } from "react";
 import { DEFAULT_LOCALE, resolveSupportedLocale } from "@/i18n/locales";
-import { getConfig } from "@/lib/spree";
+import { getConfig } from "@/lib/repalis";
 import { FALLBACK_STORE_NAME, getDefaultLocale } from "@/lib/store";
 
 /**

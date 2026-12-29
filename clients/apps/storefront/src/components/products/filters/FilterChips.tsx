@@ -1,6 +1,6 @@
 "use client";
 
-import type { OptionFilter, ProductFiltersResponse } from "@spree/sdk";
+import type { OptionFilter, ProductFiltersResponse } from "@/lib/repalis/sdk";
 import { useTranslations } from "next-intl";
 import { CloseIcon } from "@/components/ui/close-icon";
 import { getAvailabilityLabel } from "@/lib/utils/filters";

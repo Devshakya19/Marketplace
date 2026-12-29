@@ -1,4 +1,4 @@
-import type { Order, OrderGroup } from "@spree/sdk";
+import type { Order, OrderGroup } from "@/lib/repalis/sdk";
 import { describe, expect, it } from "vitest";
 import { pickupLocation, summaryLines, toPurchase } from "../purchase";
 

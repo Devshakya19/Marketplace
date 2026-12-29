@@ -1,4 +1,4 @@
-import type { CountryCode, State } from "@spree/sdk";
+import type { CountryCode, State } from "@/lib/repalis/sdk";
 import { useEffect, useState, useTransition } from "react";
 import { toCountryCode } from "@/lib/codes";
 

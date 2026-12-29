@@ -4,8 +4,8 @@ import type {
   Cart,
   CreateCartParams,
   GiftCardRecipientParams,
-} from "@spree/sdk";
-import { SpreeError } from "@spree/sdk";
+} from "@/lib/repalis/sdk";
+import { SpreeError } from "@/lib/repalis/sdk";
 import { updateTag } from "next/cache";
 import { unstable_rethrow } from "next/navigation";
 import {
@@ -23,7 +23,7 @@ import {
   requireCartId,
   type Surface,
   setCartCookies,
-} from "@/lib/spree";
+} from "@/lib/repalis";
 import { isCartGone } from "@/lib/utils/cart-gone";
 import { actionResult } from "./utils";
 

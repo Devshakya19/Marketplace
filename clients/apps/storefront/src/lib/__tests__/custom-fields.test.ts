@@ -1,4 +1,4 @@
-import type { CustomField } from "@spree/sdk";
+import type { CustomField } from "@/lib/repalis/sdk";
 import { describe, expect, it } from "vitest";
 import { customFieldText } from "@/lib/custom-fields";
 

@@ -9,10 +9,10 @@ import type {
   Policy,
   Product,
   Seller,
-} from "@spree/sdk";
+} from "@/lib/repalis/sdk";
 import { cacheLife, cacheTag } from "next/cache";
 import { listPolicies } from "@/lib/data/policies";
-import { getClient } from "@/lib/spree";
+import { getClient } from "@/lib/repalis";
 
 interface LocaleOptions {
   locale: LocaleCode;

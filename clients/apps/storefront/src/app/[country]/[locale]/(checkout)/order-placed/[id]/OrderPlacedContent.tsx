@@ -11,7 +11,6 @@ import {
 } from "@/components/order/FailedPayment";
 import { OrderTotals } from "@/components/order/OrderTotals";
 import { PaymentInfo } from "@/components/order/PaymentInfo";
-import { PickupLocation } from "@/components/order/PickupLocation";
 import { Button } from "@/components/ui/button";
 import { CircleCheckBig, Package } from "@/components/ui/icons";
 import { ProductImage } from "@/components/ui/product-image";
@@ -24,7 +23,6 @@ import { extractBasePath } from "@/lib/utils/path";
 import { lineItemAmount } from "@/lib/utils/price";
 import {
   type CompletedPurchase,
-  pickupLocation,
   toPurchase,
 } from "@/lib/utils/purchase";
 
@@ -295,9 +293,7 @@ export function OrderPlacedContent({
             {purchase.fulfillments.length > 0 && (
               <DetailGroup title={t("shippingMethod")}>
                 <div className="space-y-4">
-                  {purchase.fulfillments.map((fulfillment) => {
-                    const location = pickupLocation(fulfillment);
-                    return (
+                  {purchase.fulfillments.map((fulfillment) => (
                       <div
                         key={fulfillment.id}
                         className="flex items-start gap-3 border border-border px-4 py-4 text-body font-light text-muted-foreground"
@@ -314,11 +310,9 @@ export function OrderPlacedContent({
                           <p>
                             {formatMoney(fulfillment.cost, purchase.currency)}
                           </p>
-                          {location && <PickupLocation location={location} />}
                         </div>
                       </div>
-                    );
-                  })}
+                  ))}
                 </div>
               </DetailGroup>
             )}

@@ -1,7 +1,7 @@
 "use server";
 
-import type { Address, Cart, Company } from "@spree/sdk";
-import { getClient, withAuthRefresh } from "@/lib/spree";
+import type { Address, Cart, Company } from "@/lib/repalis/sdk";
+import { getClient, withAuthRefresh } from "@/lib/repalis";
 import { withFallback } from "./utils";
 
 /** The buyer's company memberships in this store, each with its node. */

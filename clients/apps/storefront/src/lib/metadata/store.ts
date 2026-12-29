@@ -1,4 +1,4 @@
-import type { LocaleCode, Store } from "@spree/sdk";
+import type { LocaleCode, Store } from "@/lib/repalis/sdk";
 import type { Metadata } from "next";
 import { getTranslations } from "next-intl/server";
 import { getStore, storeSeoTitle } from "@/lib/data/store";

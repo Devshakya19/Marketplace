@@ -1,4 +1,4 @@
-import type { Cart, Order, OrderGroup } from "@spree/sdk";
+import type { Cart, Order, OrderGroup } from "@/lib/repalis/sdk";
 import { useTranslations } from "next-intl";
 import { useFormatMoney } from "@/hooks/useFormatMoney";
 import { summaryLines } from "@/lib/utils/purchase";

@@ -1,4 +1,4 @@
-import type { Collection } from "@spree/sdk";
+import type { Collection } from "@/lib/repalis/sdk";
 import { IntentLink } from "@/components/navigation/IntentLink";
 import { ProductImage } from "@/components/ui/product-image";
 

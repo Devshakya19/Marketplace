@@ -18,7 +18,7 @@ vi.mock("@/lib/store", async (importOriginal) => ({
 }));
 
 import { PRODUCT_CARD_FIELDS } from "@/lib/data/cached";
-import { DEFAULT_SURFACE } from "@/lib/spree";
+import { DEFAULT_SURFACE } from "@/lib/repalis";
 import { GET } from "./route";
 
 const MARKETS = {

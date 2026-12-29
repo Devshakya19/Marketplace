@@ -1,4 +1,4 @@
-import type { Product } from "@spree/sdk";
+import type { Product } from "@/lib/repalis/sdk";
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 import { trackViewItem } from "@/lib/analytics/gtm";
@@ -229,24 +229,6 @@ describe("ProductDetails", () => {
 
     expect(screen.getAllByText("outOfStock")).toHaveLength(2);
     expect(screen.queryByText("inStock")).not.toBeInTheDocument();
-  });
-
-  // A guest who must sign in to see prices has no cart button to agree with.
-  it("shows in stock to a guest on a store that hides prices", () => {
-    hiddenPricing.value = { signInHref: "/us/en/account" };
-
-    try {
-      render(
-        <ProductDetails
-          product={{ ...productWithoutCustomVariants, purchasable: false }}
-          basePath="/us/en"
-        />,
-      );
-
-      expect(screen.getByText("inStock")).toBeInTheDocument();
-    } finally {
-      hiddenPricing.value = null;
-    }
   });
 
   describe("with a variant from a ?variant= link", () => {

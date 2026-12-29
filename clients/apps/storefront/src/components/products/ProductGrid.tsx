@@ -1,4 +1,4 @@
-import type { CurrencyCode, Product } from "@spree/sdk";
+import type { CurrencyCode, Product } from "@/lib/repalis/sdk";
 import { ProductCard } from "./ProductCard";
 
 /** The listing grid: two columns on phones, three from md, four from xl. */

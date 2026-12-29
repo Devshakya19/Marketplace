@@ -1,6 +1,6 @@
 "use client";
 
-import type { ProductFiltersResponse } from "@spree/sdk";
+import type { ProductFiltersResponse } from "@/lib/repalis/sdk";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useCallback, useTransition } from "react";
 import { FilterBar } from "@/components/products/filters";

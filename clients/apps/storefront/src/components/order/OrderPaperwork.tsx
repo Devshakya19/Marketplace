@@ -1,4 +1,4 @@
-import { type Address, formatMoney } from "@spree/sdk";
+import { type Address, formatMoney } from "@/lib/repalis/sdk";
 import { getTranslations } from "next-intl/server";
 import {
   AccountMessage,

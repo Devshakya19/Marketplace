@@ -1,5 +1,5 @@
-import type { CurrencyCode, LocaleCode } from "@spree/sdk";
-import { compareMoney, isDecimalString } from "@spree/sdk";
+import type { CurrencyCode, LocaleCode } from "@/lib/repalis/sdk";
+import { compareMoney, isDecimalString } from "@/lib/repalis/sdk";
 
 export interface PriceBucket {
   id: string;

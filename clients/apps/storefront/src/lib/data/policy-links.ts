@@ -1,4 +1,4 @@
-import type { LocaleCode, Policy } from "@spree/sdk";
+import type { LocaleCode, Policy } from "@/lib/repalis/sdk";
 import { unstable_rethrow } from "next/navigation";
 import { connection } from "next/server";
 import { cache } from "react";

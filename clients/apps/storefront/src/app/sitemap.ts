@@ -1,4 +1,4 @@
-import type { LocaleCode } from "@spree/sdk";
+import type { LocaleCode } from "@/lib/repalis/sdk";
 import type { MetadataRoute } from "next";
 import { connection } from "next/server";
 import { DEFAULT_LOCALE, resolveSupportedLocale } from "@/i18n/locales";
@@ -23,7 +23,7 @@ import {
   type SitemapSeller,
 } from "@/lib/data/sitemap";
 import { buildHreflangLanguages } from "@/lib/metadata/alternates";
-import { isMarketplaceEnabled } from "@/lib/spree";
+import { isMarketplaceEnabled } from "@/lib/repalis";
 import { getDefaultCountry, getDefaultLocale, getStoreUrl } from "@/lib/store";
 
 type CountryLocale = MarketLocaleTarget;

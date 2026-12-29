@@ -1,4 +1,4 @@
-import { SpreeError } from "@spree/sdk";
+import { SpreeError } from "@/lib/repalis/sdk";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 const {
@@ -13,7 +13,7 @@ const {
   getProductFilters: vi.fn(),
 }));
 
-vi.mock("@/lib/spree", () => ({
+vi.mock("@/lib/repalis", () => ({
   getClient: () => ({
     collections: {
       list: listCollections,
@@ -100,7 +100,7 @@ describe("collections data", () => {
   });
 
   it("sends a signed-in customer's token so their catalog applies", async () => {
-    const { getLiveAccessToken } = await import("@/lib/spree");
+    const { getLiveAccessToken } = await import("@/lib/repalis");
     vi.mocked(getLiveAccessToken).mockResolvedValueOnce("customer-jwt");
     listCollectionProducts.mockResolvedValue({ data: [], meta: { count: 0 } });
 

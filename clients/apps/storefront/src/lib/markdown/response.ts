@@ -1,5 +1,5 @@
-import type { LocaleCode } from "@spree/sdk";
-import { SpreeError } from "@spree/sdk";
+import type { LocaleCode } from "@/lib/repalis/sdk";
+import { SpreeError } from "@/lib/repalis/sdk";
 import { resolveSupportedLocale } from "@/i18n/locales";
 import { findMarketForCountry, isLocaleEnabledForMarket } from "@/i18n/markets";
 import { type RouteCountry, toRouteCountry } from "@/lib/codes";
@@ -11,7 +11,7 @@ import {
   markdownViaOf,
 } from "@/lib/markdown/traffic";
 import { buildCanonicalUrl } from "@/lib/seo";
-import { isUnsafePathSegment } from "@/lib/spree/path-segment";
+import { isUnsafePathSegment } from "@/lib/repalis/path-segment";
 import { getStoreUrl } from "@/lib/store";
 
 export const MARKDOWN_CONTENT_TYPE = "text/markdown; charset=utf-8";

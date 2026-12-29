@@ -10,10 +10,10 @@ import {
   markdownDestinationFor,
 } from "@/lib/markdown/negotiation";
 import { MARKDOWN_ROUTE_PREFIX } from "@/lib/markdown/rewrites";
-import { getAccessTokenCookieName } from "@/lib/spree/cookies";
-import { decodeJwtUserId, liveAccessToken } from "@/lib/spree/jwt";
-import { createSpreeMiddleware } from "@/lib/spree/middleware";
-import { isMissingStorefrontResource } from "@/lib/spree/missing-resource";
+import { getAccessTokenCookieName } from "@/lib/repalis/cookies";
+import { decodeJwtUserId, liveAccessToken } from "@/lib/repalis/jwt";
+import { createSpreeMiddleware } from "@/lib/repalis/middleware";
+import { isMissingStorefrontResource } from "@/lib/repalis/missing-resource";
 import { getDefaultCountry, getDefaultLocale } from "@/lib/store";
 
 const spreeMiddleware = createSpreeMiddleware({

@@ -1,4 +1,4 @@
-import type { Store } from "@spree/sdk";
+import type { Store } from "@/lib/repalis/sdk";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 const { getStore } = vi.hoisted(() => ({ getStore: vi.fn() }));

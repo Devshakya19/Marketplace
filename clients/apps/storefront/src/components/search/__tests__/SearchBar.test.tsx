@@ -1,4 +1,4 @@
-import type { Category } from "@spree/sdk";
+import type { Category } from "@/lib/repalis/sdk";
 import {
   act,
   fireEvent,

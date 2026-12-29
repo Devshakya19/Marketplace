@@ -1,6 +1,6 @@
 "use server";
 
-import type { RequestOptions, Wishlist, WishlistItem } from "@spree/sdk";
+import type { RequestOptions, Wishlist, WishlistItem } from "@/lib/repalis/sdk";
 import { updateTag } from "next/cache";
 import { unstable_rethrow } from "next/navigation";
 import {
@@ -10,7 +10,7 @@ import {
   getRefreshToken,
   isAuthError,
   withAuthRefresh,
-} from "@/lib/spree";
+} from "@/lib/repalis";
 import { actionResult } from "./utils";
 
 /** Cache tag for the signed-in customer's wishlist. */

@@ -1,4 +1,4 @@
-import type { Cart, CustomFieldDefinition } from "@spree/sdk";
+import type { Cart, CustomFieldDefinition } from "@/lib/repalis/sdk";
 import { render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { type Ref, useImperativeHandle } from "react";

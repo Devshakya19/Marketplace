@@ -1,4 +1,4 @@
-import type { Cart, CountryCode, LocaleCode } from "@spree/sdk";
+import type { Cart, CountryCode, LocaleCode } from "@/lib/repalis/sdk";
 import type { CountryWithMarket } from "@/contexts/StoreContext";
 import { routeCountryOf } from "@/lib/codes";
 import { getPathWithoutPrefix } from "@/lib/utils/path";

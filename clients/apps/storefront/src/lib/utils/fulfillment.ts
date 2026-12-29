@@ -1,4 +1,4 @@
-import type { Fulfillment } from "@spree/sdk";
+import type { Fulfillment } from "@/lib/repalis/sdk";
 
 /**
  * Whether every delivery the cart holds is a digital one, so checkout has no

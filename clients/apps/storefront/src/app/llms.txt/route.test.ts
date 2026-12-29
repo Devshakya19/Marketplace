@@ -22,7 +22,7 @@ vi.mock("@/lib/data/policies", () => ({ listPolicies: api.policies }));
 vi.mock("@/lib/data/store", () => ({
   getStore: async () => ({ name: "Acme", meta_description: "Outdoor gear." }),
 }));
-vi.mock("@/lib/spree", () => ({ isMarketplaceEnabled: () => false }));
+vi.mock("@/lib/repalis", () => ({ isMarketplaceEnabled: () => false }));
 vi.mock("@/lib/store", async (importOriginal) => ({
   ...(await importOriginal<typeof import("@/lib/store")>()),
   getDefaultCountry: () => "us",

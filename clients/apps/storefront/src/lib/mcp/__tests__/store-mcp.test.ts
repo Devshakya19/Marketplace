@@ -3,8 +3,8 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 describe("store MCP routes without the Store API settings", () => {
   beforeEach(() => {
     vi.resetModules();
-    vi.stubEnv("SPREE_API_URL", "");
-    vi.stubEnv("SPREE_PUBLISHABLE_KEY", "");
+    vi.stubEnv("REPALIS_API_URL", "");
+    vi.stubEnv("REPALIS_PUBLISHABLE_KEY", "");
   });
 
   afterEach(() => {

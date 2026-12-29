@@ -5,7 +5,7 @@ const { listMarkets, getLocaleOptions } = vi.hoisted(() => ({
   getLocaleOptions: vi.fn(),
 }));
 
-vi.mock("@/lib/spree", () => ({
+vi.mock("@/lib/repalis", () => ({
   getClient: () => ({ markets: { list: listMarkets } }),
   getLocaleOptions,
 }));

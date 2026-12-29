@@ -1,5 +1,5 @@
 import * as Sentry from "@sentry/nextjs";
-import { SpreeError } from "@spree/sdk";
+import { SpreeError } from "@/lib/repalis/sdk";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { isRateLimited, onRequestError } from "@/lib/sentry-request-error";
 

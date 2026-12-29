@@ -1,10 +1,10 @@
 // @vitest-environment node
-import { SpreeError } from "@spree/sdk";
+import { SpreeError } from "@/lib/repalis/sdk";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 const api = vi.hoisted(() => ({ isMissing: vi.fn() }));
 
-vi.mock("@/lib/spree/missing-resource", () => ({
+vi.mock("@/lib/repalis/missing-resource", () => ({
   isMissingStorefrontResource: api.isMissing,
 }));
 // response.ts reads the Markets for its other export; not used here.

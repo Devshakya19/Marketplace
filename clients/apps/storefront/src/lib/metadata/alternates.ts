@@ -1,4 +1,4 @@
-import type { LocaleCode, Market } from "@spree/sdk";
+import type { LocaleCode, Market } from "@/lib/repalis/sdk";
 import { unstable_rethrow } from "next/navigation";
 import {
   resolveRenderableLocale,

@@ -1,6 +1,6 @@
 import { existsSync } from "node:fs";
 import { join } from "node:path";
-import type { Payment } from "@spree/sdk";
+import type { Payment } from "@/lib/repalis/sdk";
 import { describe, expect, it } from "vitest";
 import {
   PAYMENT_SOURCE_LOGOS,

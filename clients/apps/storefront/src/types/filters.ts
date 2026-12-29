@@ -1,4 +1,4 @@
-import type { StockAvailability } from "@spree/sdk";
+import type { StockAvailability } from "@/lib/repalis/sdk";
 
 // Keyed by every StockAvailability, so a value the API adds or drops fails to
 // compile here rather than slipping past the filter.

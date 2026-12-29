@@ -3,7 +3,6 @@ import { Suspense } from "react";
 import { CollectionCarouselsSection } from "@/components/home/CollectionCarouselsSection";
 import { FeaturedCategoriesSection } from "@/components/home/FeaturedCategoriesSection";
 import { HeroSection } from "@/components/home/HeroSection";
-import { WholesaleSection } from "@/components/home/WholesaleSection";
 import { ProductCarouselSkeleton } from "@/components/products/LazyProductCarousel";
 import { JsonLd } from "@/components/seo/JsonLd";
 import { routeParams } from "@/i18n/route-params";
@@ -71,7 +70,6 @@ export default async function HomePage({ params }: HomePageProps) {
           country={country}
         />
       </Suspense>
-      <WholesaleSection basePath={basePath} locale={locale} />
     </div>
   );
 }

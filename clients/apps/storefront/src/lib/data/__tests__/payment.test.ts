@@ -20,7 +20,7 @@ const mockClient = {
   },
 };
 
-vi.mock("@/lib/spree", () => ({
+vi.mock("@/lib/repalis", () => ({
   getClient: () => mockClient,
   getClientForSurface: () => mockClient,
   cacheTagSuffix: () => "",
@@ -263,7 +263,7 @@ describe("payment server actions", () => {
 
   describe("completeCheckoutOrder", () => {
     it("places no order from a tab whose cart was replaced", async () => {
-      const { holdsAnotherCart } = await import("@/lib/spree");
+      const { holdsAnotherCart } = await import("@/lib/repalis");
       vi.mocked(holdsAnotherCart).mockResolvedValueOnce(true);
 
       const result = await completeCheckoutOrder("cart-1");
@@ -273,7 +273,7 @@ describe("payment server actions", () => {
     });
 
     it("never completes with a replaced cart's token, also with no cart held", async () => {
-      const { getCartOptions } = await import("@/lib/spree");
+      const { getCartOptions } = await import("@/lib/repalis");
       vi.mocked(getCartOptions).mockClear();
       mockClient.carts.complete.mockResolvedValue(mockOrder);
 
@@ -284,7 +284,7 @@ describe("payment server actions", () => {
     });
 
     it("does not read a refusal as placed when the browser holds another cart", async () => {
-      const { holdsAnotherCart } = await import("@/lib/spree");
+      const { holdsAnotherCart } = await import("@/lib/repalis");
       vi.mocked(holdsAnotherCart).mockResolvedValueOnce(true);
       mockClient.carts.complete.mockRejectedValue({ status: 403 });
       mockClient.orders.get.mockRejectedValue(new Error("Not found"));
@@ -478,7 +478,7 @@ describe("payment server actions", () => {
     });
 
     it("does not report an unreadable cart as placed when the browser holds another", async () => {
-      const { holdsAnotherCart } = await import("@/lib/spree");
+      const { holdsAnotherCart } = await import("@/lib/repalis");
       vi.mocked(holdsAnotherCart).mockResolvedValueOnce(true);
       mockClient.carts.get.mockRejectedValue(new Error("Forbidden"));
 
@@ -488,7 +488,7 @@ describe("payment server actions", () => {
     });
 
     it("finishes the paid cart when the browser holds another one now", async () => {
-      const { holdsAnotherCart, requireCartId } = await import("@/lib/spree");
+      const { holdsAnotherCart, requireCartId } = await import("@/lib/repalis");
       vi.mocked(requireCartId).mockRejectedValue(new Error("Reload the page"));
       vi.mocked(holdsAnotherCart).mockResolvedValue(true);
       mockClient.carts.get.mockResolvedValue({

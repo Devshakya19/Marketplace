@@ -1,6 +1,6 @@
 "use client";
 
-import type { Cart, GiftCardRecipientParams, LineItem } from "@spree/sdk";
+import type { Cart, GiftCardRecipientParams, LineItem } from "@/lib/repalis/sdk";
 import { usePathname, useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
 import {
@@ -20,7 +20,7 @@ import {
   removeCartItem as removeCartItemAction,
   updateCartItem as updateCartItemAction,
 } from "@/lib/data/cart";
-import type { Surface } from "@/lib/spree/surface";
+import type { Surface } from "@/lib/repalis/surface";
 import { whileUsingCart } from "@/lib/utils/cart-lock";
 
 interface CartContextType {

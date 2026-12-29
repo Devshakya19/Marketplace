@@ -1,5 +1,5 @@
 import { type NextRequest, NextResponse } from "next/server";
-import { getAuthOptions, getConfig } from "@/lib/spree";
+import { getAuthOptions, getConfig } from "@/lib/repalis";
 
 const KINDS = new Set(["invoices", "documents"]);
 const PREFIXED_ID = /^[A-Za-z0-9_]+$/;

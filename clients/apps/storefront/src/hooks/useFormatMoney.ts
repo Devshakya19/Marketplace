@@ -1,5 +1,5 @@
-import type { CurrencyCode } from "@spree/sdk";
-import { formatMoney } from "@spree/sdk";
+import type { CurrencyCode } from "@/lib/repalis/sdk";
+import { formatMoney } from "@/lib/repalis/sdk";
 import { useLocale } from "next-intl";
 import { useCallback } from "react";
 

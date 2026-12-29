@@ -1,5 +1,5 @@
 import { GoogleTagManager } from "@next/third-parties/google";
-import type { LocaleCode } from "@spree/sdk";
+import type { LocaleCode } from "@/lib/repalis/sdk";
 import { Analytics } from "@vercel/analytics/next";
 import { SpeedInsights } from "@vercel/speed-insights/next";
 import { Inter_Tight } from "next/font/google";
@@ -9,10 +9,10 @@ import { ThirdPartyScripts } from "@/components/layout/ThirdPartyScripts";
 import { localeDirection } from "@/i18n/locales";
 
 const gtmId = process.env.GTM_ID;
-const spreeApiOrigin = (() => {
+const repalisApiOrigin = (() => {
   try {
-    return process.env.SPREE_API_URL
-      ? new URL(process.env.SPREE_API_URL).origin
+    return process.env.REPALIS_API_URL
+      ? new URL(process.env.REPALIS_API_URL).origin
       : undefined;
   } catch {
     return undefined;
@@ -81,10 +81,10 @@ export function DocumentShell({ children, locale }: DocumentShellProps) {
       <head>
         {/* Lets technology profilers recognize the platform. Safe to remove. */}
         <meta name="generator" content="Spree Commerce" />
-        {spreeApiOrigin && (
+        {repalisApiOrigin && (
           <>
-            <link rel="preconnect" href={spreeApiOrigin} />
-            <link rel="dns-prefetch" href={spreeApiOrigin} />
+            <link rel="preconnect" href={repalisApiOrigin} />
+            <link rel="dns-prefetch" href={repalisApiOrigin} />
           </>
         )}
       </head>

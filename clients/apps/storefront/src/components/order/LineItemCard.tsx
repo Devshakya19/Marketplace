@@ -1,6 +1,6 @@
 "use client";
 
-import type { Order } from "@spree/sdk";
+import type { Order } from "@/lib/repalis/sdk";
 import { useTranslations } from "next-intl";
 import { LineItemGiftCardDetails } from "@/components/gift-cards/LineItemGiftCardDetails";
 import { IntentLink } from "@/components/navigation/IntentLink";

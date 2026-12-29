@@ -4,7 +4,7 @@ import type {
   OptionFilter,
   PriceRangeFilter,
   ProductFiltersResponse,
-} from "@spree/sdk";
+} from "@/lib/repalis/sdk";
 import { useLocale, useTranslations } from "next-intl";
 import type { JSX } from "react";
 import { useRef, useState } from "react";

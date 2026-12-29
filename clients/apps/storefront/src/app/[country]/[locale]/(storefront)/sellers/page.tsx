@@ -14,7 +14,7 @@ import { storeApiOptions } from "@/lib/codes";
 import { getSellers } from "@/lib/data/sellers";
 import { buildHreflangLanguages } from "@/lib/metadata/alternates";
 import { buildCanonicalUrl } from "@/lib/seo";
-import { isMarketplaceEnabled } from "@/lib/spree";
+import { isMarketplaceEnabled } from "@/lib/repalis";
 import { getStoreUrl } from "@/lib/store";
 
 const PAGE_SIZE = 24;

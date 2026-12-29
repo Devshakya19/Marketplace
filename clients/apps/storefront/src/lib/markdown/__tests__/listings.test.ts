@@ -1,4 +1,4 @@
-import type { Price } from "@spree/sdk";
+import type { Price } from "@/lib/repalis/sdk";
 import { describe, expect, it } from "vitest";
 import {
   buildCollectionMarkdown,

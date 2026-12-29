@@ -4,7 +4,7 @@ import type {
   LocaleCode,
   Product,
   Seller,
-} from "@spree/sdk";
+} from "@/lib/repalis/sdk";
 import type { RouteCountry } from "@/lib/codes";
 
 /**

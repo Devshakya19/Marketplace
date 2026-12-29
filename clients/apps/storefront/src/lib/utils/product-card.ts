@@ -1,4 +1,4 @@
-import type { Media, OptionValue, Product, Variant } from "@spree/sdk";
+import type { Media, OptionValue, Product, Variant } from "@/lib/repalis/sdk";
 
 /** Products shown under "Related Products" on the product page. */
 export const RELATED_PRODUCTS_LIMIT = 4;

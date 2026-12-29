@@ -1,7 +1,7 @@
 "use server";
 
-import type { DataRequest } from "@spree/sdk";
-import { getBuyerIpOptions, getClient } from "@/lib/spree";
+import type { DataRequest } from "@/lib/repalis/sdk";
+import { getBuyerIpOptions, getClient } from "@/lib/repalis";
 import { actionResult } from "./utils";
 
 export type DataRequestLookup =

@@ -5,7 +5,7 @@ import type {
   LocaleCode,
   Policy,
   Store,
-} from "@spree/sdk";
+} from "@/lib/repalis/sdk";
 import { markdownUrl } from "@/lib/markdown/rewrites";
 import { escapeLinkUrl, inlineText } from "@/lib/markdown/text";
 import { stripHtml } from "@/lib/seo";

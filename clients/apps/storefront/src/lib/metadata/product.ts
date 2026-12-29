@@ -1,4 +1,4 @@
-import type { LocaleCode } from "@spree/sdk";
+import type { LocaleCode } from "@/lib/repalis/sdk";
 import type { Metadata } from "next";
 import { unstable_rethrow } from "next/navigation";
 import { countryCodeOf, type RouteCountry } from "@/lib/codes";
@@ -11,7 +11,7 @@ import {
   translationFingerprint,
 } from "@/lib/metadata/alternates";
 import { stripHtml } from "@/lib/seo";
-import { DEFAULT_SURFACE } from "@/lib/spree";
+import { DEFAULT_SURFACE } from "@/lib/repalis";
 import { getStoreUrl } from "@/lib/store";
 
 interface ProductMetadataParams {

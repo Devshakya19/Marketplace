@@ -1,9 +1,9 @@
-import { SpreeError } from "@spree/sdk";
+import { SpreeError } from "@/lib/repalis/sdk";
 import { connection } from "next/server";
 import { Suspense } from "react";
 import { routeParams } from "@/i18n/route-params";
 import { resolveSurfaceForCart } from "@/lib/data/checkout";
-import { getCartOptions, getClientForSurface } from "@/lib/spree";
+import { getCartOptions, getClientForSurface } from "@/lib/repalis";
 import {
   OrderPlacedContent,
   OrderPlacedFrame,

@@ -1,4 +1,4 @@
-import type { Category, LocaleCode } from "@spree/sdk";
+import type { Category, LocaleCode } from "@/lib/repalis/sdk";
 import { cacheLife, cacheTag } from "next/cache";
 import Link from "next/link";
 import { getTranslations } from "next-intl/server";

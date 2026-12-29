@@ -1,4 +1,4 @@
-import type { CustomField } from "@spree/sdk";
+import type { CustomField } from "@/lib/repalis/sdk";
 import { useTranslations } from "next-intl";
 
 interface ProductCustomFieldsProps {

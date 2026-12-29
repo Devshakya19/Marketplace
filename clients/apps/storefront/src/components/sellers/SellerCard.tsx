@@ -1,4 +1,4 @@
-import type { Seller } from "@spree/sdk";
+import type { Seller } from "@/lib/repalis/sdk";
 import { IntentLink } from "@/components/navigation/IntentLink";
 import { SellerImage } from "@/components/ui/seller-image";
 

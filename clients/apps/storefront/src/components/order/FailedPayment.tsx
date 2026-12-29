@@ -1,4 +1,4 @@
-import type { CurrencyCode, Payment } from "@spree/sdk";
+import type { CurrencyCode, Payment } from "@/lib/repalis/sdk";
 import { useTranslations } from "next-intl";
 import { PaymentInfo } from "@/components/order/PaymentInfo";
 import { CircleAlert } from "@/components/ui/icons";

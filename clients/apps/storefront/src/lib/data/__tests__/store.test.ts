@@ -5,8 +5,8 @@ const { getStoreApi, createClient } = vi.hoisted(() => ({
   createClient: vi.fn(),
 }));
 
-vi.mock("@spree/sdk", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("@spree/sdk")>()),
+vi.mock("@/lib/repalis/sdk", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@/lib/repalis/sdk")>()),
   createClient,
 }));
 
@@ -15,7 +15,7 @@ vi.mock("next/cache", () => ({
   cacheTag: vi.fn(),
 }));
 
-vi.mock("@/lib/spree", () => ({
+vi.mock("@/lib/repalis", () => ({
   getConfig: () => ({
     baseUrl: "https://api.example",
     publishableKey: "pk_test",

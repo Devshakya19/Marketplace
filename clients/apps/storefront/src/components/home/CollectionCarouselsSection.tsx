@@ -1,4 +1,4 @@
-import type { Collection, CurrencyCode, LocaleCode, Product } from "@spree/sdk";
+import type { Collection, CurrencyCode, LocaleCode, Product } from "@/lib/repalis/sdk";
 import { unstable_rethrow } from "next/navigation";
 import { getTranslations } from "next-intl/server";
 import { FeaturedProductsSection } from "@/components/home/FeaturedProductsSection";
@@ -13,7 +13,7 @@ import {
   cachedListCollectionProducts,
   getCollections,
 } from "@/lib/data/collections";
-import { getLiveAccessToken } from "@/lib/spree";
+import { getLiveAccessToken } from "@/lib/repalis";
 
 /** Collections promoted on the home page, in the merchant's order. */
 const HOME_COLLECTION_LIMIT = 3;

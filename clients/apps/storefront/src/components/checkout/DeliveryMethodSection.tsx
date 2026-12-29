@@ -1,6 +1,6 @@
 "use client";
 
-import type { CurrencyCode, Fulfillment } from "@spree/sdk";
+import type { CurrencyCode, Fulfillment } from "@/lib/repalis/sdk";
 import { useTranslations } from "next-intl";
 import {
   CheckoutErrors,

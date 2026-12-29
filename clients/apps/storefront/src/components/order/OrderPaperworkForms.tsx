@@ -1,6 +1,6 @@
 "use client";
 
-import type { Address, Country, CountryCode } from "@spree/sdk";
+import type { Address, Country, CountryCode } from "@/lib/repalis/sdk";
 import { useTranslations } from "next-intl";
 import { type ReactNode, useId, useRef, useState, useTransition } from "react";
 import { AddressFormFields } from "@/components/checkout/AddressFormFields";

@@ -5,7 +5,7 @@ import type {
   PaginatedResponse,
   Product,
   ProductListParams,
-} from "@spree/sdk";
+} from "@/lib/repalis/sdk";
 import { useTranslations } from "next-intl";
 import { useCallback, useRef, useState, useTransition } from "react";
 import { ProductCard } from "@/components/products/ProductCard";

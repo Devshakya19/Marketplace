@@ -37,7 +37,7 @@ vi.mock("@/lib/utils/path", () => ({
   },
 }));
 
-import type { Order } from "@spree/sdk";
+import type { Order } from "@/lib/repalis/sdk";
 import { confirmPaymentAndCompleteCart } from "@/lib/data/payment";
 import ConfirmPaymentPage from "../[id]/page";
 

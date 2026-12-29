@@ -1,6 +1,6 @@
 "use client";
 
-import type { Country, CurrencyCode, LocaleCode, Market } from "@spree/sdk";
+import type { Country, CurrencyCode, LocaleCode, Market } from "@/lib/repalis/sdk";
 import { createContext, type ReactNode, useContext, useMemo } from "react";
 import { type RouteCountry, routeCountryOf } from "@/lib/codes";
 import { sortByCountryName } from "@/lib/utils/format";

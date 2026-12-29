@@ -6,7 +6,7 @@ const { quickSearch, getLiveAccessToken } = vi.hoisted(() => ({
 }));
 
 vi.mock("@/lib/data/search", () => ({ quickSearch }));
-vi.mock("@/lib/spree", () => ({ getLiveAccessToken }));
+vi.mock("@/lib/repalis", () => ({ getLiveAccessToken }));
 
 import { GET } from "@/app/api/search/route";
 import {

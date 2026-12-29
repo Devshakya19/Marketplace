@@ -1,4 +1,4 @@
-import type { Product } from "@spree/sdk";
+import type { Product } from "@/lib/repalis/sdk";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 import { JsonLd } from "@/components/seo/JsonLd";

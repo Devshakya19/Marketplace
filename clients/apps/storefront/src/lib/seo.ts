@@ -5,7 +5,7 @@ import type {
   Product,
   Store,
   Variant,
-} from "@spree/sdk";
+} from "@/lib/repalis/sdk";
 import { customFieldText } from "@/lib/custom-fields";
 import { ensureProtocol, getStoreUrl } from "@/lib/store";
 import { LISTING_PARAM_KEYS } from "@/lib/utils/listing-search-params";

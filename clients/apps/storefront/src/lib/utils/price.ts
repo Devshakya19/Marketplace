@@ -4,7 +4,7 @@ import {
   type Price,
   type Product,
   type Variant,
-} from "@spree/sdk";
+} from "@/lib/repalis/sdk";
 
 /**
  * The amount to show struck through beside a reduced price: the price before

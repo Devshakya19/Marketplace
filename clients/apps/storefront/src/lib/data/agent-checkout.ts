@@ -1,6 +1,6 @@
 "use server";
 
-import type { Cart } from "@spree/sdk";
+import type { Cart } from "@/lib/repalis/sdk";
 import { type CartRegion, cartRegion } from "@/lib/agent-checkout-link";
 import {
   getAccessToken,
@@ -10,7 +10,7 @@ import {
   keepReplacedCart,
   setCartCookies,
   withAuthRefresh,
-} from "@/lib/spree";
+} from "@/lib/repalis";
 import { isCartGone } from "@/lib/utils/cart-gone";
 
 export type AgentCartLookup =

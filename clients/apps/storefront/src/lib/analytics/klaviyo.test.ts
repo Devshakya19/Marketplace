@@ -1,4 +1,4 @@
-import type { Cart, Product, Variant } from "@spree/sdk";
+import type { Cart, Product, Variant } from "@/lib/repalis/sdk";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import {
   forgetKlaviyo,

@@ -4,6 +4,10 @@ const mockClient = {
   auth: {
     login: vi.fn(),
     logout: vi.fn(),
+    start: vi.fn(),
+    requestEmailOtp: vi.fn(),
+    verifyEmailOtp: vi.fn(),
+    complete: vi.fn(),
   },
   customers: {
     create: vi.fn(),
@@ -17,7 +21,7 @@ const mockClient = {
   },
 };
 
-vi.mock("@/lib/spree", () => ({
+vi.mock("@/lib/repalis", () => ({
   getClient: () => mockClient,
   getBuyerIpOptions: async () => ({ buyerIp: "203.0.113.7" }),
   withAuthRefresh: vi.fn(
@@ -48,7 +52,7 @@ vi.mock("@/lib/spree", () => ({
   SURFACES: ["dtc", "wholesale"] as const,
 }));
 
-vi.mock("@spree/sdk", () => ({
+vi.mock("@/lib/repalis/sdk", () => ({
   SpreeError: class SpreeError extends Error {
     code: string;
     status: number;
@@ -101,8 +105,8 @@ describe("customer server actions", () => {
     });
 
     it("clears tokens on 401 auth failure", async () => {
-      const { SpreeError } = await import("@spree/sdk");
-      const { withAuthRefresh } = await import("@/lib/spree");
+      const { SpreeError } = await import("@/lib/repalis/sdk");
+      const { withAuthRefresh } = await import("@/lib/repalis");
       (withAuthRefresh as ReturnType<typeof vi.fn>).mockRejectedValueOnce(
         new SpreeError(
           { error: { code: "unauthorized", message: "Unauthorized" } },
@@ -113,12 +117,12 @@ describe("customer server actions", () => {
       const result = await getCustomer();
 
       expect(result).toBeNull();
-      const { clearAuthCookies } = await import("@/lib/spree");
+      const { clearAuthCookies } = await import("@/lib/repalis");
       expect(clearAuthCookies).toHaveBeenCalled();
     });
 
     it("does not clear tokens on transient errors", async () => {
-      const { withAuthRefresh } = await import("@/lib/spree");
+      const { withAuthRefresh } = await import("@/lib/repalis");
       (withAuthRefresh as ReturnType<typeof vi.fn>).mockRejectedValueOnce(
         new Error("Network error"),
       );
@@ -126,12 +130,12 @@ describe("customer server actions", () => {
       const result = await getCustomer();
 
       expect(result).toBeNull();
-      const { clearAuthCookies } = await import("@/lib/spree");
+      const { clearAuthCookies } = await import("@/lib/repalis");
       expect(clearAuthCookies).not.toHaveBeenCalled();
     });
 
     it("rethrows a prerender's abort instead of reading as a guest", async () => {
-      const { withAuthRefresh, clearAuthCookies } = await import("@/lib/spree");
+      const { withAuthRefresh, clearAuthCookies } = await import("@/lib/repalis");
       const abort = Object.assign(new Error("prerender ended"), {
         digest: "HANGING_PROMISE_REJECTION",
       });
@@ -146,7 +150,7 @@ describe("customer server actions", () => {
 
   describe("syncSession", () => {
     it("returns the customer without a refresh flag for a live session", async () => {
-      const { ensureFreshSession } = await import("@/lib/spree");
+      const { ensureFreshSession } = await import("@/lib/repalis");
       (ensureFreshSession as ReturnType<typeof vi.fn>).mockResolvedValueOnce(
         "valid",
       );
@@ -158,7 +162,7 @@ describe("customer server actions", () => {
     });
 
     it("flags a transparent refresh so the client can re-render", async () => {
-      const { ensureFreshSession } = await import("@/lib/spree");
+      const { ensureFreshSession } = await import("@/lib/repalis");
       (ensureFreshSession as ReturnType<typeof vi.fn>).mockResolvedValueOnce(
         "refreshed",
       );
@@ -170,7 +174,7 @@ describe("customer server actions", () => {
     });
 
     it("reports no customer for an expired session and skips the fetch", async () => {
-      const { ensureFreshSession } = await import("@/lib/spree");
+      const { ensureFreshSession } = await import("@/lib/repalis");
       (ensureFreshSession as ReturnType<typeof vi.fn>).mockResolvedValueOnce(
         "expired",
       );
@@ -182,7 +186,7 @@ describe("customer server actions", () => {
     });
 
     it("reports no customer when anonymous", async () => {
-      const { ensureFreshSession } = await import("@/lib/spree");
+      const { ensureFreshSession } = await import("@/lib/repalis");
       (ensureFreshSession as ReturnType<typeof vi.fn>).mockResolvedValueOnce(
         "anonymous",
       );
@@ -195,7 +199,7 @@ describe("customer server actions", () => {
 
     it("marks the session stale on a transient fetch failure, preserving it", async () => {
       const { ensureFreshSession, clearAuthCookies } = await import(
-        "@/lib/spree"
+        "@/lib/repalis"
       );
       (ensureFreshSession as ReturnType<typeof vi.fn>).mockResolvedValueOnce(
         "valid",
@@ -215,7 +219,7 @@ describe("customer server actions", () => {
 
     it("preserves the session without fetching when the refresh is transiently stale", async () => {
       const { ensureFreshSession, clearAuthCookies } = await import(
-        "@/lib/spree"
+        "@/lib/repalis"
       );
       (ensureFreshSession as ReturnType<typeof vi.fn>).mockResolvedValueOnce(
         "stale",
@@ -233,7 +237,7 @@ describe("customer server actions", () => {
     });
 
     it("keeps the refresh signal when a rotation is followed by a transient fetch failure", async () => {
-      const { ensureFreshSession } = await import("@/lib/spree");
+      const { ensureFreshSession } = await import("@/lib/repalis");
       (ensureFreshSession as ReturnType<typeof vi.fn>).mockResolvedValueOnce(
         "refreshed",
       );
@@ -249,9 +253,9 @@ describe("customer server actions", () => {
     });
 
     it("logs out (no stale flag) when the fetch returns an auth error", async () => {
-      const { SpreeError } = await import("@spree/sdk");
+      const { SpreeError } = await import("@/lib/repalis/sdk");
       const { ensureFreshSession, clearAuthCookies } = await import(
-        "@/lib/spree"
+        "@/lib/repalis"
       );
       (ensureFreshSession as ReturnType<typeof vi.fn>).mockResolvedValueOnce(
         "valid",
@@ -289,52 +293,38 @@ describe("customer server actions", () => {
   });
 
   describe("register", () => {
-    it("creates account and returns user", async () => {
-      mockClient.customers.create.mockResolvedValue({
-        token: "jwt",
-        refresh_token: "rt",
-        user: mockUser,
-      });
+    it("requests an email OTP for registration", async () => {
+      mockClient.auth.start.mockResolvedValue({});
+      mockClient.auth.requestEmailOtp.mockResolvedValue({});
 
       const result = await register({
         email: "test@example.com",
-        password: "pass",
-        password_confirmation: "pass",
         first_name: "Test",
         last_name: "User",
       });
 
-      expect(mockClient.customers.create).toHaveBeenCalledWith(
-        {
-          email: "test@example.com",
-          password: "pass",
-          password_confirmation: "pass",
-          first_name: "Test",
-          last_name: "User",
-        },
+      expect(mockClient.auth.start).toHaveBeenCalled();
+      expect(mockClient.auth.requestEmailOtp).toHaveBeenCalledWith(
+        { email: "test@example.com" },
         { buyerIp: "203.0.113.7" },
       );
-      expect(result).toEqual({ success: true, user: mockUser });
+      expect(result).toEqual({ success: true });
     });
 
-    it("sends terms_of_service so Spree records the consent", async () => {
-      mockClient.customers.create.mockResolvedValue({
-        token: "jwt",
-        refresh_token: "rt",
-        user: mockUser,
-      });
+    it("requests an email OTP when terms_of_service is ticked", async () => {
+      mockClient.auth.start.mockResolvedValue({});
+      mockClient.auth.requestEmailOtp.mockResolvedValue({});
 
-      await register({
+      const result = await register({
         email: "test@example.com",
-        password: "pass",
-        password_confirmation: "pass",
         terms_of_service: true,
       });
 
-      expect(mockClient.customers.create).toHaveBeenCalledWith(
-        expect.objectContaining({ terms_of_service: true }),
+      expect(mockClient.auth.requestEmailOtp).toHaveBeenCalledWith(
+        { email: "test@example.com" },
         { buyerIp: "203.0.113.7" },
       );
+      expect(result).toEqual({ success: true });
     });
   });
 
@@ -343,7 +333,7 @@ describe("customer server actions", () => {
       await logout();
 
       const { clearAccessToken, clearRefreshToken, clearAllCartCookies } =
-        await import("@/lib/spree");
+        await import("@/lib/repalis");
       expect(clearAccessToken).toHaveBeenCalled();
       expect(clearRefreshToken).toHaveBeenCalled();
       // Logout must clear every surface's cart, not just DTC.
@@ -376,16 +366,15 @@ describe("customer server actions", () => {
       expect(result).toEqual({ success: true, customer: mockUser });
     });
 
-    it("forwards current_password when changing email", async () => {
+    it("updates email without requiring a password", async () => {
       mockClient.customer.update.mockResolvedValue(mockUser);
 
       const result = await updateCustomer({
         email: "new@example.com",
-        current_password: "secret",
       });
 
       expect(mockClient.customer.update).toHaveBeenCalledWith(
-        { email: "new@example.com", current_password: "secret" },
+        { email: "new@example.com" },
         { token: "jwt-token" },
       );
       expect(result).toEqual({ success: true, customer: mockUser });
@@ -399,22 +388,6 @@ describe("customer server actions", () => {
       expect(result).toEqual({
         success: false,
         error: "Email taken",
-      });
-    });
-
-    it("surfaces invalid current password error", async () => {
-      mockClient.customer.update.mockRejectedValue(
-        new Error("Current password is invalid or missing"),
-      );
-
-      const result = await updateCustomer({
-        email: "new@example.com",
-        current_password: "wrong",
-      });
-
-      expect(result).toEqual({
-        success: false,
-        error: "Current password is invalid or missing",
       });
     });
 

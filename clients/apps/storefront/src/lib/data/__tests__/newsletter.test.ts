@@ -7,7 +7,7 @@ const mockClient = {
 };
 const mockGetLiveAccessToken = vi.fn();
 
-vi.mock("@/lib/spree", () => ({
+vi.mock("@/lib/repalis", () => ({
   getClient: () => mockClient,
   getBuyerIpOptions: async () => ({ buyerIp: "203.0.113.7" }),
   getLiveAccessToken: () => mockGetLiveAccessToken(),

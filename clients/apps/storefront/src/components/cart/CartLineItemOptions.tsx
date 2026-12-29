@@ -1,4 +1,4 @@
-import type { LineItem } from "@spree/sdk";
+import type { LineItem } from "@/lib/repalis/sdk";
 
 type CartDisplayOption = {
   id: string;

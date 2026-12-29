@@ -1,4 +1,4 @@
-import type { Cart, Country } from "@spree/sdk";
+import type { Cart, Country } from "@/lib/repalis/sdk";
 import {
   act,
   fireEvent,

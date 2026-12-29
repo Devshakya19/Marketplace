@@ -4,7 +4,7 @@ import type {
   CountryCode,
   CurrencyCode,
   Fulfillment,
-} from "@spree/sdk";
+} from "@/lib/repalis/sdk";
 import { awaitsShopperFields } from "@/lib/utils/custom-fields";
 import { findStripeMethod, stripePublishableKey } from "@/lib/utils/stripe";
 

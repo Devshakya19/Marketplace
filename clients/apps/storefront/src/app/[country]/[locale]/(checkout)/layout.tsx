@@ -1,4 +1,4 @@
-import type { LocaleCode } from "@spree/sdk";
+import type { LocaleCode } from "@/lib/repalis/sdk";
 import Link from "next/link";
 import { type ReactNode, Suspense } from "react";
 import { routeParams } from "@/i18n/route-params";

@@ -4,7 +4,7 @@ import type {
   LocaleCode,
   OrderFulfillmentStatus,
   OrderPaymentStatus,
-} from "@spree/sdk";
+} from "@/lib/repalis/sdk";
 
 /**
  * Payment statuses from Spree 5.6. Orders saved before 6.0 can still carry

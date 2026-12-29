@@ -1,6 +1,6 @@
 "use client";
 
-import type { Product } from "@spree/sdk";
+import type { Product } from "@/lib/repalis/sdk";
 import { useTranslations } from "next-intl";
 import type { ReactNode } from "react";
 import { ProductCard } from "@/components/products/ProductCard";

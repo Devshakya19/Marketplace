@@ -1,4 +1,4 @@
-import type { LocaleCode, Market, Store } from "@spree/sdk";
+import type { LocaleCode, Market, Store } from "@/lib/repalis/sdk";
 import type { Metadata, Viewport } from "next";
 import { headers } from "next/headers";
 import { notFound, redirect, unstable_rethrow } from "next/navigation";

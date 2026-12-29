@@ -1,6 +1,6 @@
 "use server";
 
-import { getBuyerIpOptions, getClient, getLiveAccessToken } from "@/lib/spree";
+import { getBuyerIpOptions, getClient, getLiveAccessToken } from "@/lib/repalis";
 
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 

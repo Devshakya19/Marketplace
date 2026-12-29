@@ -13,7 +13,7 @@ import {
   resolveMarkdownMarket,
 } from "@/lib/markdown/response";
 import { VARIANT_SEARCH_PARAM } from "@/lib/seo";
-import { DEFAULT_SURFACE, isMarketplaceEnabled } from "@/lib/spree";
+import { DEFAULT_SURFACE, isMarketplaceEnabled } from "@/lib/repalis";
 
 interface RouteContext {
   params: Promise<{ country: string; locale: string; slug: string }>;

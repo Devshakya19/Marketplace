@@ -12,7 +12,7 @@ const mockClient = {
   },
 };
 
-vi.mock("@/lib/spree", () => ({
+vi.mock("@/lib/repalis", () => ({
   getClient: () => mockClient,
   withAuthRefresh: (fn: (options: unknown) => unknown) => fn({}),
 }));

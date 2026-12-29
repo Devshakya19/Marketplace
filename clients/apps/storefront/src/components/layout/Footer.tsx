@@ -1,4 +1,4 @@
-import type { Category } from "@spree/sdk";
+import type { Category } from "@/lib/repalis/sdk";
 import dynamic from "next/dynamic";
 import Link from "next/link";
 import { getTranslations } from "next-intl/server";
@@ -8,14 +8,13 @@ import { NewsletterSignup } from "@/components/layout/NewsletterSignup";
 import { IntentLink } from "@/components/navigation/IntentLink";
 import type { PolicyLink } from "@/lib/data/policy-links";
 import { getStore } from "@/lib/data/store";
-import { isMarketplaceEnabled, isWholesaleEnabled } from "@/lib/spree";
+import { isMarketplaceEnabled } from "@/lib/repalis";
 import { CurrentYear } from "./CurrentYear";
 
-// Demo-only: Remove for production.
-const githubUrl = "https://github.com/spree/storefront";
-const quickstartUrl =
-  "https://spreecommerce.org/docs/developer/getting-started/quickstart";
-const learnMoreUrl = "https://spreecommerce.org";
+// Repalis links
+const githubUrl = "https://github.com/repaliscom/Repalis";
+const quickstartUrl = "https://repalis.com/docs";
+const learnMoreUrl = "https://repalis.com";
 
 const LazyRegionPreferences = dynamic(
   () =>
@@ -139,7 +138,6 @@ export async function Footer({
     getTranslations({ locale, namespace: "newsletter" }),
     getStore(locale),
   ]);
-  const wholesaleEnabled = isWholesaleEnabled();
   const marketplaceEnabled = isMarketplaceEnabled();
 
   return (
@@ -182,13 +180,6 @@ export async function Footer({
               <li>
                 <FooterLink href={`${basePath}/cart`}>{t("cart")}</FooterLink>
               </li>
-              {wholesaleEnabled && (
-                <li>
-                  <FooterLink href={`${basePath}/wholesale`}>
-                    {t("wholesale")}
-                  </FooterLink>
-                </li>
-              )}
             </FooterColumn>
 
             {/* Demo-only: Remove for production. */}
@@ -233,12 +224,12 @@ export async function Footer({
             <p className="text-sm font-light text-muted-foreground">
               &copy; <CurrentYear /> {storeName}. {t("poweredBy")}{" "}
               <Link
-                href="https://spreecommerce.org"
+                href="https://repalis.com"
                 target="_blank"
                 rel="noopener noreferrer"
                 className="underline decoration-1 underline-offset-4 hover:text-foreground"
               >
-                Spree Commerce
+                Repalis
               </Link>
             </p>
           </div>

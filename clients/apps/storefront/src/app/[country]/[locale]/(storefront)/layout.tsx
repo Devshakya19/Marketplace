@@ -1,4 +1,4 @@
-import type { Category, Collection, LocaleCode } from "@spree/sdk";
+import type { Category, Collection, LocaleCode } from "@/lib/repalis/sdk";
 import Link from "next/link";
 import { unstable_rethrow } from "next/navigation";
 import { connection } from "next/server";

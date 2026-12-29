@@ -1,4 +1,4 @@
-import type { CurrencyCode, LocaleCode } from "@spree/sdk";
+import type { CurrencyCode, LocaleCode } from "@/lib/repalis/sdk";
 import { getTranslations } from "next-intl/server";
 import { Suspense } from "react";
 import { ProductShelfSection } from "@/components/home/ProductShelfSection";

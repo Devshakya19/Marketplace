@@ -1,4 +1,4 @@
-import type { Address } from "@spree/sdk";
+import type { Address } from "@/lib/repalis/sdk";
 
 interface AddressBlockProps {
   address: Address;

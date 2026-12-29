@@ -1,7 +1,7 @@
-import { CountryCode, CurrencyCode, LocaleCode } from "@spree/sdk";
+import { CountryCode, CurrencyCode, LocaleCode } from "@/lib/repalis/sdk";
 
 /**
- * A country as it appears in the storefront URL and the `spree_country`
+ * A country as it appears in the storefront URL and the `repalis_country`
  * cookie: its ISO 3166-1 alpha-2 code in lower case (`/us/en`). Convert it
  * with `toCountryCode` before sending it to the Store API or comparing it with
  * a `Country.iso`.

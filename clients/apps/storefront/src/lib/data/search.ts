@@ -5,7 +5,7 @@ import type {
   LocaleCode,
   Product,
   Seller,
-} from "@spree/sdk";
+} from "@/lib/repalis/sdk";
 import { getCategories } from "@/lib/data/categories";
 import { getCollections } from "@/lib/data/collections";
 import { cachedListProducts } from "@/lib/data/products";
@@ -14,7 +14,7 @@ import {
   DEFAULT_SURFACE,
   getLiveAccessToken,
   isMarketplaceEnabled,
-} from "@/lib/spree";
+} from "@/lib/repalis";
 import {
   EMPTY_QUICK_SEARCH_RESULTS,
   QUICK_SEARCH_MIN_LENGTH,

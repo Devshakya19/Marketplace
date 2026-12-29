@@ -1,6 +1,6 @@
 "use server";
 
-import { getLiveAccessToken } from "@/lib/spree";
+import { getLiveAccessToken } from "@/lib/repalis";
 
 /**
  * Whether the current request has a live customer session. A JWT cookie can

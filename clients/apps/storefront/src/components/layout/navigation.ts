@@ -1,4 +1,4 @@
-import type { Category } from "@spree/sdk";
+import type { Category } from "@/lib/repalis/sdk";
 
 /** A category as the header menus need it: no descriptions or SEO fields. */
 export interface NavCategory {

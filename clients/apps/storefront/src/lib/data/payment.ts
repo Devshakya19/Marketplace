@@ -1,6 +1,6 @@
 "use server";
 
-import type { Order, OrderGroup } from "@spree/sdk";
+import type { Order, OrderGroup } from "@/lib/repalis/sdk";
 import { updateTag } from "next/cache";
 import {
   CART_MISMATCH_MESSAGE,
@@ -10,7 +10,7 @@ import {
   holdsAnotherCart,
   requireCartId,
   type Surface,
-} from "@/lib/spree";
+} from "@/lib/repalis";
 import { getCart } from "./cart";
 import {
   getCompletedOrder,

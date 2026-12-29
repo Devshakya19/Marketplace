@@ -1,4 +1,4 @@
-import type { LineItem } from "@spree/sdk";
+import type { LineItem } from "@/lib/repalis/sdk";
 import { render, screen } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 import {

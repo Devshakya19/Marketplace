@@ -1,4 +1,4 @@
-import type { Cart, LineItem, Order, Product, Variant } from "@spree/sdk";
+import type { Cart, LineItem, Order, Product, Variant } from "@/lib/repalis/sdk";
 import { lineItemAmount } from "@/lib/utils/price";
 
 /**

@@ -1,4 +1,4 @@
-import type { PaymentMethod } from "@spree/sdk";
+import type { PaymentMethod } from "@/lib/repalis/sdk";
 import { loadStripe, type Stripe } from "@stripe/stripe-js";
 import { resolveGatewayId } from "@/lib/utils/payment-gateway";
 

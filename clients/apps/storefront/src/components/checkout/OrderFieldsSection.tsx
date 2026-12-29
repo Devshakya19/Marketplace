@@ -1,6 +1,6 @@
 "use client";
 
-import type { CustomFieldDefinition } from "@spree/sdk";
+import type { CustomFieldDefinition } from "@/lib/repalis/sdk";
 import { useTranslations } from "next-intl";
 import {
   type ReactNode,

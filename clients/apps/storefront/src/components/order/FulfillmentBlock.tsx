@@ -1,6 +1,6 @@
 "use client";
 
-import type { Address, CurrencyCode, Fulfillment } from "@spree/sdk";
+import type { Address, CurrencyCode, Fulfillment } from "@/lib/repalis/sdk";
 import { useLocale, useTranslations } from "next-intl";
 import {
   AccountInfoBlock,

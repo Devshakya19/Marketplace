@@ -1,4 +1,4 @@
-import type { Media, OptionValue, Product, Variant } from "@spree/sdk";
+import type { Media, OptionValue, Product, Variant } from "@/lib/repalis/sdk";
 import { describe, expect, it } from "vitest";
 import {
   getCardHoverMedia,

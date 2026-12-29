@@ -19,9 +19,6 @@ vi.mock("@/components/home/CollectionCarouselsSection", () => ({
 vi.mock("@/components/home/FeaturedCategoriesSection", () => ({
   FeaturedCategoriesSection: () => null,
 }));
-vi.mock("@/components/home/WholesaleSection", () => ({
-  WholesaleSection: () => null,
-}));
 vi.mock("@/components/products/LazyProductCarousel", () => ({
   ProductCarouselSkeleton: () => null,
 }));

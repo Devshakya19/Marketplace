@@ -1,10 +1,10 @@
-import type { CurrencyCode } from "@spree/sdk";
+import type { CurrencyCode } from "@/lib/repalis/sdk";
 import {
   type CreditCard,
   compareMoney,
   type Payment,
   type StoreCredit,
-} from "@spree/sdk";
+} from "@/lib/repalis/sdk";
 import Image from "next/image";
 import { useTranslations } from "next-intl";
 import { CardBrandIcon } from "@/components/ui/card-brand-icon";

@@ -1,4 +1,4 @@
-import { SpreeError } from "@spree/sdk";
+import { SpreeError } from "@/lib/repalis/sdk";
 
 /**
  * Whether Spree's answer says the token opens no cart: the cart was deleted,

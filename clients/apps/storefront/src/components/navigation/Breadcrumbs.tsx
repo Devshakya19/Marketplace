@@ -1,4 +1,4 @@
-import type { Category, LocaleCode } from "@spree/sdk";
+import type { Category, LocaleCode } from "@/lib/repalis/sdk";
 import { getTranslations } from "next-intl/server";
 import { IntentLink } from "@/components/navigation/IntentLink";
 import { ChevronRight } from "@/components/ui/icons";

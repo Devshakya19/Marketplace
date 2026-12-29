@@ -1,6 +1,6 @@
 "use client";
 
-import type { CurrencyCode, Product } from "@spree/sdk";
+import type { CurrencyCode, Product } from "@/lib/repalis/sdk";
 import { useEffect, useRef } from "react";
 import { trackViewItemList, trackViewSearchResults } from "@/lib/analytics/gtm";
 
