@@ -1,27 +1,44 @@
-from fastapi import Depends
+from fastapi import Depends, Response
+from pydantic import UUID4
 
-from repalis.authz.dependencies import AuthorizeWebUserRead
+from repalis.authz.dependencies import AuthorizeWebUserRead, AuthorizeWebUserWrite
+from repalis.customer.service import customer as customer_service
 from repalis.customer_portal.schemas.benefit_grant import (
     CustomerBenefitGrant,
     CustomerBenefitGrantAdapter,
 )
+from repalis.customer_portal.schemas.customer import (
+    CustomerPaymentMethod,
+    CustomerPaymentMethodTypeAdapter,
+)
 from repalis.customer_portal.schemas.customer_meter import (
     CustomerCustomerMeter as CustomerMeterSchema,
 )
-from repalis.customer_portal.schemas.order import CustomerOrder
+from repalis.customer_portal.schemas.order import (
+    CustomerOrder,
+    CustomerOrderInvoice,
+    CustomerOrderReceipt,
+)
 from repalis.customer_portal.schemas.subscription import CustomerSubscription
 from repalis.customer_portal.schemas.wallet import CustomerWallet
+from repalis.customer_portal.service.order import customer_order as customer_order_service
 from repalis.exceptions import ResourceNotFound
 from repalis.kit.pagination import ListResource, PaginationParamsQuery
 from repalis.openapi import APITag
 from repalis.order.schemas import OrderID
-from repalis.postgres import AsyncReadSession, get_db_read_session
+from repalis.postgres import (
+    AsyncReadSession,
+    AsyncSession,
+    get_db_read_session,
+    get_db_session,
+)
 from repalis.routing import APIRouter
 
 from .repository import (
     BuyerBenefitGrantRepository,
     BuyerMeterRepository,
     BuyerOrderRepository,
+    BuyerPaymentMethodRepository,
     BuyerSubscriptionRepository,
     BuyerWalletRepository,
 )
@@ -168,3 +185,114 @@ async def list_wallets(
         count,
         pagination,
     )
+
+
+@router.get(
+    "/orders/{id}/receipt",
+    summary="Get Global Buyer Order Receipt",
+    response_model=CustomerOrderReceipt,
+)
+async def get_order_receipt(
+    id: OrderID,
+    auth_subject: AuthorizeWebUserRead,
+    session: AsyncReadSession = Depends(get_db_read_session),
+) -> Response | CustomerOrderReceipt:
+    """Get a presigned URL to download a global buyer order's receipt PDF."""
+    repo = BuyerOrderRepository.from_session(session)
+    order = await repo.get_one_or_none(
+        repo.get_for_user_statement(auth_subject.subject).where(repo.model.id == id)
+    )
+    if order is None:
+        raise ResourceNotFound()
+
+    receipt = await customer_order_service.get_order_receipt(order)
+    if receipt is None:
+        return Response(status_code=202)
+    return receipt
+
+
+@router.post(
+    "/orders/{id}/invoice",
+    status_code=202,
+    summary="Generate Global Buyer Order Invoice",
+)
+async def generate_order_invoice(
+    id: OrderID,
+    auth_subject: AuthorizeWebUserRead,
+    session: AsyncSession = Depends(get_db_session),
+) -> None:
+    """Trigger generation of a global buyer order's invoice."""
+    repo = BuyerOrderRepository.from_session(session)
+    order = await repo.get_one_or_none(
+        repo.get_for_user_statement(auth_subject.subject).where(repo.model.id == id)
+    )
+    if order is None:
+        raise ResourceNotFound()
+
+    await customer_order_service.trigger_invoice_generation(session, order)
+
+
+@router.get(
+    "/orders/{id}/invoice",
+    summary="Get Global Buyer Order Invoice",
+    response_model=CustomerOrderInvoice,
+)
+async def get_order_invoice(
+    id: OrderID,
+    auth_subject: AuthorizeWebUserRead,
+    session: AsyncReadSession = Depends(get_db_read_session),
+) -> CustomerOrderInvoice:
+    """Get a global buyer order's invoice download URL."""
+    repo = BuyerOrderRepository.from_session(session)
+    order = await repo.get_one_or_none(
+        repo.get_for_user_statement(auth_subject.subject).where(repo.model.id == id)
+    )
+    if order is None:
+        raise ResourceNotFound()
+
+    return await customer_order_service.get_order_invoice(order)
+
+
+@router.get(
+    "/payment-methods",
+    summary="List Global Buyer Payment Methods",
+    response_model=ListResource[CustomerPaymentMethod],
+)
+async def list_payment_methods(
+    auth_subject: AuthorizeWebUserRead,
+    pagination: PaginationParamsQuery,
+    session: AsyncReadSession = Depends(get_db_read_session),
+) -> ListResource[CustomerPaymentMethod]:
+    """List saved payment methods across all sellers for the authenticated global buyer."""
+    repo = BuyerPaymentMethodRepository.from_session(session)
+    results, count = await repo.paginate(
+        repo.get_for_user_statement(auth_subject.subject),
+        limit=pagination.limit,
+        page=pagination.page,
+    )
+    return ListResource.from_paginated_results(
+        [CustomerPaymentMethodTypeAdapter.validate_python(r) for r in results],
+        count,
+        pagination,
+    )
+
+
+@router.delete(
+    "/payment-methods/{id}",
+    status_code=204,
+    summary="Delete Global Buyer Payment Method",
+)
+async def delete_payment_method(
+    id: UUID4,
+    auth_subject: AuthorizeWebUserWrite,
+    session: AsyncSession = Depends(get_db_session),
+) -> None:
+    """Delete a saved payment method belonging to the authenticated global buyer."""
+    repo = BuyerPaymentMethodRepository.from_session(session)
+    payment_method = await repo.get_one_or_none(
+        repo.get_for_user_statement(auth_subject.subject).where(repo.model.id == id)
+    )
+    if payment_method is None:
+        raise ResourceNotFound()
+
+    await customer_service.delete_payment_method(session, payment_method)

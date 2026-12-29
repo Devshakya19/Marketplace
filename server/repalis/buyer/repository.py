@@ -12,6 +12,7 @@ from repalis.models import (
     CustomerMeter,
     Order,
     OrderItem,
+    PaymentMethod,
     Product,
     ProductPrice,
     Subscription,
@@ -138,4 +139,19 @@ class BuyerWalletRepository(RepositoryBase[Wallet]):
             )
             .options(joinedload(Wallet.customer))
             .order_by(Wallet.created_at.desc())
+        )
+
+
+class BuyerPaymentMethodRepository(RepositoryBase[PaymentMethod]):
+    model = PaymentMethod
+
+    def get_for_user_statement(self, user: User) -> Select[PaymentMethod]:
+        return (
+            select(PaymentMethod)
+            .where(
+                PaymentMethod.deleted_at.is_(None),
+                PaymentMethod.customer_id.in_(buyer_customer_ids_subquery(user)),
+            )
+            .options(joinedload(PaymentMethod.customer))
+            .order_by(PaymentMethod.created_at.desc())
         )

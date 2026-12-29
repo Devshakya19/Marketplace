@@ -152,8 +152,8 @@ async def create_marketplace_checkout(
     if product is None:
         raise ResourceNotFound()
 
-    customer_email = (
-        auth_subject.subject.email
+    user = (
+        auth_subject.subject
         if isinstance(auth_subject.subject, User)
         else None
     )
@@ -161,7 +161,8 @@ async def create_marketplace_checkout(
         products=[product.id],
         success_url=body.success_url,
         return_url=body.return_url,
-        customer_email=customer_email,
+        customer_email=user.email if user is not None else None,
+        customer_name=user.full_name if user is not None else None,
     )
     checkout = await checkout_service.create(
         session,
