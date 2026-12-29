@@ -1,4 +1,4 @@
-from typing import Annotated
+from typing import Annotated, Literal
 
 from fastapi import Depends, Query
 from pydantic import UUID4, HttpUrl
@@ -49,6 +49,10 @@ async def list_marketplace_products(
     organization_slug: Annotated[str | None, Query()] = None,
     organization_id: Annotated[UUID4 | None, Query()] = None,
     sort: Annotated[str | None, Query()] = None,
+    billing_type: Annotated[Literal["one_time", "recurring"] | None, Query()] = None,
+    free_only: Annotated[bool, Query()] = False,
+    min_price: Annotated[int | None, Query(ge=0)] = None,
+    max_price: Annotated[int | None, Query(ge=0)] = None,
     session: AsyncReadSession = Depends(get_db_read_session),
 ) -> ListResource[ProductSchema]:
     """List public products across all active sellers."""
@@ -59,6 +63,10 @@ async def list_marketplace_products(
             organization_slug=organization_slug,
             organization_id=organization_id,
             sort=sort,
+            billing_type=billing_type,
+            free_only=free_only,
+            min_price=min_price,
+            max_price=max_price,
         ),
         limit=pagination.limit,
         page=pagination.page,
