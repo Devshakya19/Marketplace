@@ -18,17 +18,38 @@ export function OrderReceiptActions({
   const [loadingReceipt, setLoadingReceipt] = useState(false);
   const [loadingInvoice, setLoadingInvoice] = useState(false);
 
+  const pollDocument = async (
+    fetcher: (
+      id: string,
+    ) => Promise<
+      | { status: "ready"; url: string }
+      | { status: "pending" }
+      | { status: "error"; error: string }
+    >,
+    pendingMessage: string,
+  ) => {
+    for (let attempt = 0; attempt < 8; attempt += 1) {
+      const res = await fetcher(orderId);
+      if (res.status === "ready") {
+        window.open(res.url, "_blank", "noopener,noreferrer");
+        return;
+      }
+      if (res.status === "error") {
+        toast.error(res.error);
+        return;
+      }
+      await new Promise((resolve) => setTimeout(resolve, 1500));
+    }
+    toast.info(pendingMessage);
+  };
+
   const handleDownloadReceipt = async () => {
     setLoadingReceipt(true);
     try {
-      const res = await getBuyerOrderReceipt(orderId);
-      if (res.status === "ready") {
-        window.open(res.url, "_blank", "noopener,noreferrer");
-      } else if (res.status === "pending") {
-        toast.info("Receipt is being generated. Try again in a few seconds.");
-      } else {
-        toast.error(res.error);
-      }
+      await pollDocument(
+        getBuyerOrderReceipt,
+        "Receipt is still generating. Try again in a moment.",
+      );
     } finally {
       setLoadingReceipt(false);
     }
@@ -37,14 +58,10 @@ export function OrderReceiptActions({
   const handleDownloadInvoice = async () => {
     setLoadingInvoice(true);
     try {
-      const res = await getBuyerOrderInvoice(orderId);
-      if (res.status === "ready") {
-        window.open(res.url, "_blank", "noopener,noreferrer");
-      } else if (res.status === "pending") {
-        toast.info("Invoice generation started. Try again in a few seconds.");
-      } else {
-        toast.error(res.error);
-      }
+      await pollDocument(
+        getBuyerOrderInvoice,
+        "Invoice is still generating. Try again in a moment.",
+      );
     } finally {
       setLoadingInvoice(false);
     }
