@@ -76,8 +76,8 @@ class MarketplaceProductRepository(RepositoryBase[Product]):
                 [
                     exact_boost.desc(),
                     ts_rank.desc(),
-                    semantic_sim.desc(),
                     trgm_sim.desc(),
+                    semantic_sim.desc(),
                 ]
             )
         elif sort in ("price_asc", "price_desc"):
@@ -166,7 +166,7 @@ class MarketplaceProductRepository(RepositoryBase[Product]):
                     and_(
                         VectorEntry.id.is_not(None),
                         (1 - VectorEntry.embedding.cosine_distance(query_embedding))
-                        >= 0.48,
+                        >= 0.58,
                     )
                 )
             stmt = stmt.where(or_(*conditions))
