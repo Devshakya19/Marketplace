@@ -1,4 +1,4 @@
-import { SpreeError } from "@spree/sdk";
+import { SpreeError } from "@/lib/repalis/sdk";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 const {
@@ -19,12 +19,12 @@ const {
   flags: { marketplace: true },
 }));
 
-vi.mock("@spree/sdk", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("@spree/sdk")>()),
+vi.mock("@/lib/repalis/sdk", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@/lib/repalis/sdk")>()),
   createClient,
 }));
 
-vi.mock("@/lib/spree/config", () => ({
+vi.mock("@/lib/repalis/config", () => ({
   getConfig: () => ({
     baseUrl: "https://api.example",
     publishableKey: "pk_test",
@@ -43,7 +43,7 @@ createClient.mockReturnValue({
 import {
   clearMissingResourceCache,
   isMissingStorefrontResource,
-} from "@/lib/spree/missing-resource";
+} from "@/lib/repalis/missing-resource";
 
 const options = { country: "DE", locale: "de" } as const;
 

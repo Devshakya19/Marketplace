@@ -1,5 +1,5 @@
-import type { CountryCode, LocaleCode } from "@spree/sdk";
-import { type Client, createClient, SpreeError } from "@spree/sdk";
+import type { CountryCode, LocaleCode } from "@/lib/repalis/sdk";
+import { type Client, createClient, SpreeError } from "@/lib/repalis/sdk";
 import { getConfig, isMarketplaceEnabled } from "./config";
 import { decodeJwtUserId } from "./jwt";
 import { isUnsafePathSegment } from "./path-segment";

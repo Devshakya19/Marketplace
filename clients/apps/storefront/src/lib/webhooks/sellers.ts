@@ -1,6 +1,6 @@
-import type { Seller } from "@spree/sdk";
+import type { Seller } from "@/lib/repalis/sdk";
 import { revalidateTag } from "next/cache";
-import { cacheTagSuffix, SURFACES } from "@/lib/spree/surface";
+import { cacheTagSuffix, SURFACES } from "@/lib/repalis/surface";
 
 /**
  * Seller events that change what a marketplace storefront shows: the sellers

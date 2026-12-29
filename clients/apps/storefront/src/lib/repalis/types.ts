@@ -1,16 +1,16 @@
-import type { CountryCode, CurrencyCode, LocaleCode } from "@spree/sdk";
-export interface SpreeNextConfig {
-  /** Base URL of the Spree API (e.g., 'https://api.mystore.com') */
+import type { CountryCode, CurrencyCode, LocaleCode } from "@/lib/repalis/sdk";
+export interface RepalisNextConfig {
+  /** Base URL of the Repalis API (e.g., 'https://api.repalis.com') */
   baseUrl: string;
   /** Publishable API key for Store API access */
   publishableKey: string;
-  /** Cookie name for the cart order token (default: '_spree_cart_token') */
+  /** Cookie name for the cart order token (default: '_repalis_cart_token') */
   cartCookieName?: string;
-  /** Cookie name for the JWT access token (default: '_spree_jwt') */
+  /** Cookie name for the JWT access token (default: '_repalis_jwt') */
   accessTokenCookieName?: string;
-  /** Cookie name for country (default: 'spree_country') */
+  /** Cookie name for country (default: 'repalis_country') */
   countryCookieName?: string;
-  /** Cookie name for locale (default: 'spree_locale') */
+  /** Cookie name for locale (default: 'repalis_locale') */
   localeCookieName?: string;
   /** Default locale for API requests */
   defaultLocale?: LocaleCode;
@@ -20,7 +20,7 @@ export interface SpreeNextConfig {
   defaultCountry?: CountryCode;
 }
 
-export interface SpreeNextOptions {
+export interface RepalisNextOptions {
   /** Locale for translated content (e.g., 'en', 'fr') */
   locale?: LocaleCode;
   /** Currency for prices (e.g., 'USD', 'EUR') */

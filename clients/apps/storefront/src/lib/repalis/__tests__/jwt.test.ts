@@ -4,7 +4,7 @@ import {
   decodeJwtUserId,
   isJwtExpired,
   liveAccessToken,
-} from "@/lib/spree/jwt";
+} from "@/lib/repalis/jwt";
 
 /** Build a JWT-shaped string (header.payload.signature) with the given payload. */
 function makeToken(payload: Record<string, unknown>): string {

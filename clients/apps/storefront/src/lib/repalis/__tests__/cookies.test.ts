@@ -45,13 +45,13 @@ describe("getLiveAccessToken", () => {
 
   it("returns the customer's live JWT", async () => {
     const token = jwtExpiringIn(3600);
-    mockCookieValues.set("_spree_jwt", token);
+    mockCookieValues.set("_repalis_jwt", token);
 
     await expect(getLiveAccessToken()).resolves.toBe(token);
   });
 
   it("reads an expired JWT as a guest instead of sending it", async () => {
-    mockCookieValues.set("_spree_jwt", jwtExpiringIn(-60));
+    mockCookieValues.set("_repalis_jwt", jwtExpiringIn(-60));
 
     await expect(getLiveAccessToken()).resolves.toBeUndefined();
   });
@@ -67,9 +67,9 @@ describe("getCartOptions", () => {
   });
 
   it("asks for the shopper's language, so Spree's messages come translated", async () => {
-    mockCookieValues.set("_spree_cart_token", "cart_token");
-    mockCookieValues.set("spree_locale", "pl");
-    mockCookieValues.set("spree_country", "pl");
+    mockCookieValues.set("_repalis_cart_token", "cart_token");
+    mockCookieValues.set("repalis_locale", "pl");
+    mockCookieValues.set("repalis_country", "pl");
 
     const options = await getCartOptions();
 
@@ -82,7 +82,7 @@ describe("getCartOptions", () => {
 describe("requireCartId", () => {
   beforeEach(() => {
     mockCookieValues.clear();
-    mockCookieValues.set("_spree_cart_token_id", "cart_current");
+    mockCookieValues.set("_repalis_cart_token_id", "cart_current");
   });
 
   it("returns the cart this browser holds", async () => {
@@ -134,8 +134,8 @@ describe("keepReplacedCart", () => {
     await keepReplacedCart("cart_agent");
 
     expect([...mockCookieValues.keys()]).toEqual([
-      "_spree_cart_token_id",
-      "_spree_cart_token",
+      "_repalis_cart_token_id",
+      "_repalis_cart_token",
     ]);
   });
 });

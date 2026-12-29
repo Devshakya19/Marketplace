@@ -1,11 +1,11 @@
-import type { CountryCode, LocaleCode } from "@spree/sdk";
+import type { CountryCode, LocaleCode } from "@/lib/repalis/sdk";
 import { cookies } from "next/headers";
 import { unstable_rethrow } from "next/navigation";
 import { isLocaleCode, toCountryCode } from "@/lib/codes";
 import { getConfig } from "./config";
 
-const DEFAULT_COUNTRY_COOKIE = "spree_country";
-const DEFAULT_LOCALE_COOKIE = "spree_locale";
+const DEFAULT_COUNTRY_COOKIE = "repalis_country";
+const DEFAULT_LOCALE_COOKIE = "repalis_locale";
 
 /**
  * Read locale/country from cookies (set by middleware) as Store API codes.

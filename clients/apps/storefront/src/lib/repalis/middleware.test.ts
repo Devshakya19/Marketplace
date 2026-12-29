@@ -1,6 +1,6 @@
 import { NextRequest } from "next/server";
 import { describe, expect, it } from "vitest";
-import { createSpreeMiddleware } from "@/lib/spree/middleware";
+import { createSpreeMiddleware } from "@/lib/repalis/middleware";
 
 const middleware = createSpreeMiddleware({
   defaultCountry: "us",
@@ -27,8 +27,8 @@ describe("Spree locale middleware", () => {
     expect(response.headers.get("location")).toBe(
       "https://store.example/us/en/products/coffee",
     );
-    expect(response.cookies.get("spree_country")?.value).toBe("us");
-    expect(response.cookies.get("spree_locale")?.value).toBe("en");
+    expect(response.cookies.get("repalis_country")?.value).toBe("us");
+    expect(response.cookies.get("repalis_locale")?.value).toBe("en");
   });
 
   it("redirects a segment that is no country code to the default route", () => {
@@ -39,7 +39,7 @@ describe("Spree locale middleware", () => {
     expect(response.headers.get("location")).toBe(
       "https://store.example/us/en/products/coffee",
     );
-    expect(response.cookies.get("spree_country")?.value).toBe("us");
+    expect(response.cookies.get("repalis_country")?.value).toBe("us");
   });
 
   it("skips a geo header that is no country code", () => {
@@ -134,7 +134,7 @@ describe("Spree locale middleware", () => {
     expect(response.headers.get("location")).toBeNull();
   });
 
-  it.each(["_spree_jwt", "_spree_refresh_token"])(
+  it.each(["_repalis_jwt", "_repalis_refresh_token"])(
     "allows a protected account request with a %s session cookie",
     (cookieName) => {
       const request = new NextRequest(
@@ -153,14 +153,14 @@ describe("Spree locale middleware", () => {
       new NextRequest("https://store.example/de/de/products"),
     );
 
-    expect(response.cookies.get("spree_country")?.value).toBe("de");
-    expect(response.cookies.get("spree_locale")?.value).toBe("de");
+    expect(response.cookies.get("repalis_country")?.value).toBe("de");
+    expect(response.cookies.get("repalis_locale")?.value).toBe("de");
   });
 
   it("leaves matching locale cookies untouched so Server Actions skip re-rendering", () => {
     const request = new NextRequest("https://store.example/us/en/products");
-    request.cookies.set("spree_country", "us");
-    request.cookies.set("spree_locale", "en");
+    request.cookies.set("repalis_country", "us");
+    request.cookies.set("repalis_locale", "en");
 
     const response = middleware(request);
 
@@ -170,19 +170,19 @@ describe("Spree locale middleware", () => {
 
   it("updates locale cookies when the URL switches language", () => {
     const request = new NextRequest("https://store.example/us/de/products");
-    request.cookies.set("spree_country", "us");
-    request.cookies.set("spree_locale", "en");
+    request.cookies.set("repalis_country", "us");
+    request.cookies.set("repalis_locale", "en");
 
     const response = middleware(request);
 
-    expect(response.cookies.get("spree_locale")?.value).toBe("de");
+    expect(response.cookies.get("repalis_locale")?.value).toBe("de");
   });
 
   it("does not treat an empty auth cookie as a session credential", () => {
     const request = new NextRequest(
       "https://store.example/us/en/account/orders",
     );
-    request.cookies.set("_spree_jwt", "");
+    request.cookies.set("_repalis_jwt", "");
 
     const response = middleware(request);
 

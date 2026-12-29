@@ -1,4 +1,4 @@
-import type { Collection } from "@spree/sdk";
+import type { Collection } from "@/lib/repalis/sdk";
 import { revalidateTag } from "next/cache";
 
 /**

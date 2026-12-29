@@ -1,5 +1,5 @@
-import type { RequestOptions } from "@spree/sdk";
-import { SpreeError } from "@spree/sdk";
+import type { RequestOptions } from "@/lib/repalis/sdk";
+import { SpreeError } from "@/lib/repalis/sdk";
 import { io } from "next/cache";
 import { getBuyerIpOptions } from "./buyer-ip";
 import { getClient } from "./config";

@@ -1,6 +1,6 @@
-import type { Product } from "@spree/sdk";
+import type { Product } from "@/lib/repalis/sdk";
 import { revalidateTag } from "next/cache";
-import { cacheTagSuffix, SURFACES } from "@/lib/spree/surface";
+import { cacheTagSuffix, SURFACES } from "@/lib/repalis/surface";
 
 /**
  * Product events that can add a product to, change it in, or remove it from

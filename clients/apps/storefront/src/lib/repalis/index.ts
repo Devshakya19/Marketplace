@@ -15,11 +15,9 @@ export {
   getClient,
   getClientForSurface,
   getConfig,
-  getWholesaleChannelCode,
-  getWholesaleClient,
-  initSpreeNext,
+  initRepalisNext,
+  isGiftCardsEnabled,
   isMarketplaceEnabled,
-  isWholesaleEnabled,
 } from "./config";
 // Cookie management
 export {
@@ -54,4 +52,4 @@ export {
   SURFACES,
   type Surface,
 } from "./surface";
-export type { SpreeNextConfig, SpreeNextOptions } from "./types";
+export type { RepalisNextConfig, RepalisNextOptions } from "./types";

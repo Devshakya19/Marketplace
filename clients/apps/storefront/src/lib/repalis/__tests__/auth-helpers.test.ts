@@ -34,7 +34,7 @@ vi.mock("../cookies", () => ({
   clearRefreshToken: () => mockClearRefreshToken(),
 }));
 
-vi.mock("@spree/sdk", () => ({
+vi.mock("@/lib/repalis/sdk", () => ({
   SpreeError: class SpreeError extends Error {
     code: string;
     status: number;
@@ -71,7 +71,7 @@ describe("ensureFreshSession refresh resilience", () => {
   });
 
   it("drops the session when the refresh token is confirmed invalid", async () => {
-    const { SpreeError } = await import("@spree/sdk");
+    const { SpreeError } = await import("@/lib/repalis/sdk");
     mockClient.auth.refresh.mockRejectedValueOnce(
       new SpreeError(
         { error: { code: "invalid_refresh_token", message: "Invalid" } },

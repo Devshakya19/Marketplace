@@ -4,11 +4,11 @@ const { cookies } = vi.hoisted(() => ({ cookies: vi.fn() }));
 
 vi.mock("next/headers", () => ({ cookies }));
 
-vi.mock("@/lib/spree/config", () => ({
+vi.mock("@/lib/repalis/config", () => ({
   getConfig: () => ({ defaultLocale: "en", defaultCountry: "US" }),
 }));
 
-import { getLocaleOptions } from "@/lib/spree/locale";
+import { getLocaleOptions } from "@/lib/repalis/locale";
 
 function cookieStore(values: Record<string, string>) {
   return {
@@ -24,7 +24,7 @@ describe("getLocaleOptions", () => {
 
   it("reads the locale and country the proxy stored", async () => {
     cookies.mockResolvedValue(
-      cookieStore({ spree_locale: "de", spree_country: "de" }),
+      cookieStore({ repalis_locale: "de", repalis_country: "de" }),
     );
 
     await expect(getLocaleOptions()).resolves.toEqual({

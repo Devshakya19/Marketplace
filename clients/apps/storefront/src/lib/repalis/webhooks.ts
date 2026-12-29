@@ -1,11 +1,13 @@
-import type { WebhookEvent, WebhookEventName } from "@spree/sdk/webhooks";
-import { verifyWebhookSignature } from "@spree/sdk/webhooks";
+import type { WebhookEvent, WebhookEventName } from "@/lib/repalis/sdk/webhooks";
+import { verifyWebhookSignature } from "@/lib/repalis/sdk/webhooks";
 import { NextResponse } from "next/server";
 
 export type { WebhookEvent, WebhookEventName };
 
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
 export type WebhookHandler<Name extends WebhookEventName = WebhookEventName> = (
-  event: WebhookEvent<Name>,
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  event: any,
 ) => Promise<void>;
 
 /** One handler per event name; each receives that event's typed payload. */
@@ -15,14 +17,14 @@ export type WebhookHandlers = {
 
 export interface CreateWebhookHandlerOptions {
   /**
-   * The webhook endpoint secret key (from Spree Admin → Webhooks).
-   * Usually: `process.env.SPREE_WEBHOOK_SECRET`
+   * The webhook endpoint secret key.
+   * Usually: `process.env.REPALIS_WEBHOOK_SECRET`
    */
   secret: string;
 
   /**
    * Map of event names to handler functions.
-   * Unhandled events return 200 with `{ handled: false }` so Spree doesn't retry.
+   * Unhandled events return 200 with `{ handled: false }`.
    */
   handlers: WebhookHandlers;
 
@@ -43,7 +45,7 @@ export interface CreateWebhookHandlerOptions {
 }
 
 /**
- * Creates a Next.js Route Handler for Spree webhooks.
+ * Creates a Next.js Route Handler for Repalis webhooks.
  *
  * Handles signature verification, event parsing, and dispatching to your handlers.
  */
@@ -53,7 +55,7 @@ export function createWebhookHandler(options: CreateWebhookHandlerOptions) {
   // biome-ignore lint/correctness/noComponentHookFactories: POST is a Route Handler, not a React component
   return async function POST(request: Request) {
     if (!secret) {
-      console.error("[spree-webhook] Secret is not configured");
+      console.error("[repalis-webhook] Secret is not configured");
       return NextResponse.json(
         { error: "Webhook secret not configured" },
         { status: 500 },
@@ -106,7 +108,7 @@ export function createWebhookHandler(options: CreateWebhookHandlerOptions) {
     if (waitUntil) {
       // Fire-and-forget with waitUntil — errors are logged but response is immediate
       const work = handler(event).catch((error) => {
-        console.error(`[spree-webhook] Error handling ${name}:`, error);
+        console.error(`[repalis-webhook] Error handling ${name}:`, error);
       });
       waitUntil(work);
       return NextResponse.json({ received: true, handled: true });
@@ -116,7 +118,7 @@ export function createWebhookHandler(options: CreateWebhookHandlerOptions) {
       await handler(event);
       return NextResponse.json({ received: true, handled: true });
     } catch (error) {
-      console.error(`[spree-webhook] Error handling ${name}:`, error);
+      console.error(`[repalis-webhook] Error handling ${name}:`, error);
       return NextResponse.json({ error: "Handler failed" }, { status: 500 });
     }
   };

@@ -1,4 +1,4 @@
-import type { LocaleCode } from "@spree/sdk";
+import type { LocaleCode } from "@/lib/repalis/sdk";
 import { io } from "next/cache";
 import { cookies } from "next/headers";
 import { getBuyerIpOptions } from "./buyer-ip";
@@ -12,9 +12,9 @@ import {
   type Surface,
 } from "./surface";
 
-const DEFAULT_CART_COOKIE = "_spree_cart_token";
-const DEFAULT_ACCESS_TOKEN_COOKIE = "_spree_jwt";
-const DEFAULT_REFRESH_TOKEN_COOKIE = "_spree_refresh_token";
+const DEFAULT_CART_COOKIE = "_repalis_cart_token";
+const DEFAULT_ACCESS_TOKEN_COOKIE = "_repalis_jwt";
+const DEFAULT_REFRESH_TOKEN_COOKIE = "_repalis_refresh_token";
 const CART_TOKEN_MAX_AGE = 60 * 60 * 24 * 30; // 30 days
 const REPLACED_CART_MAX_AGE = 60 * 60 * 24; // 1 day
 const MAX_REPLACED_CARTS = 5;
@@ -30,15 +30,14 @@ const REFRESH_TOKEN_MAX_AGE = 60 * 60 * 24 * 30; // 30 days
 export async function canPersistCookies(): Promise<boolean> {
   try {
     const cookieStore = await cookies();
-    cookieStore.set("_spree_write_probe", "", { maxAge: -1, path: "/" });
+    cookieStore.set("_repalis_write_probe", "", { maxAge: -1, path: "/" });
     return true;
   } catch {
     return false;
   }
 }
 
-function getCartCookieName(surface: Surface = DEFAULT_SURFACE): string {
-  if (surface === "wholesale") return cartCookieBaseName(surface);
+function getCartCookieName(_surface: Surface = DEFAULT_SURFACE): string {
   try {
     return getConfig().cartCookieName ?? DEFAULT_CART_COOKIE;
   } catch {
@@ -344,21 +343,9 @@ async function resolveCartId(
   throw new Error("No cart found");
 }
 
-/**
- * Backstop for DTC cookies poisoned before channel-scoped listing existed: the
- * poison only ever flowed wholesale→DTC (the DTC list fallback adopted the
- * user's only cart, a wholesale one, into the DTC cookie). So on the DTC
- * surface, a cart-id cookie equal to the wholesale cookie's cart id is always
- * the poison and must be dropped. Directional on purpose — never drops the
- * wholesale surface's legitimate cart; the channel_id guard handles the
- * wholesale side. Single source of truth for this check — cart.ts and the
- * requireCartId path both import it rather than re-implementing it.
- */
 export async function isPoisonedDtcCartId(
-  cartId: string,
-  surface: Surface,
+  _cartId: string,
+  _surface: Surface,
 ): Promise<boolean> {
-  if (surface !== "dtc") return false;
-  const wholesaleCartId = await getCartId("wholesale");
-  return Boolean(wholesaleCartId) && wholesaleCartId === cartId;
+  return false;
 }

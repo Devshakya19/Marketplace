@@ -3,24 +3,11 @@ import { createHmac } from "node:crypto";
 import { revalidateTag } from "next/cache";
 import { NextRequest } from "next/server";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import {
-  handleOrderGroupCompleted,
-  handleOrderPlaced,
-} from "@/lib/webhooks/handlers";
 import { PRODUCT_CATALOG_EVENTS } from "@/lib/webhooks/products";
 import { POST } from "./route";
 
 vi.mock("next/cache", () => ({
   revalidateTag: vi.fn(),
-}));
-
-vi.mock("@/lib/webhooks/handlers", () => ({
-  handleDataRequestConfirmation: vi.fn(),
-  handleOrderCanceled: vi.fn(),
-  handleOrderFulfilled: vi.fn(),
-  handleOrderGroupCompleted: vi.fn(),
-  handleOrderPlaced: vi.fn(),
-  handlePasswordReset: vi.fn(),
 }));
 
 const SECRET = "whsec_test";
@@ -36,7 +23,7 @@ function signedRequest(
   const signature = createHmac("sha256", secret)
     .update(`${timestamp}.${body}`)
     .digest("hex");
-  return new NextRequest("https://shop.example/api/webhooks/spree", {
+  return new NextRequest("https://shop.example/api/webhooks/repalis", {
     method: "POST",
     body,
     headers: {
@@ -49,9 +36,9 @@ function signedRequest(
 
 const product = { id: "prod_86Rf07xd4z", slug: "dual-basket-air-fryer" };
 
-describe("POST /api/webhooks/spree — product events", () => {
+describe("POST /api/webhooks/repalis — product events", () => {
   beforeEach(() => {
-    vi.stubEnv("SPREE_WEBHOOK_SECRET", SECRET);
+    vi.stubEnv("REPALIS_WEBHOOK_SECRET", SECRET);
   });
 
   afterEach(() => {
@@ -70,13 +57,9 @@ describe("POST /api/webhooks/spree — product events", () => {
       expect(tags).toEqual(
         expect.arrayContaining([
           "products",
-          "products-wholesale",
           "product-filters",
-          "product-filters-wholesale",
           "product:prod_86Rf07xd4z",
           "product:dual-basket-air-fryer",
-          "product:prod_86Rf07xd4z-wholesale",
-          "product:dual-basket-air-fryer-wholesale",
         ]),
       );
       for (const [, profile] of mockRevalidateTag.mock.calls) {
@@ -102,9 +85,9 @@ describe("POST /api/webhooks/spree — product events", () => {
   });
 });
 
-describe("POST /api/webhooks/spree — store events", () => {
+describe("POST /api/webhooks/repalis — store events", () => {
   beforeEach(() => {
-    vi.stubEnv("SPREE_WEBHOOK_SECRET", SECRET);
+    vi.stubEnv("REPALIS_WEBHOOK_SECRET", SECRET);
   });
 
   afterEach(() => {
@@ -132,38 +115,9 @@ describe("POST /api/webhooks/spree — store events", () => {
   });
 });
 
-describe("POST /api/webhooks/spree — order events", () => {
+describe("POST /api/webhooks/repalis — collection events", () => {
   beforeEach(() => {
-    vi.stubEnv("SPREE_WEBHOOK_SECRET", SECRET);
-  });
-
-  afterEach(() => {
-    vi.clearAllMocks();
-    vi.unstubAllEnvs();
-  });
-
-  it("sends a split checkout's confirmation from order_group.completed", async () => {
-    const response = await POST(
-      signedRequest("order_group.completed", { id: "og_1", orders: [] }),
-    );
-
-    expect(await response.json()).toEqual({ received: true, handled: true });
-    expect(vi.mocked(handleOrderGroupCompleted)).toHaveBeenCalledTimes(1);
-  });
-
-  it("ignores the deprecated order.completed alias of order.placed", async () => {
-    const response = await POST(
-      signedRequest("order.completed", { id: "or_1" }),
-    );
-
-    expect(await response.json()).toEqual({ received: true, handled: false });
-    expect(vi.mocked(handleOrderPlaced)).not.toHaveBeenCalled();
-  });
-});
-
-describe("POST /api/webhooks/spree — collection events", () => {
-  beforeEach(() => {
-    vi.stubEnv("SPREE_WEBHOOK_SECRET", SECRET);
+    vi.stubEnv("REPALIS_WEBHOOK_SECRET", SECRET);
   });
 
   afterEach(() => {
@@ -215,9 +169,9 @@ describe("POST /api/webhooks/spree — collection events", () => {
   );
 });
 
-describe("POST /api/webhooks/spree — category events", () => {
+describe("POST /api/webhooks/repalis — category events", () => {
   beforeEach(() => {
-    vi.stubEnv("SPREE_WEBHOOK_SECRET", SECRET);
+    vi.stubEnv("REPALIS_WEBHOOK_SECRET", SECRET);
   });
 
   afterEach(() => {
@@ -244,8 +198,6 @@ describe("POST /api/webhooks/spree — category events", () => {
       "category-products:ctg_9sLq2wXa",
       "products",
       "product-filters",
-      "products-wholesale",
-      "product-filters-wholesale",
     ]);
     for (const [, profile] of mockRevalidateTag.mock.calls) {
       expect(profile).toEqual({ expire: 0 });
@@ -268,16 +220,14 @@ describe("POST /api/webhooks/spree — category events", () => {
         "category-products:ctg_9sLq2wXa",
         "products",
         "product-filters",
-        "products-wholesale",
-        "product-filters-wholesale",
       ]);
     },
   );
 });
 
-describe("POST /api/webhooks/spree — seller events", () => {
+describe("POST /api/webhooks/repalis — seller events", () => {
   beforeEach(() => {
-    vi.stubEnv("SPREE_WEBHOOK_SECRET", SECRET);
+    vi.stubEnv("REPALIS_WEBHOOK_SECRET", SECRET);
   });
 
   afterEach(() => {
@@ -316,8 +266,6 @@ describe("POST /api/webhooks/spree — seller events", () => {
       ...sellerTags,
       "products",
       "product-filters",
-      "products-wholesale",
-      "product-filters-wholesale",
     ]);
     for (const [, profile] of mockRevalidateTag.mock.calls) {
       expect(profile).toEqual({ expire: 0 });

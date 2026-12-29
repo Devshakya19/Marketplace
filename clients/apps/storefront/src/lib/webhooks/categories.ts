@@ -1,6 +1,6 @@
-import type { Category } from "@spree/sdk";
+import type { Category } from "@/lib/repalis/sdk";
 import { revalidateTag } from "next/cache";
-import { cacheTagSuffix, SURFACES } from "@/lib/spree/surface";
+import { cacheTagSuffix, SURFACES } from "@/lib/repalis/surface";
 
 /**
  * Category events that change what the storefront shows: the navigation,

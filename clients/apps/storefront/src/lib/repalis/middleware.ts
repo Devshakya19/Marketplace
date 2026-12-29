@@ -9,10 +9,10 @@ import { REQUEST_PATHNAME_HEADER, REQUEST_SEARCH_HEADER } from "@/i18n/routing";
 import { type RouteCountry, toRouteCountry } from "@/lib/codes";
 import { buildAccountLoginHref } from "@/lib/utils/account-redirect";
 
-const COUNTRY_COOKIE = "spree_country";
-const LOCALE_COOKIE = "spree_locale";
-const ACCESS_TOKEN_COOKIE = "_spree_jwt";
-const REFRESH_TOKEN_COOKIE = "_spree_refresh_token";
+const COUNTRY_COOKIE = "repalis_country";
+const LOCALE_COOKIE = "repalis_locale";
+const ACCESS_TOKEN_COOKIE = "_repalis_jwt";
+const REFRESH_TOKEN_COOKIE = "_repalis_refresh_token";
 const COOKIE_MAX_AGE = 365 * 24 * 60 * 60;
 
 const HAS_COUNTRY_LOCALE =
@@ -52,7 +52,7 @@ function isProtectedAccountPath(pathname: string, localizedPrefix: string) {
 }
 
 /**
- * Set spree_country / spree_locale cookies on a response so that
+ * Set repalis_country / repalis_locale cookies on a response so that
  * `getLocaleOptions()` reads values matching the URL during SSR.
  */
 function setLocaleCookies(
@@ -99,7 +99,7 @@ function nextWithLocaleContext(
  * - Redirecting bare paths to /{country}/{locale}/...
  * - Detecting country from cookies → geo headers → default
  * - Detecting locale from cookies → accept-language → default
- * - Syncing spree_country / spree_locale cookies with URL segments so
+ * - Syncing repalis_country / repalis_locale cookies with URL segments so
  *   server-side data fetching (via `getLocaleOptions()`) uses the correct market
  */
 export function createSpreeMiddleware(

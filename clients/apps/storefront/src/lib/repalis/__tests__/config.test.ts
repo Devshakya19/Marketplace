@@ -1,11 +1,10 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import {
   getClient,
-  getWholesaleClient,
   resetClient,
   STORE_API_READ_TIMEOUT_MS,
   storeApiFetch,
-} from "@/lib/spree/config";
+} from "@/lib/repalis/config";
 
 /** A Store API that never answers: each request settles only when aborted. */
 function stallingFetch() {
@@ -178,9 +177,8 @@ describe("storeApiFetch", () => {
 describe("shared clients", () => {
   beforeEach(() => {
     resetClient();
-    vi.stubEnv("SPREE_API_URL", "https://api.example");
-    vi.stubEnv("SPREE_PUBLISHABLE_KEY", "pk_test");
-    vi.stubEnv("SPREE_WHOLESALE_CHANNEL", "wholesale");
+    vi.stubEnv("REPALIS_API_URL", "https://api.example");
+    vi.stubEnv("REPALIS_PUBLISHABLE_KEY", "pk_test");
   });
 
   afterEach(() => {
@@ -192,9 +190,7 @@ describe("shared clients", () => {
 
   it.each([
     ["storefront", getClient, "headers", stallingFetch],
-    ["wholesale", getWholesaleClient, "headers", stallingFetch],
     ["storefront", getClient, "body", stallingBodyFetch],
-    ["wholesale", getWholesaleClient, "body", stallingBodyFetch],
   ] as const)(
     "the %s client retries a read stalled before its %s, then gives up",
     async (_name, client, _stage, stall) => {
