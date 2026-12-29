@@ -147,6 +147,7 @@ from .user_notification import UserNotification
 from .user_organization import UserOrganization
 from .user_session import UserSession
 from .user_session_organization import UserSessionOrganization
+from .vector_entry import VectorEntry
 from .wallet import Wallet
 from .wallet_transaction import WalletTransaction
 from .webhook_delivery import WebhookDelivery
@@ -298,6 +299,7 @@ __all__ = [
     "UserOrganization",
     "UserSession",
     "UserSessionOrganization",
+    "VectorEntry",
     "Wallet",
     "WalletTransaction",
     "WebhookDelivery",

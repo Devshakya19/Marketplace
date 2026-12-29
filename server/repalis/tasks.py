@@ -48,6 +48,7 @@ from repalis.subscription import tasks as subscription
 from repalis.support_case import tasks as support_case
 from repalis.transaction import tasks as transaction
 from repalis.user import tasks as user
+from repalis.vectors import tasks as vectors
 from repalis.webhook import tasks as webhook
 
 __all__ = [
@@ -100,5 +101,6 @@ __all__ = [
     "tinybird",
     "transaction",
     "user",
+    "vectors",
     "webhook",
 ]

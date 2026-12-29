@@ -1,12 +1,12 @@
 from typing import Literal
 from uuid import UUID
 
-from sqlalchemy import Select, case, func, or_, select
+from sqlalchemy import Select, and_, case, func, literal, or_, select
 from sqlalchemy.orm import joinedload, selectinload, undefer
 
 from repalis.kit.repository import RepositoryBase
 from repalis.kit.visibility import Visibility
-from repalis.models import Organization, Product
+from repalis.models import Organization, Product, VectorEntry
 from repalis.models.organization import OrganizationStatus
 from repalis.models.product_price import ProductPriceFixed
 
@@ -18,6 +18,7 @@ class MarketplaceProductRepository(RepositoryBase[Product]):
         self,
         *,
         query: str | None = None,
+        query_embedding: list[float] | None = None,
         organization_slug: str | None = None,
         organization_id: UUID | None = None,
         sort: str | None = None,
@@ -48,6 +49,18 @@ class MarketplaceProductRepository(RepositoryBase[Product]):
             ),
         )
 
+        semantic_sim = (
+            case(
+                (
+                    VectorEntry.id.is_not(None),
+                    1 - VectorEntry.embedding.cosine_distance(query_embedding),
+                ),
+                else_=literal(0.0),
+            )
+            if query_embedding is not None
+            else literal(0.0)
+        )
+
         order_clauses: list = []
         if clean_query and sort in (None, "", "relevance"):
             exact_boost = case(
@@ -59,7 +72,14 @@ class MarketplaceProductRepository(RepositoryBase[Product]):
             ts_query = func.websearch_to_tsquery("english", clean_query)
             ts_rank = func.ts_rank(search_vector, ts_query)
             trgm_sim = func.similarity(func.lower(Product.name), clean_query.lower())
-            order_clauses.extend([exact_boost.desc(), ts_rank.desc(), trgm_sim.desc()])
+            order_clauses.extend(
+                [
+                    exact_boost.desc(),
+                    ts_rank.desc(),
+                    semantic_sim.desc(),
+                    trgm_sim.desc(),
+                ]
+            )
         elif sort in ("price_asc", "price_desc"):
             order_clauses.append(
                 price_subquery.asc() if sort == "price_asc" else price_subquery.desc()
@@ -78,7 +98,18 @@ class MarketplaceProductRepository(RepositoryBase[Product]):
         stmt = (
             select(Product)
             .join(Organization, Product.organization_id == Organization.id)
-            .where(
+        )
+        if query_embedding is not None:
+            stmt = stmt.outerjoin(
+                VectorEntry,
+                and_(
+                    VectorEntry.entity_id == Product.id,
+                    VectorEntry.namespace == "products",
+                    VectorEntry.deleted_at.is_(None),
+                ),
+            )
+        stmt = (
+            stmt.where(
                 Product.deleted_at.is_(None),
                 Product.is_archived.is_(False),
                 Product.visibility == Visibility.public,
@@ -129,6 +160,14 @@ class MarketplaceProductRepository(RepositoryBase[Product]):
                 )
                 conditions.append(
                     func.similarity(func.lower(Organization.name), clean_query.lower()) >= 0.25
+                )
+            if query_embedding is not None:
+                conditions.append(
+                    and_(
+                        VectorEntry.id.is_not(None),
+                        (1 - VectorEntry.embedding.cosine_distance(query_embedding))
+                        >= 0.48,
+                    )
                 )
             stmt = stmt.where(or_(*conditions))
         return stmt

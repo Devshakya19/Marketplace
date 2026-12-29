@@ -23,6 +23,7 @@ from repalis.postgres import (
 )
 from repalis.product.schemas import Product as ProductSchema
 from repalis.routing import APIRouter
+from repalis.vectors import vector_service
 
 from .marketplace_repository import (
     MarketplaceProductRepository,
@@ -57,9 +58,13 @@ async def list_marketplace_products(
 ) -> ListResource[ProductSchema]:
     """List public products across all active sellers."""
     repo = MarketplaceProductRepository.from_session(session)
+    query_embedding = (
+        await vector_service.embed_query(q) if q and q.strip() else None
+    )
     results, count = await repo.paginate(
         repo.get_public_statement(
             query=q,
+            query_embedding=query_embedding,
             organization_slug=organization_slug,
             organization_id=organization_id,
             sort=sort,

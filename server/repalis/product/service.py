@@ -479,6 +479,7 @@ class ProductService:
             raise RepalisRequestValidationError(errors)
 
         await session.flush()
+        enqueue_job("vectors.index_product", product.id)
 
         if notify:
             await self.notify_created(session, product)
@@ -807,6 +808,8 @@ class ProductService:
             # A pure reorder (no added/deleted benefits) does not change the
             # risk profile, so it does not warrant a review.
             self._enqueue_organization_review(product)
+
+        enqueue_job("vectors.index_product", product.id)
 
         if notify:
             await self.notify_updated(session, product)
