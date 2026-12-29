@@ -7,6 +7,7 @@ from repalis.kit.repository import RepositoryBase
 from repalis.kit.visibility import Visibility
 from repalis.models import Organization, Product
 from repalis.models.organization import OrganizationStatus
+from repalis.models.product_price import ProductPriceFixed
 
 
 class MarketplaceProductRepository(RepositoryBase[Product]):
@@ -18,7 +19,28 @@ class MarketplaceProductRepository(RepositoryBase[Product]):
         query: str | None = None,
         organization_slug: str | None = None,
         organization_id: UUID | None = None,
+        sort: str | None = None,
     ) -> Select[Product]:
+        if sort in ("price_asc", "price_desc"):
+            price_subquery = (
+                select(func.coalesce(func.min(ProductPriceFixed.price_amount), 0))
+                .where(
+                    ProductPriceFixed.product_id == Product.id,
+                    ProductPriceFixed.is_archived.is_(False),
+                )
+                .correlate(Product)
+                .scalar_subquery()
+            )
+            order_by_clause = (
+                price_subquery.asc() if sort == "price_asc" else price_subquery.desc()
+            )
+        else:
+            order_by_clause = {
+                "oldest": Product.created_at.asc(),
+                "name_asc": func.lower(Product.name).asc(),
+                "name_desc": func.lower(Product.name).desc(),
+            }.get(sort or "newest", Product.created_at.desc())
+
         stmt = (
             select(Product)
             .join(Organization, Product.organization_id == Organization.id)
@@ -37,7 +59,7 @@ class MarketplaceProductRepository(RepositoryBase[Product]):
                 selectinload(Product.attached_custom_fields),
                 undefer(Product.is_deletable),
             )
-            .order_by(Product.created_at.desc())
+            .order_by(order_by_clause, Product.created_at.desc())
         )
         if organization_id is not None:
             stmt = stmt.where(Product.organization_id == organization_id)

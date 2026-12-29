@@ -48,6 +48,7 @@ async def list_marketplace_products(
     q: Annotated[str | None, Query()] = None,
     organization_slug: Annotated[str | None, Query()] = None,
     organization_id: Annotated[UUID4 | None, Query()] = None,
+    sort: Annotated[str | None, Query()] = None,
     session: AsyncReadSession = Depends(get_db_read_session),
 ) -> ListResource[ProductSchema]:
     """List public products across all active sellers."""
@@ -57,6 +58,7 @@ async def list_marketplace_products(
             query=q,
             organization_slug=organization_slug,
             organization_id=organization_id,
+            sort=sort,
         ),
         limit=pagination.limit,
         page=pagination.page,
