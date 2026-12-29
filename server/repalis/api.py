@@ -8,6 +8,8 @@ from repalis.benefit.grant.endpoints import router as benefit_grants_router
 from repalis.benefit.strategies.slack_shared_channel.endpoints import (
     router as slack_shared_channel_benefit_router,
 )
+from repalis.buyer.endpoints import router as buyer_router
+from repalis.buyer.marketplace_endpoints import router as marketplace_router
 from repalis.catalog.endpoints import router as catalog_router
 from repalis.checkout.endpoints import router as checkout_router
 from repalis.checkout_link.endpoints import router as checkout_link_router
@@ -85,6 +87,10 @@ router.include_router(event_router)
 router.include_router(event_ingest_router)
 # /customer-portal
 router.include_router(customer_portal_router)
+# /buyer
+router.include_router(buyer_router)
+# /marketplace
+router.include_router(marketplace_router)
 # /customers
 router.include_router(customer_router)
 # /checkouts

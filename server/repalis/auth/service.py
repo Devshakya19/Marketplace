@@ -6,7 +6,7 @@ import structlog
 from fastapi import Request, Response
 from fastapi.requests import HTTPConnection
 from fastapi.responses import RedirectResponse
-from sqlalchemy import delete
+from sqlalchemy import delete, func, update
 
 from repalis.config import settings
 from repalis.enums import TokenType
@@ -14,7 +14,7 @@ from repalis.kit.crypto import generate_token_hash_pair
 from repalis.kit.http import get_safe_return_url
 from repalis.kit.utils import utc_now
 from repalis.logging import Logger
-from repalis.models import User, UserSession, UserSessionOrganization
+from repalis.models import Customer, User, UserSession, UserSessionOrganization
 from repalis.postgres import AsyncSession
 
 from .repository import UserSessionRepository
@@ -29,6 +29,21 @@ R = TypeVar("R", bound=Response)
 
 
 class AuthService:
+    async def _claim_customers_for_user(
+        self, session: AsyncSession, user: User
+    ) -> None:
+        if not user.email_verified or not user.email:
+            return
+        await session.execute(
+            update(Customer)
+            .where(
+                func.lower(Customer.email) == user.email.lower(),
+                Customer.user_id.is_(None),
+                Customer.deleted_at.is_(None),
+            )
+            .values(user_id=user.id)
+        )
+
     async def get_login_response(
         self,
         session: AsyncSession,
@@ -39,6 +54,7 @@ class AuthService:
         factor: LoginMethod | None = None,
         organization_ids: frozenset[UUID] | None = None,
     ) -> RedirectResponse:
+        await self._claim_customers_for_user(session, user)
         token, user_session = await self._create_user_session(
             session=session,
             user=user,
