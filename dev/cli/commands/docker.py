@@ -89,6 +89,7 @@ def s3_public_bucket(instance: int) -> str:
 # Instance 0 uses the legacy defaults.
 API_PORT_BASE = 8100  # instance 1..99 → 8101..8199
 WEB_PORT_BASE = 3100  # instance 1..99 → 3101..3199
+STOREFRONT_PORT_BASE = 3200  # instance 1..99 → 3201..3299
 # Docs (mintlify) is a native, non-Docker preview server. It has no legacy
 # default, so every instance (including 0) uses BASE + instance; 3300 keeps it
 # clear of the web band (3100s) and mintlify's own default 3000.
@@ -120,6 +121,10 @@ def web_port(instance: int) -> int:
     return DEFAULT_WEB_PORT if instance == 0 else WEB_PORT_BASE + instance
 
 
+def storefront_port(instance: int) -> int:
+    return 3001 if instance == 0 else STOREFRONT_PORT_BASE + instance
+
+
 def docs_port(instance: int) -> int:
     return DOCS_PORT_BASE + instance
 
@@ -138,7 +143,7 @@ def _assert_ports_free(instance: int) -> None:
             raise typer.Exit(1)
 
 
-APP_SERVICES = frozenset(("api", "worker", "web", "docs"))
+APP_SERVICES = frozenset(("api", "worker", "web", "docs", "storefront"))
 SHARED_SERVICES = frozenset(
     (
         "db",
@@ -564,6 +569,7 @@ def _build_compose_env(instance: int) -> dict[str, str]:
         "REPALIS_DOCKER_INSTANCE": str(instance),
         "API_PORT": str(api_port(instance)),
         "WEB_PORT": str(web_port(instance)),
+        "STOREFRONT_PORT": str(storefront_port(instance)),
         "REPALIS_POSTGRES_DATABASE": db_name(instance),
         "REPALIS_REDIS_DB": str(redis_db(instance)),
         "REPALIS_S3_FILES_BUCKET_NAME": s3_bucket(instance),
@@ -616,6 +622,7 @@ def _print_access_info(ctx: typer.Context, instance: int) -> None:
     console.print("[bold]App services:[/bold]")
     console.print(f"  API:           http://localhost:{api_port(instance)}")
     console.print(f"  Web:           http://localhost:{web_port(instance)}")
+    console.print(f"  Storefront:    http://localhost:{storefront_port(instance)}")
     console.print(f"  Docs:          http://localhost:3333")
     console.print()
     console.print(
