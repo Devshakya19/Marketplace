@@ -4,8 +4,8 @@
 #
 # Build (Spree env required: pages are prerendered against the Spree API at build time):
 #   docker build \
-#     --build-arg SPREE_API_URL=https://your-spree.example.com \
-#     --build-arg SPREE_PUBLISHABLE_KEY=your_publishable_key \
+#     --build-arg REPALIS_API_URL=https://your-spree.example.com \
+#     --build-arg REPALIS_PUBLISHABLE_KEY=your_publishable_key \
 #     -t storefront .
 #
 # Run:
@@ -15,8 +15,8 @@
 # SENTRY_AUTH_TOKEN is read via a BuildKit secret so it never lands in image
 # layers, history, or shared builder caches.
 #   SENTRY_AUTH_TOKEN=... docker build \
-#     --build-arg SPREE_API_URL=... \
-#     --build-arg SPREE_PUBLISHABLE_KEY=... \
+#     --build-arg REPALIS_API_URL=... \
+#     --build-arg REPALIS_PUBLISHABLE_KEY=... \
 #     --build-arg SENTRY_DSN=... \
 #     --build-arg SENTRY_ORG=... \
 #     --build-arg SENTRY_PROJECT=... \
@@ -57,10 +57,10 @@ ENV NODE_ENV=production
 
 # Spree API config — required at build time because the app prerenders pages
 # that fetch from Spree (categories, products, etc.).
-ARG SPREE_API_URL
-ARG SPREE_PUBLISHABLE_KEY
-ENV SPREE_API_URL=$SPREE_API_URL \
-    SPREE_PUBLISHABLE_KEY=$SPREE_PUBLISHABLE_KEY
+ARG REPALIS_API_URL
+ARG REPALIS_PUBLISHABLE_KEY
+ENV REPALIS_API_URL=$REPALIS_API_URL \
+    REPALIS_PUBLISHABLE_KEY=$REPALIS_PUBLISHABLE_KEY
 
 # Optional Sentry release/source-map upload. When SENTRY_DSN is empty,
 # next.config.ts skips withSentryConfig entirely, so the build still works.

@@ -15,9 +15,9 @@ async function backendReplacesCartTokens(
   cartId: string,
 ): Promise<boolean> {
   const response = await page.request.patch(
-    `${process.env.SPREE_API_URL}/api/v3/store/carts/${cartId}/token`,
+    `${process.env.REPALIS_API_URL}/api/v3/store/carts/${cartId}/token`,
     {
-      headers: { "X-Spree-Api-Key": process.env.SPREE_PUBLISHABLE_KEY ?? "" },
+      headers: { "X-Spree-Api-Key": process.env.REPALIS_PUBLISHABLE_KEY ?? "" },
     },
   );
   return response.status() !== 404;
@@ -26,8 +26,8 @@ async function backendReplacesCartTokens(
 /** The checkout link to the cart this page's browser holds, as an agent gives it. */
 async function checkoutLink(page: Page): Promise<{ id: string; link: string }> {
   const cookies = await page.context().cookies();
-  const id = cookies.find((c) => c.name === "_spree_cart_token_id")?.value;
-  const token = cookies.find((c) => c.name === "_spree_cart_token")?.value;
+  const id = cookies.find((c) => c.name === "_repalis_cart_token_id")?.value;
+  const token = cookies.find((c) => c.name === "_repalis_cart_token")?.value;
   if (!id || !token) throw new Error("The browser holds no cart.");
   return {
     id,

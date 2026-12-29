@@ -172,7 +172,7 @@ export function AddToCartButton({ variantId }: { variantId: string }) {
 - **Stream** with `loading.tsx` or `Suspense` boundaries around slow parts of a page.
 - **`generateStaticParams` runs at build time with no request**, so call `getClient()` directly there: the data functions in `src/lib/data/` read request cookies.
 - **Metadata** comes from the builders in `src/lib/metadata/`. A product's social image is `product.primary_media?.og_image_url || product.thumbnail_url`.
-- **Images:** use `next/image` with a `Media` URL (`large_url || original_url`) and `media.alt`. Spree's image host is allowed in `next.config.ts` from `SPREE_IMAGES_URL` or `SPREE_API_URL`.
+- **Images:** use `next/image` with a `Media` URL (`large_url || original_url`) and `media.alt`. Spree's image host is allowed in `next.config.ts` from `REPALIS_IMAGES_URL` or `REPALIS_API_URL`.
 - **Links:** Partial Prefetching is on (`partialPrefetching` in `next.config.ts`), so a `Link` in view prefetches only the shell its route shares. Link to products, categories, collections, sellers and policies with `IntentLink` (`src/components/navigation/`), which prefetches the page's own content on hover, focus or touch. Don't pass `prefetch={true}` to links in a grid: each one costs a server request.
 - **Below-the-fold sections** that load their own data call `await navigation()` (`next/cache`) first, inside `Suspense`, to stay out of those prefetches.
 - **Drawers, dialogs and menus load when first opened.** Keep the trigger in the page's bundle and the overlay in its own file behind `LazyOverlay` (`src/components/ui/lazy-overlay.tsx`), as `src/components/layout/SearchToggle.tsx` does. One static import of `ui/dialog`, `ui/sheet` or `ui/dropdown-menu` on a common path puts it back on every page. Rendering `next/dynamic` from a Server Component does not defer the download.
@@ -194,7 +194,7 @@ Product and category pages also answer as Markdown at their URL plus `.md`. `MAR
 "use server";
 
 import type { ProductListParams } from "@spree/sdk";
-import { getClient, getLocaleOptions } from "@/lib/spree";
+import { getClient, getLocaleOptions } from "@/lib/repalis";
 
 export async function getProducts(params?: ProductListParams) {
   const options = await getLocaleOptions(); // { locale, country }
@@ -214,7 +214,7 @@ export async function getProducts(params?: ProductListParams) {
 // src/lib/data/customer.ts
 "use server";
 
-import { getClient } from "@/lib/spree";
+import { getClient } from "@/lib/repalis";
 
 export async function login(email: string, password: string) {
   const { token, refresh_token, user } = await getClient().auth.login({
@@ -228,7 +228,7 @@ export async function login(email: string, password: string) {
 }
 ```
 
-`finalizeAuth`, in the same file, is shared by login, registration and password reset. It stores the JWT in the httpOnly `_spree_jwt` cookie (7 days) and the refresh token in `_spree_refresh_token` (30 days), attaches the guest cart to the customer with `client.carts.associate`, and invalidates the `customer` and `cart` cache tags. A new sign-in path must call it too, or the guest cart is lost.
+`finalizeAuth`, in the same file, is shared by login, registration and password reset. It stores the JWT in the httpOnly `_repalis_jwt` cookie (7 days) and the refresh token in `_repalis_refresh_token` (30 days), attaches the guest cart to the customer with `client.carts.associate`, and invalidates the `customer` and `cart` cache tags. A new sign-in path must call it too, or the guest cart is lost.
 
 Never read or write these cookies directly. Use the helpers in `src/lib/spree/cookies.ts` (`getAccessToken`, `setAccessToken`, `clearAccessToken`), and wrap calls that need a signed-in customer in `withAuthRefresh` from `src/lib/spree/auth-helpers.ts`, which renews an expired JWT with the refresh token.
 
@@ -236,10 +236,10 @@ Read-only requests whose answer depends on the buyer (product lists and pages, f
 
 ### Cart Token Management
 
-A guest cart is identified by its id and its token. Both live in httpOnly cookies for 30 days: `_spree_cart_token` and `_spree_cart_token_id`. The wholesale portal keeps its own pair, so a customer can hold both carts at once.
+A guest cart is identified by its id and its token. Both live in httpOnly cookies for 30 days: `_repalis_cart_token` and `_repalis_cart_token_id`. The wholesale portal keeps its own pair, so a customer can hold both carts at once.
 
 ```typescript
-import { getCartOptions, getClient, requireCartId, setCartCookies } from "@/lib/spree";
+import { getCartOptions, getClient, requireCartId, setCartCookies } from "@/lib/repalis";
 
 // Create a cart and remember it
 const cart = await getClient().carts.create();

@@ -6,7 +6,7 @@
 
 A production-ready, headless ecommerce storefront for [Spree Commerce](https://spreecommerce.org), built with Next.js 16, React 19, and the [Spree REST API](https://spreecommerce.org/docs/api-reference). Open source (MIT) and free to customize.
 
-[![Deploy with Vercel](https://vercel.com/button)](https://vercel.com/new/clone?repository-url=https%3A%2F%2Fgithub.com%2Fspree%2Fstorefront&env=SPREE_API_URL%2CSPREE_PUBLISHABLE_KEY&envDescription=Address+of+your+Spree+server+and+the+publishable+API+key+from+your+Spree+admin&envLink=https%3A%2F%2Fgithub.com%2Fspree%2Fstorefront%2Fblob%2Fmain%2F.env.example&project-name=spree-storefront&repository-name=spree-storefront)
+[![Deploy with Vercel](https://vercel.com/button)](https://vercel.com/new/clone?repository-url=https%3A%2F%2Fgithub.com%2Fspree%2Fstorefront&env=REPALIS_API_URL%2CREPALIS_PUBLISHABLE_KEY&envDescription=Address+of+your+Spree+server+and+the+publishable+API+key+from+your+Spree+admin&envLink=https%3A%2F%2Fgithub.com%2Fspree%2Fstorefront%2Fblob%2Fmain%2F.env.example&project-name=spree-storefront&repository-name=spree-storefront)
 
 [Live Demo](https://demo.spreecommerce.org) | [Quickstart Docs](https://spreecommerce.org/docs/developer/storefront/nextjs/quickstart) | [TypeScript SDK](https://www.npmjs.com/package/@spree/sdk)
 
@@ -123,8 +123,8 @@ The storefront lands in `apps/storefront/`.
 3. Update `.env.local` with your Spree API credentials:
 
     ```env
-    SPREE_API_URL=http://localhost:3000
-    SPREE_PUBLISHABLE_KEY=your_publishable_api_key_here
+    REPALIS_API_URL=http://localhost:3000
+    REPALIS_PUBLISHABLE_KEY=your_publishable_api_key_here
     ```
 
 > Note: These are server-side only variables (no `NEXT_PUBLIC_` prefix needed).
@@ -180,9 +180,9 @@ The storefront can render and send its own order, shipment, and account emails w
 
 ## Catalog Cache Revalidation
 
-Product lists, search, product pages, collections, category pages and seller profiles are cached for up to 10 minutes, and the category list and store settings for up to an hour. The storefront clears those caches when Spree tells it something changed, through the webhook endpoint at `/api/webhooks/spree`, signed with `SPREE_WEBHOOK_SECRET`.
+Product lists, search, product pages, collections, category pages and seller profiles are cached for up to 10 minutes, and the category list and store settings for up to an hour. The storefront clears those caches when Spree tells it something changed, through the webhook endpoint at `/api/webhooks/repalis`, signed with `REPALIS_WEBHOOK_SECRET`.
 
-The easiest way to connect it is **storefront sync**: save the storefront URL in Spree Admin → Settings → Storefront & checkout, and the dashboard creates the endpoint, subscribes it to the events below and shows the sync key to set as `SPREE_WEBHOOK_SECRET`. To set the endpoint up by hand instead, subscribe it to:
+The easiest way to connect it is **storefront sync**: save the storefront URL in Spree Admin → Settings → Storefront & checkout, and the dashboard creates the endpoint, subscribes it to the events below and shows the sync key to set as `REPALIS_WEBHOOK_SECRET`. To set the endpoint up by hand instead, subscribe it to:
 
 - **Products:** `product.created`, `product.updated`, `product.deleted`, `product.activated`, `product.approved`, `product.drafted`, `product.archived`
 - **Collections:** `collection.created`, `collection.updated`, `collection.deleted`, `collection.published`, `collection.unpublished`, `product_collection.created`, `product_collection.deleted`
@@ -209,7 +209,7 @@ Agents see what a guest sees: prices and stock for the country and language in t
 
 **MCP server.** A shopper's AI agent reaches the store's [MCP](https://modelcontextprotocol.io) server at `/mcp` on the storefront's own domain, such as `https://shop.example/mcp`. The storefront serves it with [`@spree/mcp`](https://www.npmjs.com/package/@spree/mcp), which offers the [Universal Commerce Protocol](https://ucp.dev) catalog tools and Spree's read tools over the Store API, so agents never hold a Spree key and never see the API's address. `/.well-known/ucp` serves the store's UCP profile, which names `/mcp`, and `/llms.txt` links both. The routes are `src/app/mcp/route.ts` and `src/app/.well-known/ucp/route.ts`, set up in `src/lib/mcp/store-mcp.ts`.
 
-- It calls the Store API with `SPREE_PUBLISHABLE_KEY`, the key a guest uses on the public storefront (never the wholesale portal's), and the agent's IP address in `X-Spree-Buyer-IP`, read as for a shopper (see [Rate Limits per Shopper](#rate-limits-per-shopper)). The key must be a server-side key: otherwise `/mcp` answers `502`, `/.well-known/ucp` answers `404`, and the server log says what to fix.
+- It calls the Store API with `REPALIS_PUBLISHABLE_KEY`, the key a guest uses on the public storefront (never the wholesale portal's), and the agent's IP address in `X-Spree-Buyer-IP`, read as for a shopper (see [Rate Limits per Shopper](#rate-limits-per-shopper)). The key must be a server-side key: otherwise `/mcp` answers `502`, `/.well-known/ucp` answers `404`, and the server log says what to fix.
 - It never passes on an `X-Spree-*` header, a cookie or a credential the agent sent.
 - Agents are rate limited by the Store API, per call a tool makes. A Store API `429` goes back to the agent with its `Retry-After`, on `/mcp` and on `/.well-known/ucp` alike.
 - Every method other than `POST` answers `405`.
@@ -224,11 +224,11 @@ Working on the storefront with a coding agent? [AGENTS.md](AGENTS.md) holds the 
 
 Google Merchant Center, ChatGPT and similar services read the store's products from a feed file on the storefront's own domain, such as `https://shop.example/us/en/feeds/google.xml` or `https://shop.example/us/en/feeds/openai.jsonl`. Turn a feed on in Spree Admin → Settings → Product feeds, which lists the address of each of its files.
 
-Spree generates the files, and `src/app/[country]/[locale]/feeds/[file]/route.ts` passes them on. `SPREE_PUBLISHABLE_KEY` must be a server-side key: otherwise the address answers `502` and the server log says what to fix. `SPREE_API_URL` must be Spree's final address, because this route does not follow redirects. A file that is not generated yet answers `404`. A CDN in front of the storefront may keep a file for up to 10 minutes. Product feeds need Spree 6.2 or newer.
+Spree generates the files, and `src/app/[country]/[locale]/feeds/[file]/route.ts` passes them on. `REPALIS_PUBLISHABLE_KEY` must be a server-side key: otherwise the address answers `502` and the server log says what to fix. `REPALIS_API_URL` must be Spree's final address, because this route does not follow redirects. A file that is not generated yet answers `404`. A CDN in front of the storefront may keep a file for up to 10 minutes. Product feeds need Spree 6.2 or newer.
 
 ## Rate Limits per Shopper
 
-Every Store API call leaves from the storefront's server, so Spree would count all shoppers as one visitor. The storefront sends each shopper's IP address with their requests (sign-in, sign-up, password reset, cart, checkout and account), taken from the `x-forwarded-for` header the host's proxy sets. Spree uses it only when `SPREE_PUBLISHABLE_KEY` is a key marked as **Server-side key** in Spree Admin → Settings → API keys. New publishable keys are server-side by default; tick the setting on a key created before Spree 6.1. Run the storefront behind a proxy that sets `x-forwarded-for`, as Vercel and most hosts do. See [Rate Limiting](https://spreecommerce.org/docs/api-reference/store-api/rate-limitting#server-side-storefronts).
+Every Store API call leaves from the storefront's server, so Spree would count all shoppers as one visitor. The storefront sends each shopper's IP address with their requests (sign-in, sign-up, password reset, cart, checkout and account), taken from the `x-forwarded-for` header the host's proxy sets. Spree uses it only when `REPALIS_PUBLISHABLE_KEY` is a key marked as **Server-side key** in Spree Admin → Settings → API keys. New publishable keys are server-side by default; tick the setting on a key created before Spree 6.1. Run the storefront behind a proxy that sets `x-forwarded-for`, as Vercel and most hosts do. See [Rate Limiting](https://spreecommerce.org/docs/api-reference/store-api/rate-limitting#server-side-storefronts).
 
 ## Deployment
 
