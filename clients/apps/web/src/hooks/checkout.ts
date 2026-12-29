@@ -77,17 +77,12 @@ export const useCheckoutConfirmedRedirect = (
         )
       }
 
-      // If we don't have a customer session token, redirect to customer portal login
-      // instead of internal success URL
+      // If we don't have a customer session token, redirect to the Storefront
+      // buyer account orders page instead of the removed org portal.
       if (isInternalSuccessURL && !customerSessionToken) {
-        const {
-          organization: { slug },
-          customer_email,
-        } = checkout
-        if (customer_email) {
-          parsedURL.searchParams.set('email', customer_email)
-        }
-        router.push(`/${slug}/portal/request?${parsedURL.searchParams}`)
+        const storefrontUrl =
+          process.env.NEXT_PUBLIC_STOREFRONT_URL || 'http://localhost:3001'
+        window.location.href = `${storefrontUrl}/in/en/account/orders`
         return
       }
 
