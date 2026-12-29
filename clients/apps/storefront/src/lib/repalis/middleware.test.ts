@@ -1,14 +1,14 @@
 import { NextRequest } from "next/server";
 import { describe, expect, it } from "vitest";
-import { createSpreeMiddleware } from "@/lib/repalis/middleware";
+import { createRepalisMiddleware } from "@/lib/repalis/middleware";
 
-const middleware = createSpreeMiddleware({
+const middleware = createRepalisMiddleware({
   defaultCountry: "us",
   defaultLocale: "en",
   supportedLocales: ["en", "de", "zh-CN"],
 });
 
-describe("Spree locale middleware", () => {
+describe("Repalis locale middleware", () => {
   it("canonicalizes an existing country and locale prefix", () => {
     const response = middleware(
       new NextRequest("https://store.example/US/ZH-cn/products?sort=name"),
@@ -55,7 +55,7 @@ describe("Spree locale middleware", () => {
   });
 
   it("falls back to a supported locale when the configured default is unavailable", () => {
-    const invalidDefaultMiddleware = createSpreeMiddleware({
+    const invalidDefaultMiddleware = createRepalisMiddleware({
       defaultCountry: "us",
       defaultLocale: "it",
       supportedLocales: ["en", "de"],
@@ -100,10 +100,10 @@ describe("Spree locale middleware", () => {
     );
 
     expect(
-      response.headers.get("x-middleware-request-x-spree-request-pathname"),
+      response.headers.get("x-middleware-request-x-repalis-request-pathname"),
     ).toBe("/ar/en/products/coffee");
     expect(
-      response.headers.get("x-middleware-request-x-spree-request-search"),
+      response.headers.get("x-middleware-request-x-repalis-request-search"),
     ).toBe("?sort=price");
   });
 

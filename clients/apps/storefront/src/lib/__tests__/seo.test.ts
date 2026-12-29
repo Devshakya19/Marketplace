@@ -324,7 +324,7 @@ describe("buildProductJsonLd", () => {
       height: { "@type": "QuantitativeValue", value: 2, unitCode: "CMT" },
       width: { "@type": "QuantitativeValue", value: 30, unitCode: "CMT" },
     });
-    // Spree stores 0 for a measurement nobody entered.
+    // Repalis stores 0 for a measurement nobody entered.
     expect(schema).not.toHaveProperty("depth");
   });
 

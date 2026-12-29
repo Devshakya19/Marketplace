@@ -1,5 +1,5 @@
 // @vitest-environment node
-import { SpreeError } from "@/lib/repalis/sdk";
+import { RepalisError } from "@/lib/repalis/sdk";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 const api = vi.hoisted(() => ({ isMissing: vi.fn() }));
@@ -16,7 +16,7 @@ const market = { country: "us", locale: "en" } as const;
 
 /** How an error thrown inside "use cache" reaches the caller. */
 function rebuiltError(): Error {
-  return Object.assign(new Error("Category not found"), { name: "SpreeError" });
+  return Object.assign(new Error("Category not found"), { name: "RepalisError" });
 }
 
 describe("markdownLoadFailure", () => {
@@ -69,9 +69,9 @@ describe("markdownLoadFailure", () => {
     expect(response.status).toBe(503);
   });
 
-  it("trusts a SpreeError that still has its status, without asking again", async () => {
+  it("trusts a RepalisError that still has its status, without asking again", async () => {
     const response = await markdownLoadFailure(
-      new SpreeError({ error: { code: "record_not_found", message: "" } }, 404),
+      new RepalisError({ error: { code: "record_not_found", message: "" } }, 404),
       "category",
       ["c", "men"],
       market,

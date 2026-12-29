@@ -2,7 +2,7 @@ import type { Payment, PaymentSource } from "@/lib/repalis/sdk";
 
 /**
  * Logos in public/payment-methods/, by the `type` the Store API gives a
- * payment source. Spree names a type after its source class, so the Stripe
+ * payment source. Repalis names a type after its source class, so the Stripe
  * and Adyen integrations name some methods differently (`sepa_debit` and
  * `sepa_direct_debit`, `przelewy24` and `online_banking_poland`).
  */
@@ -54,13 +54,13 @@ export function paymentSourceLogo(type: string | null | undefined) {
 
 /**
  * What a payment that isn't a card or store credit was paid with: the
- * provider's own method (BLIK, Klarna, iDEAL) when Spree recorded one, and
+ * provider's own method (BLIK, Klarna, iDEAL) when Repalis recorded one, and
  * otherwise the store's payment method, such as "Stripe".
  */
 export function paymentSourceDetails(payment: Payment): {
   name: string;
   logo: string | null;
-  /** Spree recorded what the buyer used, not only the gateway. */
+  /** Repalis recorded what the buyer used, not only the gateway. */
   typed: boolean;
   /** An unsaved card the gateway took (Adyen's), which has no brand. */
   isCard: boolean;

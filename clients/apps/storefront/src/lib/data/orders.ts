@@ -53,7 +53,7 @@ export async function getOrders(
 
 /**
  * Get a single order by ID or number.
- * Works for both authenticated users (JWT) and guests (spreeToken).
+ * Works for both authenticated users (JWT) and guests (cartToken).
  * The surface selects the cart token cookie + client so wholesale orders
  * resolve through the wholesale channel.
  */

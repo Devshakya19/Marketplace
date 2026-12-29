@@ -81,8 +81,8 @@ describe("product feed route", () => {
       "https://api.internal.example/api/v3/store/data_feeds/google?country=de&locale=pt-BR",
     );
     expect(Object.fromEntries(new Headers(init?.headers))).toEqual({
-      "x-spree-api-key": "pk_storefront",
-      "x-spree-buyer-ip": "203.0.113.7",
+      "x-repalis-api-key": "pk_storefront",
+      "x-repalis-buyer-ip": "203.0.113.7",
     });
   });
 

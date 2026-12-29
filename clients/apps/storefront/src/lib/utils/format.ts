@@ -7,7 +7,7 @@ import type {
 } from "@/lib/repalis/sdk";
 
 /**
- * Payment statuses from Spree 5.6. Orders saved before 6.0 can still carry
+ * Payment statuses from Repalis 5.6. Orders saved before 6.0 can still carry
  * them until they are next updated, although the API types the field as
  * `OrderPaymentStatus`.
  */
@@ -71,7 +71,7 @@ export function getStatusLabel(
   return t.has(key) ? t(key) : status.replace(/_/g, " ");
 }
 
-// Orders saved before Spree 6.0 can carry the 5.6 values (balance_due,
+// Orders saved before Repalis 6.0 can carry the 5.6 values (balance_due,
 // credit_owed, pending, void, ready, shipped) until they are next updated, so those are mapped too.
 export function getPaymentStatusColor(
   status: OrderPaymentStatus | LegacyOrderPaymentStatus | null,

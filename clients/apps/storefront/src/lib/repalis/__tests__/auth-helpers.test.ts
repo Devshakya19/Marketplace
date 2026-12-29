@@ -35,7 +35,7 @@ vi.mock("../cookies", () => ({
 }));
 
 vi.mock("@/lib/repalis/sdk", () => ({
-  SpreeError: class SpreeError extends Error {
+  RepalisError: class RepalisError extends Error {
     code: string;
     status: number;
     constructor(
@@ -71,9 +71,9 @@ describe("ensureFreshSession refresh resilience", () => {
   });
 
   it("drops the session when the refresh token is confirmed invalid", async () => {
-    const { SpreeError } = await import("@/lib/repalis/sdk");
+    const { RepalisError } = await import("@/lib/repalis/sdk");
     mockClient.auth.refresh.mockRejectedValueOnce(
-      new SpreeError(
+      new RepalisError(
         { error: { code: "invalid_refresh_token", message: "Invalid" } },
         401,
       ),

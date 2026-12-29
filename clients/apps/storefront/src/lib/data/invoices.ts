@@ -5,7 +5,7 @@ import {
   type Invoice,
   type InvoiceRequest,
   type OrderDocument,
-  SpreeError,
+  RepalisError,
 } from "@/lib/repalis/sdk";
 import { revalidatePath } from "next/cache";
 import { MAX_ORDER_DOCUMENT_BYTES } from "@/lib/constants/order-documents";
@@ -51,7 +51,7 @@ export async function getOrderPaperwork(
         // An expired token goes back to withAuthRefresh, which renews it and
         // loads everything again.
         const expired = failures.find(
-          (reason) => reason instanceof SpreeError && reason.status === 401,
+          (reason) => reason instanceof RepalisError && reason.status === 401,
         );
         if (expired) throw expired;
         for (const reason of failures) console.error(reason);

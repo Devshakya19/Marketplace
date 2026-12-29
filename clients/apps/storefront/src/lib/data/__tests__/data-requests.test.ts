@@ -38,7 +38,7 @@ describe("data requests", () => {
     });
   });
 
-  it("calls a token Spree does not recognise invalid", async () => {
+  it("calls a token Repalis does not recognise invalid", async () => {
     mockClient.dataRequests.get.mockRejectedValue(
       Object.assign(new Error("not found"), { status: 404 }),
     );

@@ -137,7 +137,7 @@ export async function completeCheckoutPaymentSession(
 /**
  * Completes the order. A 403 means the cart was already completed (e.g. by a
  * webhook handler), so it counts as success unless this browser holds another
- * cart, whose token Spree refuses the same way. A 422 counts as success only when
+ * cart, whose token Repalis refuses the same way. A 422 counts as success only when
  * the order exists: it is also how the API refuses a cart that cannot be
  * placed (out of stock, undeliverable), and that refusal must reach the buyer.
  *

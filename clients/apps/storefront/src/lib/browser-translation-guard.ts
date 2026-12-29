@@ -26,9 +26,9 @@
 // methods run unchanged, errors included.
 //
 // See https://github.com/facebook/react/issues/11538. Ported from
-// `@spree/dashboard-core`'s `lib/browser-translation-guard.ts`.
+// `@repalis/dashboard-core`'s `lib/browser-translation-guard.ts`.
 
-const GUARDED = Symbol.for("spree.storefront.browserTranslationGuard");
+const GUARDED = Symbol.for("repalis.storefront.browserTranslationGuard");
 const TEXT_NODE = 3;
 
 type DomNode = {
@@ -381,6 +381,6 @@ function warnMoved(method: string): void {
   if (warned || typeof console === "undefined") return;
   warned = true;
   console.warn(
-    `[spree] ${method} skipped a node moved by a browser translator; the storefront keeps running.`,
+    `[repalis] ${method} skipped a node moved by a browser translator; the storefront keeps running.`,
   );
 }

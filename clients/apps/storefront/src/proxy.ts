@@ -12,11 +12,11 @@ import {
 import { MARKDOWN_ROUTE_PREFIX } from "@/lib/markdown/rewrites";
 import { getAccessTokenCookieName } from "@/lib/repalis/cookies";
 import { decodeJwtUserId, liveAccessToken } from "@/lib/repalis/jwt";
-import { createSpreeMiddleware } from "@/lib/repalis/middleware";
+import { createRepalisMiddleware } from "@/lib/repalis/middleware";
 import { isMissingStorefrontResource } from "@/lib/repalis/missing-resource";
 import { getDefaultCountry, getDefaultLocale } from "@/lib/store";
 
-const spreeMiddleware = createSpreeMiddleware({
+const repalisMiddleware = createRepalisMiddleware({
   defaultCountry: getDefaultCountry(),
   defaultLocale: getDefaultLocale(),
   supportedLocales: SUPPORTED_LOCALES,
@@ -37,7 +37,7 @@ const STOREFRONT_PATH = /^\/([^/]+)\/([^/]+)(\/.+)$/;
  * them with a different page tree and the browser reloads into the 404 page
  * again, in a loop.
  */
-const MISSING_PAGE_COOKIE = "spree_missing_page";
+const MISSING_PAGE_COOKIE = "repalis_missing_page";
 
 /**
  * The marker's value: whose 404 it is. A product can be missing for a guest
@@ -159,7 +159,7 @@ export async function proxy(request: NextRequest): Promise<NextResponse> {
     });
   }
 
-  const response = spreeMiddleware(request);
+  const response = repalisMiddleware(request);
 
   // Redirects already decided the response; only a pass-through path is
   // canonical /{country}/{locale}/... at this point.

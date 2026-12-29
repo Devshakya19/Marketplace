@@ -1,4 +1,4 @@
-import { SpreeError } from "@/lib/repalis/sdk";
+import { RepalisError } from "@/lib/repalis/sdk";
 import { connection } from "next/server";
 import { Suspense } from "react";
 import { routeParams } from "@/i18n/route-params";
@@ -36,7 +36,7 @@ async function lookUpOrder(cartId: string): Promise<ServerOrderLookup> {
     );
     return { status: "found", order };
   } catch (error) {
-    return error instanceof SpreeError && error.status === 404
+    return error instanceof RepalisError && error.status === 404
       ? { status: "orderNotFound" }
       : { status: "failedToLoad" };
   }

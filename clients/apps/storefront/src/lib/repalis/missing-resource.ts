@@ -1,5 +1,5 @@
 import type { CountryCode, LocaleCode } from "@/lib/repalis/sdk";
-import { type Client, createClient, SpreeError } from "@/lib/repalis/sdk";
+import { type Client, createClient, RepalisError } from "@/lib/repalis/sdk";
 import { getConfig, isMarketplaceEnabled } from "./config";
 import { decodeJwtUserId } from "./jwt";
 import { isUnsafePathSegment } from "./path-segment";
@@ -237,7 +237,7 @@ export async function isMissingStorefrontResource(
   } catch (error) {
     // Only a definite answer is kept: after a timeout or an outage the next
     // visit asks again.
-    const missing = error instanceof SpreeError && error.status === 404;
+    const missing = error instanceof RepalisError && error.status === 404;
     if (missing && key) rememberAnswer(key, true);
     return missing;
   }

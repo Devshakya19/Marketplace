@@ -53,7 +53,7 @@ vi.mock("@/lib/repalis", () => ({
 }));
 
 vi.mock("@/lib/repalis/sdk", () => ({
-  SpreeError: class SpreeError extends Error {
+  RepalisError: class RepalisError extends Error {
     code: string;
     status: number;
     constructor(
@@ -105,10 +105,10 @@ describe("customer server actions", () => {
     });
 
     it("clears tokens on 401 auth failure", async () => {
-      const { SpreeError } = await import("@/lib/repalis/sdk");
+      const { RepalisError } = await import("@/lib/repalis/sdk");
       const { withAuthRefresh } = await import("@/lib/repalis");
       (withAuthRefresh as ReturnType<typeof vi.fn>).mockRejectedValueOnce(
-        new SpreeError(
+        new RepalisError(
           { error: { code: "unauthorized", message: "Unauthorized" } },
           401,
         ),
@@ -253,7 +253,7 @@ describe("customer server actions", () => {
     });
 
     it("logs out (no stale flag) when the fetch returns an auth error", async () => {
-      const { SpreeError } = await import("@/lib/repalis/sdk");
+      const { RepalisError } = await import("@/lib/repalis/sdk");
       const { ensureFreshSession, clearAuthCookies } = await import(
         "@/lib/repalis"
       );
@@ -261,7 +261,7 @@ describe("customer server actions", () => {
         "valid",
       );
       mockClient.customer.get.mockRejectedValueOnce(
-        new SpreeError(
+        new RepalisError(
           { error: { code: "unauthorized", message: "Unauthorized" } },
           401,
         ),

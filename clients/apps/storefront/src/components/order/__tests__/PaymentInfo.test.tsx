@@ -34,7 +34,7 @@ describe("PaymentInfo", () => {
     );
   });
 
-  it("shows the gateway when Spree recorded no method", () => {
+  it("shows the gateway when Repalis recorded no method", () => {
     const { container } = render(
       <PaymentInfo
         payment={payment("payment_source", "Payment Source")}

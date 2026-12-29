@@ -12,8 +12,8 @@ const PII_KEY_SNIPPETS = ["forwarded", "-ip", "remote-", "via", "-user"];
 
 /**
  * Names that carry a credential: a cart token in a checkout link's query
- * (`?token=`), the Spree token headers, and the copy of the query the routing
- * middleware passes on (`x-spree-request-search`).
+ * (`?token=`), the Repalis token headers, and the copy of the query the routing
+ * middleware passes on (`x-repalis-request-search`).
  */
 export const CREDENTIAL_KEY_SNIPPETS = ["token", "request-search"];
 
@@ -59,7 +59,7 @@ export const PRIVATE_DATA_COLLECTION = {
  * What `SENTRY_SEND_DEFAULT_PII=true` collects: Sentry's defaults, which
  * include personal data, but never a credential. Sentry filters names such
  * as `token` itself only by default, so the denylists keep the middleware's
- * copy of the query (`x-spree-request-search`) out too. Bodies and local
+ * copy of the query (`x-repalis-request-search`) out too. Bodies and local
  * variables have no names to filter by, and Server Actions carry passwords
  * and cart tokens in theirs, so neither is collected.
  */

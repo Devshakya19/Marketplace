@@ -7,7 +7,7 @@ set -euo pipefail
 cd "$(dirname "$0")/../.."
 
 if [[ ! -f .env.e2e ]]; then
-  echo ".env.e2e not found. Run ./scripts/e2e/bootstrap-spree.sh first." >&2
+  echo ".env.e2e not found. Run ./scripts/e2e/bootstrap-repalis.sh first." >&2
   exit 1
 fi
 

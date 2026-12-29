@@ -14,7 +14,7 @@ import type { Order, OrderGroup } from "@/lib/repalis/sdk";
 
 export type CompletedCheckout = Order | OrderGroup;
 
-const STORAGE_KEY_PREFIX = "spree_completed_order_";
+const STORAGE_KEY_PREFIX = "repalis_completed_order_";
 
 export function cacheCompletedOrder(
   cartId: string,

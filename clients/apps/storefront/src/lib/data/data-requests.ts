@@ -10,7 +10,7 @@ export type DataRequestLookup =
 
 /**
  * Look up the data request an emailed confirmation token belongs to. A token
- * Spree does not recognise is "invalid"; anything else that fails (network,
+ * Repalis does not recognise is "invalid"; anything else that fails (network,
  * server, rate limit) is "error", so the page can offer a retry rather than
  * calling a good link broken.
  */

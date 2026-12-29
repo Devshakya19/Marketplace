@@ -66,14 +66,14 @@ describe("getCartOptions", () => {
     mockCookieValues.clear();
   });
 
-  it("asks for the shopper's language, so Spree's messages come translated", async () => {
+  it("asks for the shopper's language, so Repalis's messages come translated", async () => {
     mockCookieValues.set("_repalis_cart_token", "cart_token");
     mockCookieValues.set("repalis_locale", "pl");
     mockCookieValues.set("repalis_country", "pl");
 
     const options = await getCartOptions();
 
-    expect(options).toMatchObject({ spreeToken: "cart_token", locale: "pl" });
+    expect(options).toMatchObject({ cartToken: "cart_token", locale: "pl" });
     // The country would move the cart to another market and currency.
     expect(options).not.toHaveProperty("country");
   });
@@ -117,7 +117,7 @@ describe("keepReplacedCart", () => {
     await setCartCookies("cart_agent", "agent-token");
 
     const tokenFor = async (cartId?: string) =>
-      (await getCartOptions("dtc", cartId)).spreeToken;
+      (await getCartOptions("dtc", cartId)).cartToken;
     expect(await tokenFor("cart_paid")).toBe("paid-token");
     expect(await tokenFor("cart_agent")).toBe("agent-token");
     expect(await tokenFor("cart_other")).toBe("agent-token");

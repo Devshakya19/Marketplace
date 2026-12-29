@@ -41,7 +41,7 @@ type PageState =
   // This browser pressed Continue before and lost the answer.
   | { step: "unfinished"; cartId: string };
 
-const TAKEOVER_KEY_PREFIX = "spree-agent-checkout:";
+const TAKEOVER_KEY_PREFIX = "repalis-agent-checkout:";
 
 /**
  * The Idempotency-Key of this browser's takeover of a cart, kept until the

@@ -2,9 +2,9 @@
 
 # Multi-stage build for Next.js 16 (standalone output) on Node.js 26 (Alpine).
 #
-# Build (Spree env required: pages are prerendered against the Spree API at build time):
+# Build (Repalis env required: pages are prerendered against the Repalis API at build time):
 #   docker build \
-#     --build-arg REPALIS_API_URL=https://your-spree.example.com \
+#     --build-arg REPALIS_API_URL=https://your-repalis.example.com \
 #     --build-arg REPALIS_PUBLISHABLE_KEY=your_publishable_key \
 #     -t storefront .
 #
@@ -55,8 +55,8 @@ WORKDIR /app
 ENV NEXT_TELEMETRY_DISABLED=1
 ENV NODE_ENV=production
 
-# Spree API config — required at build time because the app prerenders pages
-# that fetch from Spree (categories, products, etc.).
+# Repalis API config — required at build time because the app prerenders pages
+# that fetch from Repalis (categories, products, etc.).
 ARG REPALIS_API_URL
 ARG REPALIS_PUBLISHABLE_KEY
 ENV REPALIS_API_URL=$REPALIS_API_URL \

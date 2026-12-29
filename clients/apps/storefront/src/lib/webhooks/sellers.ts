@@ -7,7 +7,7 @@ import { cacheTagSuffix, SURFACES } from "@/lib/repalis/surface";
  * list, each seller's profile and products, and, when a seller changes, every
  * product listing and page, which show its name, link and availability. The
  * webhook endpoint must be subscribed to these events; storefront sync in
- * Spree Admin subscribes to them for you.
+ * Repalis Admin subscribes to them for you.
  */
 export const SELLER_EVENTS = [
   "seller.created",

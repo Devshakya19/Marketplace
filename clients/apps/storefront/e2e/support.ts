@@ -7,7 +7,7 @@ import {
 } from "@playwright/test";
 
 export const BASE_PATH = "/us/en";
-export const PASSWORD = "spree123!";
+export const PASSWORD = "repalis123!";
 
 /**
  * Waits until React has hydrated an element. A click or submit that lands

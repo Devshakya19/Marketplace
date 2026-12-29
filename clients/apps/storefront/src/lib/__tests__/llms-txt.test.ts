@@ -69,11 +69,11 @@ Markdown listings show one page of products or collections at a time. Add \`?pag
   it("is still a valid file with no Store API data", () => {
     const text = buildLlmsTxt({
       ...emptyData,
-      store: { name: "Spree Store", meta_description: null },
+      store: { name: "Repalis Store", meta_description: null },
       homeUrl: "/us/en",
     });
 
-    expect(text).toBe(`# Spree Store
+    expect(text).toBe(`# Repalis Store
 
 Product, category, collection and policy pages and the product listing are also available as Markdown: add \`.md\` to the page's URL.
 

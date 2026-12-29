@@ -2,11 +2,11 @@ import { isIP } from "node:net";
 import { headers } from "next/headers";
 
 /**
- * The shopper's IP address, for Spree to rate limit each shopper on their own.
+ * The shopper's IP address, for Repalis to rate limit each shopper on their own.
  *
- * Every Store API call leaves from this server, so without it Spree counts all
+ * Every Store API call leaves from this server, so without it Repalis counts all
  * shoppers as one visitor: five failed sign-ins from one person would lock
- * everyone out. Spree reads it only on a publishable key marked as server-side
+ * everyone out. Repalis reads it only on a publishable key marked as server-side
  * (Settings → API keys) and ignores it otherwise.
  *
  * Read from `x-forwarded-for`, which the host's proxy sets. Vercel replaces the
@@ -14,7 +14,7 @@ import { headers } from "next/headers";
  * address it saw last, which is why the last entry is taken. Without a proxy in
  * front, a shopper could choose their own address, so only deploy this behind
  * one. Anything that is not a single IP address is left out rather than sent,
- * since Spree refuses a malformed value with a 400.
+ * since Repalis refuses a malformed value with a 400.
  *
  * Reads request headers, so call it only where cookies are read too: in server
  * actions and request-time code, never inside a `"use cache"` function.

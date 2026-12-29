@@ -16,7 +16,7 @@ import {
  * fills the shipping address, selects a delivery rate, pays with a Stripe
  * test card, and confirms the order-placed page renders.
  *
- * Backend: e2e-backend/docker-compose.yml (Spree 5.4.3.1 with sample data).
+ * Backend: e2e-backend/docker-compose.yml (Repalis 5.4.3.1 with sample data).
  * Payments: real Stripe test mode (pk_test_...) — card 4242 4242 4242 4242.
  *
  * Run with: pnpm run e2e:up && pnpm run test:e2e
@@ -115,7 +115,7 @@ test("guest can complete a checkout with a Stripe test card", async ({
   // which fires handleContainerBlur → tryAutoSave.
   await page.getByRole("heading", { name: /shipping method/i }).click();
 
-  // 4. Pick the first available shipping rate. Spree sample data ships
+  // 4. Pick the first available shipping rate. Repalis sample data ships
   //    with at least one rate for US destinations.
   const firstRate = page.getByRole("radio").first();
   await expect(firstRate).toBeVisible({ timeout: 30_000 });
@@ -148,7 +148,7 @@ test("a customer who reopens a placed order's checkout link sees the order", asy
   test.setTimeout(300_000);
   await signUp(page);
 
-  // Seeded by scripts/e2e/bootstrap-spree.sh.
+  // Seeded by scripts/e2e/bootstrap-repalis.sh.
   const product = { slug: "e2e-first-party-mug", name: "E2E First-Party Mug" };
   await page.goto(`${BASE_PATH}/products/${product.slug}`);
   await expect(
@@ -182,14 +182,14 @@ test("a customer who reopens a placed order's checkout link sees the order", asy
   await expect(page.getByText(/order #/i)).toBeVisible();
 });
 
-test("a payment Spree refuses for a cart changed in another tab shows the cart as it is now", async ({
+test("a payment Repalis refuses for a cart changed in another tab shows the cart as it is now", async ({
   page,
 }) => {
   skipWithoutStripe();
   test.setTimeout(300_000);
   await signUp(page);
 
-  // Seeded by scripts/e2e/bootstrap-spree.sh.
+  // Seeded by scripts/e2e/bootstrap-repalis.sh.
   const mug = { slug: "e2e-first-party-mug", name: "E2E First-Party Mug" };
   const tee = { slug: "e2e-two-option-tee", name: "E2E Two-Option Tee" };
   await page.goto(`${BASE_PATH}/products/${mug.slug}`);

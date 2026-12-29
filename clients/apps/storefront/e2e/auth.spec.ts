@@ -68,7 +68,7 @@ test.describe("sign up and sign in", () => {
       .fill(`e2e-mismatch-${Date.now()}@example.com`);
     await page
       .getByRole("textbox", { name: "Password", exact: true })
-      .fill("spree123!");
+      .fill("repalis123!");
     await page
       .getByRole("textbox", { name: "Confirm Password" })
       .fill("different123!");

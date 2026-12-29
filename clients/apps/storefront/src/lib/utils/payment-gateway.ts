@@ -2,7 +2,7 @@ import type { CurrencyCode } from "@/lib/repalis/sdk";
 /**
  * Gateway type registry for conditional SDK loading.
  *
- * Maps Spree PaymentMethod.type (API shorthand) to a frontend gateway
+ * Maps Repalis PaymentMethod.type (API shorthand) to a frontend gateway
  * identifier so the checkout can dynamically import the right SDK component.
  *
  * Only session-based gateways need this mapping. Non-session methods
@@ -13,47 +13,47 @@ import type { CurrencyCode } from "@/lib/repalis/sdk";
 export type GatewayId = "stripe" | "adyen" | "paypal" | "razorpay" | "unknown";
 
 /**
- * Map Spree PaymentMethod.type (API shorthand) → frontend gateway ID.
+ * Map Repalis PaymentMethod.type (API shorthand) → frontend gateway ID.
  *
- * The Store API returns `Spree::Gateway.api_type` — for provider gems
+ * The Store API returns `Repalis::Gateway.api_type` — for provider gems
  * that ship a top-level `Gateway` class, that's the outer module name
- * stripped of its `Spree` prefix and underscored:
+ * stripped of its `Repalis` prefix and underscored:
  *
- *   SpreeStripe::Gateway          → "stripe"
- *   SpreeAdyen::Gateway           → "adyen"
- *   SpreePaypalCheckout::Gateway  → "paypal_checkout"
- *   SpreeRazorpayCheckout::Gateway → "razorpay_checkout"
+ *   RepalisStripe::Gateway          → "stripe"
+ *   RepalisAdyen::Gateway           → "adyen"
+ *   RepalisPaypalCheckout::Gateway  → "paypal_checkout"
+ *   RepalisRazorpayCheckout::Gateway → "razorpay_checkout"
  *
  * For gems whose shorthand already matches the frontend ID (`stripe`,
  * `adyen`), the map mostly normalises the suffixed forms. Legacy Rails
- * STI class names are kept for backwards compatibility with older Spree
+ * STI class names are kept for backwards compatibility with older Repalis
  * backends that haven't been upgraded yet.
  *
  * Adding a new gateway integration is a single line here.
  */
 const GATEWAY_TYPE_MAP: Record<string, GatewayId> = {
-  // Stripe (spree_stripe gem)
+  // Stripe (repalis_stripe gem)
   stripe: "stripe",
-  "SpreeStripe::Gateway": "stripe",
-  "Spree::Gateway::StripeGateway": "stripe",
-  // Adyen (spree_adyen gem)
+  "RepalisStripe::Gateway": "stripe",
+  "Repalis::Gateway::StripeGateway": "stripe",
+  // Adyen (repalis_adyen gem)
   adyen: "adyen",
-  "SpreeAdyen::Gateway": "adyen",
-  "Spree::Gateway::AdyenGateway": "adyen",
-  // PayPal (spree_paypal_checkout gem)
+  "RepalisAdyen::Gateway": "adyen",
+  "Repalis::Gateway::AdyenGateway": "adyen",
+  // PayPal (repalis_paypal_checkout gem)
   paypal_checkout: "paypal",
   paypal: "paypal",
-  "SpreePaypalCheckout::Gateway": "paypal",
-  "Spree::Gateway::PayPalExpress": "paypal",
-  // Razorpay (spree_razorpay_checkout gem)
+  "RepalisPaypalCheckout::Gateway": "paypal",
+  "Repalis::Gateway::PayPalExpress": "paypal",
+  // Razorpay (repalis_razorpay_checkout gem)
   razorpay_checkout: "razorpay",
   razorpay: "razorpay",
-  "SpreeRazorpayCheckout::Gateway": "razorpay",
-  "Spree::Gateway::RazorpayGateway": "razorpay",
+  "RepalisRazorpayCheckout::Gateway": "razorpay",
+  "Repalis::Gateway::RazorpayGateway": "razorpay",
 };
 
 /**
- * Resolve a Spree PaymentMethod.type to a frontend gateway identifier.
+ * Resolve a Repalis PaymentMethod.type to a frontend gateway identifier.
  * Returns "unknown" for unrecognised session-based gateways.
  */
 export function resolveGatewayId(paymentMethodType: string): GatewayId {
@@ -78,7 +78,7 @@ export interface PayPalSessionOptions {
 }
 
 /**
- * A PayPal session's SDK options. Spree writes the client id and intent on
+ * A PayPal session's SDK options. Repalis writes the client id and intent on
  * every session, so one without them is a misconfigured backend: the method
  * shows as unavailable rather than loading PayPal with guessed values.
  *
@@ -105,7 +105,7 @@ export interface AdyenSessionOptions {
 }
 
 /**
- * An Adyen session's Drop-in options. Spree writes the client key and
+ * An Adyen session's Drop-in options. Repalis writes the client key and
  * environment on every session, so one without them is a misconfigured
  * backend (a client key is blank until the gateway's setup has run): the
  * method shows as unavailable rather than loading Drop-in in a guessed

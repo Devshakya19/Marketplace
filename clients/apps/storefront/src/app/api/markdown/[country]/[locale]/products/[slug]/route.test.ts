@@ -1,5 +1,5 @@
 // @vitest-environment node
-import { SpreeError } from "@/lib/repalis/sdk";
+import { RepalisError } from "@/lib/repalis/sdk";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 const api = vi.hoisted(() => ({
@@ -192,7 +192,7 @@ describe("GET product Markdown", () => {
 
   it("answers 404 in Markdown for an unknown product", async () => {
     api.getProduct.mockRejectedValue(
-      new SpreeError({ error: { code: "record_not_found", message: "" } }, 404),
+      new RepalisError({ error: { code: "record_not_found", message: "" } }, 404),
     );
 
     const response = await get("us", "en", "gone");
@@ -207,7 +207,7 @@ describe("GET product Markdown", () => {
   it("answers 404 when the cache hands back the Store API's 404 without its status", async () => {
     // How an error thrown inside "use cache" reaches the route.
     const rebuilt = Object.assign(new Error("Product not found"), {
-      name: "SpreeError",
+      name: "RepalisError",
     });
     api.getProduct.mockRejectedValue(rebuilt);
     api.isMissing.mockResolvedValue(true);

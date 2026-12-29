@@ -63,7 +63,7 @@ export const storeApiFetch: typeof fetch = async (input, init) => {
 };
 
 /**
- * Initialize the Spree Next.js integration.
+ * Initialize the Repalis Next.js integration.
  * Call this once in your app (e.g., in `lib/storefront.ts`).
  * If not called, the client will auto-initialize from REPALIS_API_URL and REPALIS_PUBLISHABLE_KEY env vars.
  */

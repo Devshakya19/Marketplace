@@ -1,4 +1,4 @@
-import { SpreeError } from "@/lib/repalis/sdk";
+import { RepalisError } from "@/lib/repalis/sdk";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 const mockClient = {
@@ -49,7 +49,7 @@ describe("getOrderPaperwork", () => {
   // A failing request list must not hide invoices the buyer already has.
   it("keeps invoices and documents when the requests fail", async () => {
     mockClient.orders.invoiceRequests.list.mockRejectedValue(
-      new SpreeError({ error: { code: "forbidden", message: "no" } }, 403),
+      new RepalisError({ error: { code: "forbidden", message: "no" } }, 403),
     );
 
     expect(await getOrderPaperwork("or_1")).toEqual({
@@ -78,7 +78,7 @@ describe("getOrderPaperwork", () => {
 
   // withAuthRefresh renews the token only when the 401 reaches it.
   it("passes an expired token on to withAuthRefresh", async () => {
-    const expired = new SpreeError(
+    const expired = new RepalisError(
       { error: { code: "unauthorized", message: "expired" } },
       401,
     );
@@ -141,7 +141,7 @@ describe("requestInvoice", () => {
     );
   });
 
-  it("refuses an EU VAT number in the wrong format without calling Spree", async () => {
+  it("refuses an EU VAT number in the wrong format without calling Repalis", async () => {
     const result = await requestInvoice("or_1", { tax_id: "DE12345" });
 
     expect(result).toEqual({ success: false, error: "Check the VAT number" });

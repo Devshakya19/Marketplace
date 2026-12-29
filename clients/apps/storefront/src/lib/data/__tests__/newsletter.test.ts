@@ -51,7 +51,7 @@ describe("subscribeToNewsletter", () => {
     );
   });
 
-  it("rejects an address that is not an email without calling Spree", async () => {
+  it("rejects an address that is not an email without calling Repalis", async () => {
     await expect(subscribeToNewsletter("nope")).resolves.toEqual({
       success: false,
       error: "invalid_email",

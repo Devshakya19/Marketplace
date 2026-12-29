@@ -42,5 +42,3 @@ export class RepalisError extends Error {
     this.details = resolvedDetails;
   }
 }
-
-export { RepalisError as SpreeError };

@@ -3,7 +3,7 @@ import type { CountryWithMarket } from "@/contexts/StoreContext";
 import { routeCountryOf } from "@/lib/codes";
 import { getPathWithoutPrefix } from "@/lib/utils/path";
 
-const LINK_KEY = "spree-agent-checkout-link";
+const LINK_KEY = "repalis-agent-checkout-link";
 
 export interface CheckoutLink {
   id: string | null;

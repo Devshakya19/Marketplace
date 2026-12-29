@@ -56,7 +56,7 @@ describe("DocumentShell", () => {
       DocumentShell({ children: null, locale: "en" }),
     );
 
-    expect(html).toContain('<meta name="generator" content="Spree Commerce"/>');
+    expect(html).toContain('<meta name="generator" content="Repalis Commerce"/>');
   });
 
   it("sets the document direction for RTL language tags", () => {

@@ -9,9 +9,9 @@ if (existsSync(".env.e2e")) process.loadEnvFile(".env.e2e");
  * Playwright config for the storefront E2E suite.
  *
  * Prerequisites (run once before `pnpm run test:e2e`):
- *   pnpm run e2e:up     # boots Docker + bootstraps Spree via @spree/cli
+ *   pnpm run e2e:up     # boots Docker + bootstraps Repalis via @repalis/cli
  *
- * That seeds Spree with sample data and writes `.env.e2e` with the
+ * That seeds Repalis with sample data and writes `.env.e2e` with the
  * publishable key the storefront needs.
  *
  * The `webServer` block boots `next dev` against `.env.e2e` and waits for it
@@ -20,7 +20,7 @@ if (existsSync(".env.e2e")) process.loadEnvFile(".env.e2e");
 export default defineConfig({
   testDir: "./e2e",
   // The guest checkout walks home → PDP → cart → checkout → Stripe against
-  // dev-mode Next.js + dockerized Spree, which blows well past Playwright's
+  // dev-mode Next.js + dockerized Repalis, which blows well past Playwright's
   // 30s default on CI runners — each retry was dying mid-flow wherever it
   // happened to be standing.
   timeout: 120_000,

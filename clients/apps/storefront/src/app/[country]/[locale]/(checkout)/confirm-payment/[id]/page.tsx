@@ -20,7 +20,7 @@ interface ConfirmPaymentPageProps {
  *
  * When a customer returns from an offsite gateway (e.g. Stripe 3D Secure,
  * Adyen Klarna/iDEAL), the payment webhook may not have arrived yet. This page:
- * 1. Tries to complete the payment session (tells Spree to check with the provider)
+ * 1. Tries to complete the payment session (tells Repalis to check with the provider)
  * 2. If successful, completes the order and redirects to order-placed
  * 3. If failed, redirects back to checkout with an error
  */
@@ -39,7 +39,7 @@ export default function ConfirmPaymentPage({
     if (attemptedRef.current) return;
     attemptedRef.current = true;
 
-    // Stripe: ?session={spreeSessionId}
+    // Stripe: ?session={repalisSessionId}
     // Adyen:  ?sessionId={adyenSessionId}&redirectResult=...
     const sessionId = searchParams.get("session");
     const sessionResult = searchParams.get("sessionResult");

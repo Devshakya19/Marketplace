@@ -14,8 +14,8 @@ describe("redactRequest", () => {
       path: "/us/en/cart/resume?id=cart_abc123&token=secret",
       method: "GET",
       headers: {
-        "x-spree-request-search": "?id=cart_abc123&token=secret",
-        "x-spree-token": "secret",
+        "x-repalis-request-search": "?id=cart_abc123&token=secret",
+        "x-repalis-token": "secret",
         referer: "https://shop.test/account/reset-password?token=secret",
         accept: "text/html",
       },
@@ -25,8 +25,8 @@ describe("redactRequest", () => {
       "/us/en/cart/resume?id=cart_abc123&token=%5BFiltered%5D",
     );
     expect(redacted.headers).toEqual({
-      "x-spree-request-search": "[Filtered]",
-      "x-spree-token": "[Filtered]",
+      "x-repalis-request-search": "[Filtered]",
+      "x-repalis-token": "[Filtered]",
       referer: "[Filtered]",
       accept: "text/html",
     });
@@ -72,7 +72,7 @@ describe("response headers", () => {
           header.includes(snippet),
         );
 
-      expect(denied("x-middleware-request-x-spree-request-search")).toBe(true);
+      expect(denied("x-middleware-request-x-repalis-request-search")).toBe(true);
       expect(denied("location")).toBe(true);
       expect(denied("content-type")).toBe(false);
     },

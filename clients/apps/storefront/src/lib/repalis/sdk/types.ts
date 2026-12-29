@@ -42,7 +42,7 @@ export type SellerSort = string;
 
 export interface RequestOptions {
   token?: string;
-  spreeToken?: string;
+  cartToken?: string;
   locale?: LocaleCode;
   currency?: CurrencyCode;
   country?: CountryCode;

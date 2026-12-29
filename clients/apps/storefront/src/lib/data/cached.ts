@@ -34,7 +34,7 @@ export const PRODUCT_METADATA_EXPAND = ["primary_media"];
 /**
  * Minimal set of Product fields required to render a <ProductCard> and
  * fire listing analytics. Passed via the SDK's `fields` param on listing
- * fetches so Spree returns a narrowed payload — this shrinks the cached
+ * fetches so Repalis returns a narrowed payload — this shrinks the cached
  * entry, the RSC→client serialization, and the streaming HTML size.
  *
  * `categories` is included so `mapProductToGA4Item` can populate the

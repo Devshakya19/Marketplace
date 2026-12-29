@@ -1,4 +1,4 @@
-import { SpreeError } from "@/lib/repalis/sdk";
+import { RepalisError } from "@/lib/repalis/sdk";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 const listSellers = vi.fn();
@@ -80,7 +80,7 @@ describe("cachedGetSeller", () => {
 
   it("returns null only for a real Store API 404", async () => {
     getSellerFromApi.mockRejectedValue(
-      new SpreeError(
+      new RepalisError(
         { error: { code: "not_found", message: "Seller not found" } },
         404,
       ),
@@ -90,7 +90,7 @@ describe("cachedGetSeller", () => {
   });
 
   it("does not turn a Store API 500 into a cacheable not-found result", async () => {
-    const error = new SpreeError(
+    const error = new RepalisError(
       { error: { code: "internal_error", message: "Store API unavailable" } },
       500,
     );

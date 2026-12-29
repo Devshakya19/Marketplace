@@ -24,7 +24,7 @@ test.describe("product page", () => {
     page,
   }) => {
     await page.setViewportSize({ width: 1440, height: 900 });
-    // scripts/e2e/bootstrap-spree.sh gives this product two images.
+    // scripts/e2e/bootstrap-repalis.sh gives this product two images.
     await page.goto(`${BASE_PATH}/products/e2e-two-option-tee`);
 
     // The mobile carousel's image buttons are in the page too, hidden.
@@ -70,7 +70,7 @@ test.describe("product page", () => {
   });
 });
 
-// Created by scripts/e2e/bootstrap-spree.sh with Color and Size assigned, but
+// Created by scripts/e2e/bootstrap-repalis.sh with Color and Size assigned, but
 // variants in S and M only.
 test("the variant picker leaves out an option no variant uses", async ({
   page,
@@ -83,7 +83,7 @@ test("the variant picker leaves out an option no variant uses", async ({
   await expect(main.getByRole("group", { name: /^Color/ })).toHaveCount(0);
 });
 
-// Created by scripts/e2e/bootstrap-spree.sh: black in S, M and L, red in S and
+// Created by scripts/e2e/bootstrap-repalis.sh: black in S, M and L, red in S and
 // M only. Everything is $20 except red M, on sale at $15 instead of $25, and
 // black L is sold out.
 test.describe("product page with color and size options", () => {

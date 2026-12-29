@@ -27,9 +27,9 @@ function signedRequest(
     method: "POST",
     body,
     headers: {
-      "x-spree-webhook-signature": signature,
-      "x-spree-webhook-timestamp": timestamp,
-      "x-spree-webhook-event": name,
+      "x-repalis-webhook-signature": signature,
+      "x-repalis-webhook-timestamp": timestamp,
+      "x-repalis-webhook-event": name,
     },
   });
 }

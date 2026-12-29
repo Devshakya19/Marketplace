@@ -1,5 +1,5 @@
 import type { RequestOptions } from "@/lib/repalis/sdk";
-import { SpreeError } from "@/lib/repalis/sdk";
+import { RepalisError } from "@/lib/repalis/sdk";
 import { io } from "next/cache";
 import { getBuyerIpOptions } from "./buyer-ip";
 import { getClient } from "./config";
@@ -28,7 +28,7 @@ export type SessionState =
  */
 export function isAuthError(error: unknown): boolean {
   return (
-    error instanceof SpreeError &&
+    error instanceof RepalisError &&
     (error.status === 401 || error.status === 403)
   );
 }
@@ -62,7 +62,7 @@ export async function getAuthOptions(): Promise<RequestOptions> {
  * Execute an authenticated request with automatic token refresh on 401.
  * @param fn - Function that takes RequestOptions and returns a promise
  * @returns The result of the function
- * @throws SpreeError if auth fails after refresh attempt
+ * @throws RepalisError if auth fails after refresh attempt
  */
 export async function withAuthRefresh<T>(
   fn: (options: RequestOptions) => Promise<T>,
@@ -70,7 +70,7 @@ export async function withAuthRefresh<T>(
   const options = await getAuthOptions();
 
   if (!options.token) {
-    throw new SpreeError(
+    throw new RepalisError(
       { error: { code: "unauthorized", message: "Not authenticated" } },
       401,
     );
@@ -80,7 +80,7 @@ export async function withAuthRefresh<T>(
     return await fn(options);
   } catch (error: unknown) {
     // If 401, try refreshing the token using the refresh token
-    if (error instanceof SpreeError && error.status === 401) {
+    if (error instanceof RepalisError && error.status === 401) {
       const newToken = await tryRefresh();
       if (newToken) {
         return await fn({ ...options, token: newToken });

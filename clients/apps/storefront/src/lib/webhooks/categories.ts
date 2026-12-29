@@ -6,7 +6,7 @@ import { cacheTagSuffix, SURFACES } from "@/lib/repalis/surface";
  * Category events that change what the storefront shows: the navigation,
  * category pages and their banners, category product listings and the
  * category filter. The webhook endpoint must be subscribed to these events;
- * storefront sync in Spree Admin subscribes to them for you.
+ * storefront sync in Repalis Admin subscribes to them for you.
  */
 export const CATEGORY_EVENTS = [
   "category.created",

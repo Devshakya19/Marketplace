@@ -63,9 +63,9 @@ export function createWebhookHandler(options: CreateWebhookHandlerOptions) {
     }
 
     const body = await request.text();
-    const signature = request.headers.get("x-spree-webhook-signature");
-    const timestamp = request.headers.get("x-spree-webhook-timestamp");
-    const eventName = request.headers.get("x-spree-webhook-event");
+    const signature = request.headers.get("x-repalis-webhook-signature");
+    const timestamp = request.headers.get("x-repalis-webhook-timestamp");
+    const eventName = request.headers.get("x-repalis-webhook-event");
 
     if (!signature || !timestamp) {
       return NextResponse.json(

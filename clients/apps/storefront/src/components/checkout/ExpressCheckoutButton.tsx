@@ -37,7 +37,7 @@ import {
   buildLineItems,
   buildSheetLineItems,
   buildShippingRateMap,
-  buildSpreeAddress,
+  buildRepalisAddress,
   canOfferExpressCheckout,
   deliveryRateSelections,
   holdsDeliveryMethod,
@@ -325,8 +325,8 @@ function ExpressCheckoutInner({
 
         const prepareResult = await expressCheckoutPreparePayment(orderId, {
           email,
-          shipAddress: buildSpreeAddress(shippingName, shipAddr, phone),
-          billAddress: buildSpreeAddress(billingName, billAddr, phone),
+          shipAddress: buildRepalisAddress(shippingName, shipAddr, phone),
+          billAddress: buildRepalisAddress(billingName, billAddr, phone),
         });
 
         if (!prepareResult.success) {

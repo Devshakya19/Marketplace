@@ -3,7 +3,7 @@ import { BASE_PATH } from "./support";
 
 /**
  * The footer lists the policies the store publishes through the Store API,
- * including the extra one bootstrap-spree.sh adds to the default set.
+ * including the extra one bootstrap-repalis.sh adds to the default set.
  */
 test("the footer links every policy the store publishes", async ({ page }) => {
   await page.goto(BASE_PATH);

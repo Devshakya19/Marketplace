@@ -4,10 +4,10 @@ import { revalidateTag } from "next/cache";
 /**
  * Collection events that change what the storefront shows: the home hero and
  * shelves, the collections list and each collection's page and products.
- * Spree announces a collection being created, changed or deleted, going live
+ * Repalis announces a collection being created, changed or deleted, going live
  * on a channel or coming down, and a product joining or leaving it. The
  * webhook endpoint must be subscribed to these events; storefront sync in
- * Spree Admin subscribes to them for you.
+ * Repalis Admin subscribes to them for you.
  */
 export const COLLECTION_EVENTS = [
   "collection.created",

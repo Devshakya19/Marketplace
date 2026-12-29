@@ -1,7 +1,7 @@
 import { getConfig } from "@/lib/repalis";
 import { buyerIpFrom } from "@/lib/repalis/buyer-ip";
 
-/** A feed's slug as Spree writes it, with the extension of its format. */
+/** A feed's slug as Repalis writes it, with the extension of its format. */
 const FEED_FILE = /^([a-z0-9_-]+)\.(?:xml|jsonl)$/;
 
 /** What a shopping service sends to skip a file it already has. */
@@ -11,13 +11,13 @@ const FILE_HEADERS = ["content-type", "etag", "last-modified"];
 
 /**
  * A shopping service checks its copy on every fetch, and a CDN answers for
- * ten minutes, so repeated requests for a large file do not all reach Spree.
+ * ten minutes, so repeated requests for a large file do not all reach Repalis.
  */
 const FILE_CACHE_CONTROL = "public, max-age=0, s-maxage=600, must-revalidate";
 
 /**
- * How long Spree may take to start answering. Longer than other reads get:
- * Spree fetches the whole file from storage before it sends the first byte.
+ * How long Repalis may take to start answering. Longer than other reads get:
+ * Repalis fetches the whole file from storage before it sends the first byte.
  */
 const ANSWER_TIMEOUT_MS = 30_000;
 
@@ -61,13 +61,13 @@ async function fetchFeedFile(
   market: { country: string; locale: string },
 ): Promise<Response> {
   const { baseUrl, publishableKey } = getConfig();
-  const headers = new Headers({ "x-spree-api-key": publishableKey });
+  const headers = new Headers({ "x-repalis-api-key": publishableKey });
   for (const name of REVALIDATION_HEADERS) {
     const value = request.headers.get(name);
     if (value) headers.set(name, value);
   }
   const buyerIp = buyerIpFrom(request.headers);
-  if (buyerIp) headers.set("x-spree-buyer-ip", buyerIp);
+  if (buyerIp) headers.set("x-repalis-buyer-ip", buyerIp);
 
   const deadline = new AbortController();
   const timer = setTimeout(() => deadline.abort(), ANSWER_TIMEOUT_MS);
@@ -90,7 +90,7 @@ async function fetchFeedFile(
 
 /**
  * A product feed file, such as `/us/en/feeds/google.xml` for Google Merchant
- * Center or `/us/en/feeds/openai.jsonl` for ChatGPT. Spree generates the files
+ * Center or `/us/en/feeds/openai.jsonl` for ChatGPT. Repalis generates the files
  * (Settings → Product feeds) and gives them only to a server-side key, so
  * the storefront passes them on from its own domain. The Store API matches
  * the country and language exactly.

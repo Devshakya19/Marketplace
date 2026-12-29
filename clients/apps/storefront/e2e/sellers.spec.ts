@@ -2,7 +2,7 @@ import { expect, test } from "@playwright/test";
 import { BASE_PATH, waitForHydration } from "./support";
 
 /**
- * Seller pages, against the marketplace seller bootstrap-spree.sh seeds with
+ * Seller pages, against the marketplace seller bootstrap-repalis.sh seeds with
  * an about text, one policy and one product.
  */
 

@@ -1,4 +1,4 @@
-import { SpreeError } from "@/lib/repalis/sdk";
+import { RepalisError } from "@/lib/repalis/sdk";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 const mockClient = {
@@ -54,7 +54,7 @@ describe("agent checkout links", () => {
     expect(mockClient.carts.get).toHaveBeenCalledWith(
       cart.id,
       {},
-      { spreeToken: "link-token", buyerIp: "203.0.113.7" },
+      { cartToken: "link-token", buyerIp: "203.0.113.7" },
     );
     expect(mockClient.carts.rotateToken).not.toHaveBeenCalled();
     expect(setCartCookies).not.toHaveBeenCalled();
@@ -93,7 +93,7 @@ describe("agent checkout links", () => {
 
   it("calls a link whose token no longer opens the cart invalid", async () => {
     mockClient.carts.get.mockRejectedValue(
-      new SpreeError({ error: { code: "test", message: "not found" } }, 404),
+      new RepalisError({ error: { code: "test", message: "not found" } }, 404),
     );
 
     await expect(getAgentCart(cart.id, "used-token")).resolves.toEqual({
@@ -104,7 +104,7 @@ describe("agent checkout links", () => {
 
   it("does not call a good link broken when the lookup itself fails", async () => {
     mockClient.carts.get.mockRejectedValue(
-      new SpreeError({ error: { code: "test", message: "rate limited" } }, 429),
+      new RepalisError({ error: { code: "test", message: "rate limited" } }, 429),
     );
 
     await expect(getAgentCart(cart.id, "link-token")).resolves.toEqual({
@@ -121,7 +121,7 @@ describe("agent checkout links", () => {
     ).resolves.toEqual({ success: true, cartId: cart.id, region });
     expect(mockClient.carts.rotateToken).toHaveBeenCalledWith(cart.id, {
       buyerIp: "203.0.113.7",
-      spreeToken: "link-token",
+      cartToken: "link-token",
       idempotencyKey: "takeover-1",
     });
     expect(setCartCookies).toHaveBeenCalledWith(cart.id, "new-token");
@@ -130,7 +130,7 @@ describe("agent checkout links", () => {
   it("tells a used link whose cart this browser holds from a dead one", async () => {
     getCartId.mockResolvedValue(cart.id);
     mockClient.carts.get.mockRejectedValue(
-      new SpreeError({ error: { code: "test", message: "forbidden" } }, 403),
+      new RepalisError({ error: { code: "test", message: "forbidden" } }, 403),
     );
 
     await expect(getAgentCart(cart.id, "used-token")).resolves.toEqual({
@@ -159,7 +159,7 @@ describe("agent checkout links", () => {
 
     expect(mockClient.carts.associate).toHaveBeenCalledWith(cart.id, {
       token: "jwt",
-      spreeToken: "new-token",
+      cartToken: "new-token",
     });
   });
 
@@ -177,7 +177,7 @@ describe("agent checkout links", () => {
 
   it("keeps no cookie when the link was already used", async () => {
     mockClient.carts.rotateToken.mockRejectedValue(
-      new SpreeError({ error: { code: "test", message: "forbidden" } }, 403),
+      new RepalisError({ error: { code: "test", message: "forbidden" } }, 403),
     );
 
     await expect(
@@ -188,7 +188,7 @@ describe("agent checkout links", () => {
 
   it("gives up on a cart that became an order during the takeover", async () => {
     mockClient.carts.rotateToken.mockRejectedValue(
-      new SpreeError(
+      new RepalisError(
         { error: { code: "cart_invalid_state", message: "completed" } },
         409,
       ),

@@ -1,4 +1,4 @@
-const CART_LOCK = "spree-cart";
+const CART_LOCK = "repalis-cart";
 
 async function withLock<T>(
   mode: LockMode,

@@ -5,21 +5,21 @@ import { StoreLogo } from "@/components/layout/StoreLogo";
 describe("StoreLogo", () => {
   it("shows the uploaded logo, named and titled after the store", () => {
     render(
-      <StoreLogo name="Spree Store" logoUrl="https://cdn.test/logo.png" />,
+      <StoreLogo name="Repalis Store" logoUrl="https://cdn.test/logo.png" />,
     );
 
-    const logo = screen.getByRole("img", { name: "Spree Store" });
+    const logo = screen.getByRole("img", { name: "Repalis Store" });
     expect(logo).toHaveAttribute("src", "https://cdn.test/logo.png");
-    expect(logo).toHaveAttribute("title", "Spree Store");
+    expect(logo).toHaveAttribute("title", "Repalis Store");
   });
 
   it("shows the store's name when no logo is uploaded", () => {
-    render(<StoreLogo name="Spree Store" logoUrl={null} />);
+    render(<StoreLogo name="Repalis Store" logoUrl={null} />);
 
     expect(screen.queryByRole("img")).not.toBeInTheDocument();
-    expect(screen.getByText("Spree Store")).toHaveAttribute(
+    expect(screen.getByText("Repalis Store")).toHaveAttribute(
       "title",
-      "Spree Store",
+      "Repalis Store",
     );
   });
 });

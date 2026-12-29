@@ -30,11 +30,11 @@ export async function GET(
   try {
     upstream = await fetch(url, {
       headers: {
-        "X-Spree-Api-Key": publishableKey,
+        "X-Repalis-Api-Key": publishableKey,
         Authorization: `Bearer ${token}`,
-        // As the SDK sends it, so Spree limits each shopper on their own
+        // As the SDK sends it, so Repalis limits each shopper on their own
         // address rather than the storefront server's.
-        ...(buyerIp ? { "X-Spree-Buyer-Ip": buyerIp } : {}),
+        ...(buyerIp ? { "X-Repalis-Buyer-Ip": buyerIp } : {}),
       },
       cache: "no-store",
     });
@@ -45,7 +45,7 @@ export async function GET(
     return new NextResponse(null, { status: upstream.status || 502 });
   }
 
-  // Spree sends every file as an attachment. Keep it that way even if it
+  // Repalis sends every file as an attachment. Keep it that way even if it
   // didn't, so a document a seller or buyer uploaded never renders on the
   // storefront's origin.
   const disposition = upstream.headers.get("Content-Disposition");

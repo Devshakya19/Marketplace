@@ -1,10 +1,10 @@
-# Next.js Spree Storefront
+# Next.js Repalis Storefront
 
 Instructions for coding agents working on this storefront. This is the only agent instruction file in the repository. A tool that does not read `AGENTS.md` on its own needs to be pointed at it.
 
 ## Project Overview
 
-This is a headless e-commerce storefront built with Next.js 16 and React 19. It talks to a [Spree Commerce](https://spreecommerce.org) 6 backend through the Store API v3, using `@spree/sdk`.
+This is a headless e-commerce storefront built with Next.js 16 and React 19. It talks to a [Repalis Commerce](https://repaliscommerce.org) 6 backend through the Store API v3, using `@repalis/sdk`.
 
 ## Commands
 
@@ -17,7 +17,7 @@ pnpm test                 # every unit test (Vitest)
 pnpm test:changed         # unit tests affected by this branch's changes vs origin/main
 pnpm icons                # rewrite src/components/ui/icon-paths.ts from Phosphor
 pnpm run check:locales    # every messages/*.json has the same keys as en.json
-pnpm e2e:up               # start the Docker Spree backend and write .env.e2e
+pnpm e2e:up               # start the Docker Repalis backend and write .env.e2e
 pnpm test:e2e             # Playwright specs in e2e/ (needs e2e:up)
 pnpm e2e:down             # stop the backend and delete its data
 ```
@@ -37,7 +37,7 @@ Checks run for you. Claude Code formats each file it edits with Biome and runs B
 
 - Unit tests are Vitest with jsdom (`vitest.config.ts`, setup in `src/__tests__/setup.tsx`). They live next to the code or in a `__tests__` folder beside it, named `*.test.ts` or `*.test.tsx` under `src/`. Use React Testing Library for components, and test Server Actions directly with the SDK client mocked, as `src/lib/data/__tests__/` does.
 - Before pushing, run `pnpm test:changed`; CI runs the whole suite.
-- E2E specs are Playwright, in `e2e/`. They need the Docker Spree backend: `pnpm e2e:up` starts it and writes `.env.e2e`, and Playwright then boots `next dev` on port 3001 with that file. Run one spec with `pnpm test:e2e e2e/cart.spec.ts`. Full E2E runs are mostly CI's job: push and watch `gh pr checks --watch`.
+- E2E specs are Playwright, in `e2e/`. They need the Docker Repalis backend: `pnpm e2e:up` starts it and writes `.env.e2e`, and Playwright then boots `next dev` on port 3001 with that file. Run one spec with `pnpm test:e2e e2e/cart.spec.ts`. Full E2E runs are mostly CI's job: push and watch `gh pr checks --watch`.
 - A change a shopper can see ships with a Playwright spec, except changes to visual design. Don't add E2E specs for layout, sizes, positions, spacing or styling; check those in the browser.
 - UI strings live in `messages/<locale>.json`, read through next-intl. Add every new key to all locale files; `pnpm run check:locales` fails when their keys differ from `en.json`.
 
@@ -51,15 +51,15 @@ Several agents can work on this repository at once, one task per git worktree.
 - Don't stop a dev server or Docker stack you didn't start. Stop your own by its process id.
 - Full E2E runs are CI's job. The Docker backend binds fixed ports, and Playwright reuses whatever server answers on port 3001, which may be another worktree's code. Run a targeted spec locally only when no other session is using them.
 
-## Spree 6 is not the Spree you remember
+## Repalis 6 is not the Repalis you remember
 
-Most Spree code online, and in model training data, is for Spree 4 and 5. Spree 6 is fully headless, and much of that code no longer works. Don't write Spree code from memory: copy the patterns in `src/lib/data/` and check the docs below.
+Most Repalis code online, and in model training data, is for Repalis 4 and 5. Repalis 6 is fully headless, and much of that code no longer works. Don't write Repalis code from memory: copy the patterns in `src/lib/data/` and check the docs below.
 
-| Gone in Spree 6 | Use instead |
+| Gone in Repalis 6 | Use instead |
 | --- | --- |
-| `@spree/storefront-api-v2-sdk`, `makeClient`, API v2 (`/api/v2/storefront`) | `@spree/sdk` and `createClient`, on the Store API v3 (`/api/v3/store`) |
+| `@repalis/storefront-api-v2-sdk`, `makeClient`, API v2 (`/api/v2/storefront`) | `@repalis/sdk` and `createClient`, on the Store API v3 (`/api/v3/store`) |
 | `client.cart.*`, `client.checkout.*`, `client.orders.lineItems.*` | `client.carts.*`: a cart holds checkout until `client.carts.complete` turns it into an order |
-| The `orderToken` and `bearerToken` options | `spreeToken` (the guest cart token) and `token` (the customer JWT) |
+| The `orderToken` and `bearerToken` options | `cartToken` (the guest cart token) and `token` (the customer JWT) |
 | `include` / `includes` strings and JSON:API `data.attributes` | `expand: string[]`, and flat objects with fields at the top level |
 | `per_page` | `limit` |
 | `StoreProduct`, `StoreVariant`, `StoreOrder`, `StoreLineItem`, `StoreImage` types | `Product`, `Variant`, `Order`, `LineItem`, `Media` |
@@ -69,11 +69,11 @@ Most Spree code online, and in model training data, is for Spree 4 and 5. Spree 
 
 Where to look things up:
 
-- https://spreecommerce.org/docs/developer/upgrades/spree-6-vs-older-versions.md — how Spree 6 differs from Spree 4 and 5
-- https://spreecommerce.org/docs/llms.txt — the index of every documentation page. Add `.md` to any docs URL to read it as Markdown
-- https://spreecommerce.org/docs/developer/sdk/quickstart.md — the Store SDK; carts and checkout are in https://spreecommerce.org/docs/developer/sdk/store/cart-checkout.md
-- https://spreecommerce.org/docs/api-reference/store.yaml — the Store API OpenAPI spec
-- `node_modules/@spree/sdk/dist/` — the types of the SDK version this project runs. When the docs and the installed types disagree, the installed types win
+- https://repaliscommerce.org/docs/developer/upgrades/repalis-6-vs-older-versions.md — how Repalis 6 differs from Repalis 4 and 5
+- https://repaliscommerce.org/docs/llms.txt — the index of every documentation page. Add `.md` to any docs URL to read it as Markdown
+- https://repaliscommerce.org/docs/developer/sdk/quickstart.md — the Store SDK; carts and checkout are in https://repaliscommerce.org/docs/developer/sdk/store/cart-checkout.md
+- https://repaliscommerce.org/docs/api-reference/store.yaml — the Store API OpenAPI spec
+- `node_modules/@repalis/sdk/dist/` — the types of the SDK version this project runs. When the docs and the installed types disagree, the installed types win
 
 ## Tech Stack
 
@@ -81,7 +81,7 @@ Where to look things up:
 - **React:** 19
 - **Styling:** Tailwind CSS
 - **UI primitives:** UI SDK (`@ui-sdk/react`, `@ui-sdk/core`), wrapped in `src/components/ui/`
-- **API Client:** `@spree/sdk`
+- **API Client:** `@repalis/sdk`
 - **Language:** TypeScript
 - **Tooling:** pnpm, Biome, Vitest, Playwright, lefthook
 
@@ -107,11 +107,11 @@ The components in `src/components/ui/` are built on [UI SDK](https://github.com/
 src/
 ├── app/                          # Next.js App Router
 │   ├── api/markdown/             # Markdown versions of product and category pages
-│   ├── api/webhooks/spree/       # Spree webhook receiver
+│   ├── api/webhooks/repalis/       # Repalis webhook receiver
 │   └── [country]/[locale]/       # Internationalized routes
 │       ├── (checkout)/           # Checkout route group (minimal layout)
 │       ├── (storefront)/         # Storefront route group (full layout)
-│       └── (wholesale)/          # Opt-in B2B portal (SPREE_WHOLESALE_CHANNEL)
+│       └── (wholesale)/          # Opt-in B2B portal (REPALIS_WHOLESALE_CHANNEL)
 ├── components/                   # Reusable UI components
 ├── contexts/                     # React Context providers
 ├── hooks/                        # Shared client hooks
@@ -123,9 +123,9 @@ src/
 │   ├── emails/                   # Transactional emails (React Email) and sending
 │   ├── markdown/                 # Markdown pages for agents: rewrites, builders, escaping
 │   ├── metadata/                 # generateMetadata builders per page type
-│   ├── spree/                    # SDK client, cookies, auth refresh, surfaces
+│   ├── repalis/                    # SDK client, cookies, auth refresh, surfaces
 │   ├── utils/                    # Small shared helpers (addresses, prices, filters, paths, …)
-│   └── webhooks/                 # Handlers for Spree webhook events
+│   └── webhooks/                 # Handlers for Repalis webhook events
 ├── proxy.ts                      # Country and locale routing
 └── types/                        # TypeScript type definitions
 messages/                         # UI strings, one JSON file per locale
@@ -172,7 +172,7 @@ export function AddToCartButton({ variantId }: { variantId: string }) {
 - **Stream** with `loading.tsx` or `Suspense` boundaries around slow parts of a page.
 - **`generateStaticParams` runs at build time with no request**, so call `getClient()` directly there: the data functions in `src/lib/data/` read request cookies.
 - **Metadata** comes from the builders in `src/lib/metadata/`. A product's social image is `product.primary_media?.og_image_url || product.thumbnail_url`.
-- **Images:** use `next/image` with a `Media` URL (`large_url || original_url`) and `media.alt`. Spree's image host is allowed in `next.config.ts` from `REPALIS_IMAGES_URL` or `REPALIS_API_URL`.
+- **Images:** use `next/image` with a `Media` URL (`large_url || original_url`) and `media.alt`. Repalis's image host is allowed in `next.config.ts` from `REPALIS_IMAGES_URL` or `REPALIS_API_URL`.
 - **Links:** Partial Prefetching is on (`partialPrefetching` in `next.config.ts`), so a `Link` in view prefetches only the shell its route shares. Link to products, categories, collections, sellers and policies with `IntentLink` (`src/components/navigation/`), which prefetches the page's own content on hover, focus or touch. Don't pass `prefetch={true}` to links in a grid: each one costs a server request.
 - **Below-the-fold sections** that load their own data call `await navigation()` (`next/cache`) first, inside `Suspense`, to stay out of those prefetches.
 - **Drawers, dialogs and menus load when first opened.** Keep the trigger in the page's bundle and the overlay in its own file behind `LazyOverlay` (`src/components/ui/lazy-overlay.tsx`), as `src/components/layout/SearchToggle.tsx` does. One static import of `ui/dialog`, `ui/sheet` or `ui/dropdown-menu` on a common path puts it back on every page. Rendering `next/dynamic` from a Server Component does not defer the download.
@@ -185,7 +185,7 @@ JSON-LD builders live in `src/lib/seo.ts` and render through `src/components/seo
 
 Product and category pages also answer as Markdown at their URL plus `.md`. `MARKDOWN_REWRITES` in `src/lib/markdown/rewrites.ts`, loaded by `next.config.ts`, sends those URLs to the route handlers under `src/app/api/markdown/`; the proxy does not run for them, so the handlers read the country and language from the URL, not from cookies, and check them against the Markets as the layout does. They call the same cached data functions as the page. Pass every store-provided string through the escaping helpers in `src/lib/markdown/text.ts`.
 
-## Spree SDK Usage
+## Repalis SDK Usage
 
 ### Server-Side Data Fetching
 
@@ -193,7 +193,7 @@ Product and category pages also answer as Markdown at their URL plus `.md`. `MAR
 // src/lib/data/products.ts
 "use server";
 
-import type { ProductListParams } from "@spree/sdk";
+import type { ProductListParams } from "@repalis/sdk";
 import { getClient, getLocaleOptions } from "@/lib/repalis";
 
 export async function getProducts(params?: ProductListParams) {
@@ -230,7 +230,7 @@ export async function login(email: string, password: string) {
 
 `finalizeAuth`, in the same file, is shared by login, registration and password reset. It stores the JWT in the httpOnly `_repalis_jwt` cookie (7 days) and the refresh token in `_repalis_refresh_token` (30 days), attaches the guest cart to the customer with `client.carts.associate`, and invalidates the `customer` and `cart` cache tags. A new sign-in path must call it too, or the guest cart is lost.
 
-Never read or write these cookies directly. Use the helpers in `src/lib/spree/cookies.ts` (`getAccessToken`, `setAccessToken`, `clearAccessToken`), and wrap calls that need a signed-in customer in `withAuthRefresh` from `src/lib/spree/auth-helpers.ts`, which renews an expired JWT with the refresh token.
+Never read or write these cookies directly. Use the helpers in `src/lib/repalis/cookies.ts` (`getAccessToken`, `setAccessToken`, `clearAccessToken`), and wrap calls that need a signed-in customer in `withAuthRefresh` from `src/lib/repalis/auth-helpers.ts`, which renews an expired JWT with the refresh token.
 
 Read-only requests whose answer depends on the buyer (product lists and pages, filters, search, category, collection and seller listings) send `getLiveAccessToken()` instead. The Store API narrows them to the customer's catalogs (company, then customer group, then the channel default) and prices them for the customer. It returns the JWT only while it is live and `undefined` otherwise, so a guest or an expired token reads as a guest. These reads render in Server Components, which can't refresh the token, and an expired one would fail the page with a 401. Pass the token to the `"use cache"` function as an argument, so each customer gets their own cache entry and all guests share one.
 
@@ -245,9 +245,9 @@ import { getCartOptions, getClient, requireCartId, setCartCookies } from "@/lib/
 const cart = await getClient().carts.create();
 await setCartCookies(cart.id, cart.token);
 
-// Later calls send the cart token as `spreeToken`, plus the customer JWT when signed in
+// Later calls send the cart token as `cartToken`, plus the customer JWT when signed in
 const cartId = await requireCartId();
-const options = await getCartOptions(); // { spreeToken, token }
+const options = await getCartOptions(); // { cartToken, token }
 await getClient().carts.items.update(cartId, lineItemId, { quantity: 2 }, options);
 ```
 
@@ -265,7 +265,7 @@ For everything else, prefer `useState`, Server Components, and URL search params
 
 ## TypeScript
 
-- Import types from `@spree/sdk` (`Cart`, `LineItem`, `Media`, `Order`, `PaginatedResponse`, `Product`, `Variant`) instead of redefining them.
+- Import types from `@repalis/sdk` (`Cart`, `LineItem`, `Media`, `Order`, `PaginatedResponse`, `Product`, `Variant`) instead of redefining them.
 - The project uses strict TypeScript. Avoid `any`; use `unknown` when a type is truly unknown.
 - Use `satisfies` to check object literals against a type.
 - Return types are mostly inferred. Declare one when inference would leak an SDK or internal type you don't mean to expose, or when the function is a shared contract.

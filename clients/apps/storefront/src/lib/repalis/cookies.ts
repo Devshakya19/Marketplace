@@ -262,18 +262,18 @@ export async function getCartOptions(
   surface: Surface = DEFAULT_SURFACE,
   cartId?: string,
 ): Promise<{
-  spreeToken: string | undefined;
+  cartToken: string | undefined;
   token: string | undefined;
   buyerIp?: string;
   locale?: LocaleCode;
 }> {
-  const spreeToken = await getCartToken(surface, cartId);
+  const cartToken = await getCartToken(surface, cartId);
   const token = await getAccessToken();
-  // The shopper's language, so the messages Spree writes (checkout
+  // The shopper's language, so the messages Repalis writes (checkout
   // requirements, errors) and line item names come back translated. Not the
   // country: on a cart it would pick the market and currency.
   const { locale } = await getLocaleOptions();
-  return { ...(await getBuyerIpOptions()), spreeToken, token, locale };
+  return { ...(await getBuyerIpOptions()), cartToken, token, locale };
 }
 
 // --- Cart ID (required) ---

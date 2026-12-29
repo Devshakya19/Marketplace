@@ -8,7 +8,7 @@ import {
   type Seller,
   type SellerFilters,
   type SellerSort,
-  SpreeError,
+  RepalisError,
 } from "@/lib/repalis/sdk";
 import { cacheLife, cacheTag } from "next/cache";
 import { getClient, getLiveAccessToken, getLocaleOptions } from "@/lib/repalis";
@@ -72,7 +72,7 @@ export async function cachedGetSeller(
   try {
     return await getClient().sellers.get(slugOrId, { expand }, options);
   } catch (error) {
-    if (error instanceof SpreeError && error.status === 404) return null;
+    if (error instanceof RepalisError && error.status === 404) return null;
     throw error;
   }
 }

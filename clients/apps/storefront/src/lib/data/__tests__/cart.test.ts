@@ -1,4 +1,4 @@
-import { SpreeError } from "@/lib/repalis/sdk";
+import { RepalisError } from "@/lib/repalis/sdk";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 const mockClient = {
@@ -43,7 +43,7 @@ vi.mock("@/lib/repalis", () => ({
     return Boolean(wholesaleCartId) && wholesaleCartId === cartId;
   },
   getCartOptions: vi.fn().mockResolvedValue({
-    spreeToken: "order-token-123",
+    cartToken: "order-token-123",
     token: undefined,
   }),
   requireCartId: vi.fn().mockResolvedValue("cart-1"),
@@ -74,8 +74,8 @@ const mockCart = {
   total: "0.00",
 };
 
-function spreeError(status: number, code = "x") {
-  return new SpreeError({ error: { code, message: "Refused" } }, status);
+function repalisError(status: number, code = "x") {
+  return new RepalisError({ error: { code, message: "Refused" } }, status);
 }
 
 describe("cart server actions", () => {
@@ -95,7 +95,7 @@ describe("cart server actions", () => {
       mockClient.carts.get.mockResolvedValue(mockCart);
       const result = await getCart();
       expect(mockClient.carts.get).toHaveBeenCalledWith("cart-1", {
-        spreeToken: "order-token-123",
+        cartToken: "order-token-123",
         token: undefined,
       });
       expect(result).toBe(mockCart);
@@ -127,9 +127,9 @@ describe("cart server actions", () => {
       expect(clearCartCookies).toHaveBeenCalledWith("dtc");
     });
 
-    it("clears the cookies of a cart Spree no longer has", async () => {
+    it("clears the cookies of a cart Repalis no longer has", async () => {
       const { clearCartCookies } = await import("@/lib/repalis");
-      mockClient.carts.get.mockRejectedValue(spreeError(404));
+      mockClient.carts.get.mockRejectedValue(repalisError(404));
 
       expect(await lookUpCart()).toEqual({ success: true, cart: null });
       expect(clearCartCookies).toHaveBeenCalledWith("dtc");
@@ -137,7 +137,7 @@ describe("cart server actions", () => {
 
     it("leaves the cookies alone when a checkout page reads the cart", async () => {
       const { clearCartCookies } = await import("@/lib/repalis");
-      mockClient.carts.get.mockRejectedValue(spreeError(404));
+      mockClient.carts.get.mockRejectedValue(repalisError(404));
 
       expect(await getCart()).toBeNull();
       expect(clearCartCookies).not.toHaveBeenCalled();
@@ -145,7 +145,7 @@ describe("cart server actions", () => {
 
     it("keeps the cart through an outage, and starts no new one", async () => {
       const { clearCartCookies } = await import("@/lib/repalis");
-      mockClient.carts.get.mockRejectedValue(spreeError(503));
+      mockClient.carts.get.mockRejectedValue(repalisError(503));
 
       expect(await lookUpCart()).toMatchObject({ success: false });
       expect(await getCart()).toBeNull();
@@ -157,7 +157,7 @@ describe("cart server actions", () => {
     it("lets go of a customer's cart once the session has ended", async () => {
       const { clearCartCookies } = await import("@/lib/repalis");
       mockClient.carts.get.mockRejectedValue(
-        spreeError(401, "authentication_required"),
+        repalisError(401, "authentication_required"),
       );
       mockClient.carts.create.mockResolvedValue(mockCart);
       mockClient.carts.items.create.mockResolvedValue(mockCart);
@@ -172,16 +172,16 @@ describe("cart server actions", () => {
       const { clearCartCookies, getRefreshToken } = await import("@/lib/repalis");
       vi.mocked(getRefreshToken).mockResolvedValueOnce("refresh-token");
       mockClient.carts.get.mockRejectedValue(
-        spreeError(401, "authentication_required"),
+        repalisError(401, "authentication_required"),
       );
 
       expect(await lookUpCart()).toMatchObject({ success: false });
       expect(clearCartCookies).not.toHaveBeenCalled();
     });
 
-    it("keeps the cart when Spree refuses the API key", async () => {
+    it("keeps the cart when Repalis refuses the API key", async () => {
       const { clearCartCookies } = await import("@/lib/repalis");
-      mockClient.carts.get.mockRejectedValue(spreeError(401, "invalid_token"));
+      mockClient.carts.get.mockRejectedValue(repalisError(401, "invalid_token"));
 
       expect(await lookUpCart()).toMatchObject({ success: false });
       expect(clearCartCookies).not.toHaveBeenCalled();
@@ -234,7 +234,7 @@ describe("cart server actions", () => {
       expect(mockClient.carts.items.create).toHaveBeenCalledWith(
         "cart-1",
         { variant_id: "variant-1", quantity: 2 },
-        { spreeToken: "order-token-123", token: undefined },
+        { cartToken: "order-token-123", token: undefined },
       );
       expect(result).toEqual({ success: true, cart: mockCart });
     });
@@ -276,7 +276,7 @@ describe("cart server actions", () => {
         "cart-1",
         "li-1",
         { quantity: 3 },
-        { spreeToken: "order-token-123", token: undefined },
+        { cartToken: "order-token-123", token: undefined },
       );
       expect(result).toEqual({ success: true, cart: mockCart });
     });
@@ -305,7 +305,7 @@ describe("cart server actions", () => {
         "cart-1",
         "li-1",
         {
-          spreeToken: "order-token-123",
+          cartToken: "order-token-123",
           token: undefined,
         },
       );

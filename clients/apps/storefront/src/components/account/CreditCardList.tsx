@@ -1,6 +1,6 @@
 "use client";
 
-import type { CreditCard as SpreeCreditCard } from "@/lib/repalis/sdk";
+import type { CreditCard as RepalisCreditCard } from "@/lib/repalis/sdk";
 import { useTranslations } from "next-intl";
 import { useState } from "react";
 import {
@@ -24,7 +24,7 @@ function CreditCardItem({
   card,
   onDelete,
 }: {
-  card: SpreeCreditCard;
+  card: RepalisCreditCard;
   onDelete: () => void;
 }) {
   const t = useTranslations("creditCards");
@@ -111,12 +111,12 @@ function CreditCardItem({
 }
 
 interface CreditCardListProps {
-  initialCards: SpreeCreditCard[];
+  initialCards: RepalisCreditCard[];
 }
 
 export function CreditCardList({ initialCards }: CreditCardListProps) {
   const t = useTranslations("creditCards");
-  const [cards, setCards] = useState<SpreeCreditCard[]>(initialCards);
+  const [cards, setCards] = useState<RepalisCreditCard[]>(initialCards);
 
   const handleDelete = async (id: string) => {
     const result = await deleteCreditCard(id);

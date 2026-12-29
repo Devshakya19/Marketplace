@@ -32,7 +32,7 @@ function isLink(cartId: unknown, token: unknown): boolean {
 /**
  * Read the cart a shopping agent's checkout link names, without taking it
  * over. A link preview or a mail scanner that opens the link only reads it.
- * A cart Spree does not find with this token is "invalid": the link was
+ * A cart Repalis does not find with this token is "invalid": the link was
  * already used, or the order was placed. When this browser is the one that
  * used it, the cart is "held" here. Anything else is "error", so the page can
  * offer a retry rather than calling a good link broken.
@@ -46,9 +46,9 @@ export async function getAgentCart(
     const cart = await getClient().carts.get(
       cartId,
       {},
-      { ...(await getBuyerIpOptions()), spreeToken: token },
+      { ...(await getBuyerIpOptions()), cartToken: token },
     );
-    // Spree reads a cart of any channel. Agents build theirs in this one, so
+    // Repalis reads a cart of any channel. Agents build theirs in this one, so
     // a wholesale cart has no place here. A failed lookup is an "error".
     if (cart.channel_id) {
       const channel = await getClient().channel.get();
@@ -65,7 +65,7 @@ export async function getAgentCart(
 }
 
 /**
- * A link Spree refuses for its token, or because the cart became an order
+ * A link Repalis refuses for its token, or because the cart became an order
  * meanwhile, is "invalid"; any other failure is "error".
  */
 function refusal(error: unknown): "invalid" | "error" {
@@ -79,7 +79,7 @@ export type AgentCheckoutResult =
 const MAX_IDEMPOTENCY_KEY_LENGTH = 255;
 
 /**
- * Take over the cart from the link: Spree replaces its token, so the link and
+ * Take over the cart from the link: Repalis replaces its token, so the link and
  * the agent's copy of the token stop opening it, and this browser keeps the
  * new one. Called after a button press only. The browser sends the same
  * `idempotencyKey` for every attempt at one takeover, so when an answer is
@@ -102,7 +102,7 @@ export async function continueAgentCheckout(
   try {
     const cart = await getClient().carts.rotateToken(cartId, {
       ...(await getBuyerIpOptions()),
-      spreeToken: token,
+      cartToken: token,
       idempotencyKey,
     });
     await keepReplacedCart(cart.id);
@@ -124,7 +124,7 @@ async function adoptCart(cart: Cart): Promise<void> {
     await withAuthRefresh((options) =>
       getClient().carts.associate(cart.id, {
         ...options,
-        spreeToken: cart.token,
+        cartToken: cart.token,
       }),
     );
   } catch (error) {

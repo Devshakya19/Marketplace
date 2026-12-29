@@ -1,5 +1,5 @@
 import { expect, type Page, test } from "@playwright/test";
-import type { Order, OrderGroup } from "@spree/sdk";
+import type { Order, OrderGroup } from "@/lib/repalis/sdk";
 import { BASE_PATH } from "./support";
 
 /**
@@ -98,7 +98,7 @@ async function openOrderPlaced(
 ): Promise<void> {
   await page.addInitScript(
     ([key, value]) => sessionStorage.setItem(key, value),
-    [`spree_completed_order_${CART_ID}`, JSON.stringify(result)],
+    [`repalis_completed_order_${CART_ID}`, JSON.stringify(result)],
   );
   await page.goto(`${BASE_PATH}/order-placed/${CART_ID}`);
 }

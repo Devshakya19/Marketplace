@@ -4,7 +4,7 @@ import { BASE_PATH, PASSWORD, signIn, waitForHydration } from "./support";
 /**
  * Invoices and documents on a customer's order page.
  *
- * The order is seeded by scripts/e2e/bootstrap-spree.sh — a placed order
+ * The order is seeded by scripts/e2e/bootstrap-repalis.sh — a placed order
  * can't be made through checkout without Stripe — bought for a company, with
  * a receipt and a document the store made visible. The bootstrap clears the
  * invoice request and uploads these tests add.

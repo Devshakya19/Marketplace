@@ -12,7 +12,7 @@ import {
  * A real checkout that reaches two sellers.
  *
  * The basket holds the operator's own product and one from the marketplace
- * seller seeded by bootstrap-spree.sh, so completion divides it into an order
+ * seller seeded by bootstrap-repalis.sh, so completion divides it into an order
  * group with one order per seller. The order-placed page is checked twice:
  * straight after completion, where it renders the cached completion response,
  * and after a reload, where that cache is spent and the group has to come back

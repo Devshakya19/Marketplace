@@ -153,7 +153,7 @@ describe("ResumeAgentCartPage", () => {
 
   it("does not open the kept link for a link that lost its token", async () => {
     window.sessionStorage.setItem(
-      "spree-agent-checkout-link",
+      "repalis-agent-checkout-link",
       JSON.stringify({ id: "cart_kept", token: "kept-token" }),
     );
     address.search = "id=cart_abc123";
@@ -304,7 +304,7 @@ describe("ResumeAgentCartPage", () => {
   });
 
   it("asks again before finishing a takeover whose answer was lost", async () => {
-    stored.set("spree-agent-checkout:cart_abc123", "kept-key");
+    stored.set("repalis-agent-checkout:cart_abc123", "kept-key");
     getAgentCart.mockResolvedValue({ found: false, reason: "invalid" });
     continueAgentCheckout.mockResolvedValue({ success: true, cartId: cart.id });
     render(<ResumeAgentCartPage />);
@@ -323,8 +323,8 @@ describe("ResumeAgentCartPage", () => {
     );
   });
 
-  it("keeps a failed finish retryable, and gives up once Spree refuses it", async () => {
-    stored.set("spree-agent-checkout:cart_abc123", "kept-key");
+  it("keeps a failed finish retryable, and gives up once Repalis refuses it", async () => {
+    stored.set("repalis-agent-checkout:cart_abc123", "kept-key");
     getAgentCart.mockResolvedValue({ found: false, reason: "invalid" });
     continueAgentCheckout
       .mockResolvedValueOnce({ success: false, reason: "error" })

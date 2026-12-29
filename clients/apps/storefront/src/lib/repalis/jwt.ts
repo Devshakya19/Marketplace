@@ -8,7 +8,7 @@ export function decodeJwtExp(token: string): number | null {
 }
 
 /**
- * Decode the `user_id` claim of a Spree Store API JWT (who the token is for)
+ * Decode the `user_id` claim of a Repalis Store API JWT (who the token is for)
  * without verifying the signature. Returns null when the token is malformed
  * or carries no `user_id`. Only for telling sessions apart, never for
  * authorization.

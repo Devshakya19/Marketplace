@@ -6,7 +6,7 @@ import type {
   Country,
   CountryCode,
   PaymentMethod,
-  CreditCard as SpreeCreditCard,
+  CreditCard as RepalisCreditCard,
   State,
 } from "@/lib/repalis/sdk";
 import { useTranslations } from "next-intl";
@@ -61,7 +61,7 @@ import {
 import { stripePublishableKey } from "@/lib/utils/stripe";
 
 /**
- * The gateway whose form a method loads. A Stripe method Spree sends without a
+ * The gateway whose form a method loads. A Stripe method Repalis sends without a
  * publishable key is misconfigured: Stripe.js cannot load for it, so it shows
  * as unavailable and takes no payment.
  */
@@ -116,7 +116,7 @@ export function billingFollowsShipping(cart: Cart): boolean {
 /**
  * Whether the cart already holds a payment for `methodId` that completion can
  * still use, so Pay now doesn't create another. One for a different amount is
- * replaced: Spree sets the amount before a fee the payment brings is added,
+ * replaced: Repalis sets the amount before a fee the payment brings is added,
  * and the total can move after (a gift card, say). Creating the replacement
  * invalidates the old one.
  */
@@ -141,7 +141,7 @@ function sameAmount(
   return parseFloat(left) === parseFloat(right);
 }
 
-/** What a payment session holds once Spree has answered for it. */
+/** What a payment session holds once Repalis has answered for it. */
 interface SessionSnapshot {
   /** The amount it charges, or that its PayPal order was created for. */
   amount: string | null;
@@ -157,13 +157,13 @@ interface SessionSnapshot {
  * backend that does not name the card's method keeps the whole list.
  */
 function cardsForMethod(
-  cards: SpreeCreditCard[],
+  cards: RepalisCreditCard[],
   method: PaymentMethod | undefined,
-): SpreeCreditCard[] {
+): RepalisCreditCard[] {
   return cards.filter((card) => {
     // Typed here because SDK releases before the field was added omit it.
     const methodId = (
-      card as SpreeCreditCard & { payment_method_id?: string | null }
+      card as RepalisCreditCard & { payment_method_id?: string | null }
     ).payment_method_id;
     return (
       card.gateway_payment_profile_id && (!methodId || methodId === method?.id)
@@ -190,7 +190,7 @@ export function PaymentSection({
 }: PaymentSectionProps) {
   const t = useTranslations("checkout");
 
-  // ── Payment methods from Spree ──────────────────────────────────────
+  // ── Payment methods from Repalis ──────────────────────────────────────
   const paymentMethods = cart.payment_methods ?? [];
   const hasMultipleMethods = paymentMethods.length > 1;
   // A lone method that brings its own form (Stripe's card form shows its own
@@ -227,7 +227,7 @@ export function PaymentSection({
     !isZeroAmount && (selectedMethod?.session_required ?? false);
 
   // Payment changes re-price the cart (a method can carry a fee), so each one
-  // hands the parent the cart Spree answered with.
+  // hands the parent the cart Repalis answered with.
   const onCartChangeRef = useRef(onCartChange);
   onCartChangeRef.current = onCartChange;
   // The cart on screen. A session request reads the cart back after it
@@ -303,14 +303,14 @@ export function PaymentSection({
   }, [useShippingForBilling]);
 
   // ── Saved cards (session-based gateways only) ───────────────────────
-  const [savedCards, setSavedCards] = useState<SpreeCreditCard[]>([]);
+  const [savedCards, setSavedCards] = useState<RepalisCreditCard[]>([]);
   // Every saved card, once loaded; each method shows only its own.
-  const allCardsRef = useRef<SpreeCreditCard[] | null>(null);
+  const allCardsRef = useRef<RepalisCreditCard[] | null>(null);
   // null = "add new payment method", string = gateway_payment_profile_id
   const [selectedCardId, setSelectedCardId] = useState<string | null>(null);
 
   // ── Payment gateway state (session-based) ───────────────────────────
-  // Stores the raw external_data from the Spree PaymentSession.
+  // Stores the raw external_data from the Repalis PaymentSession.
   // Each gateway form extracts what it needs (e.g. client_secret for Stripe,
   // session_id + session_data for Adyen).
   const [sessionExternalData, setSessionExternalData] = useState<Record<
@@ -452,7 +452,7 @@ export function PaymentSection({
       gatewayHandleRef.current = null;
 
       let cardId: string | null = null;
-      let methodCards: SpreeCreditCard[] = [];
+      let methodCards: RepalisCreditCard[] = [];
 
       if (isAuthenticated) {
         try {
@@ -1237,7 +1237,7 @@ export function PaymentSection({
                   sessionExternalData &&
                   (() => {
                     const ext = sessionExternalData;
-                    // A method Spree sent without what its form needs
+                    // A method Repalis sent without what its form needs
                     // (a Stripe key, a session's PayPal client id or
                     // Adyen client key) is misconfigured and takes no
                     // payment.

@@ -580,7 +580,7 @@ describe("PaymentSection with a direct payment method", () => {
     payment_methods: [codMethod, stripeMethod],
     payments: [],
   } as unknown as Cart;
-  // What Spree answers once the payment exists: the method's fee is in.
+  // What Repalis answers once the payment exists: the method's fee is in.
   const feeCart = {
     ...codCart,
     total: "12.00",

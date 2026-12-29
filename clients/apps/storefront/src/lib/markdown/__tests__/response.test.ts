@@ -1,5 +1,5 @@
 // @vitest-environment node
-import { SpreeError } from "@/lib/repalis/sdk";
+import { RepalisError } from "@/lib/repalis/sdk";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 const request = vi.hoisted(() => ({ headers: null as Headers | null }));
@@ -100,7 +100,7 @@ describe("Markdown response helpers", () => {
 
   it("answers a Store API 404 as a 404", async () => {
     const response = await markdownErrorResponse(
-      new SpreeError(
+      new RepalisError(
         { error: { code: "record_not_found", message: "Not found" } },
         404,
       ),

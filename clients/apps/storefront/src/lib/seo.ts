@@ -102,7 +102,7 @@ function isRestrictedCirculation(value: string): boolean {
   return /^(?:0[24]|2)/.test(gtin14.slice(1));
 }
 
-/** UN/CEFACT codes for Spree's weight and dimension units. */
+/** UN/CEFACT codes for Repalis's weight and dimension units. */
 const UNIT_CODES: Record<string, string> = {
   g: "GRM",
   kg: "KGM",
@@ -120,7 +120,7 @@ function quantitativeValue(
 ): Record<string, unknown> | null {
   const number = Number(value);
   const unitCode = unit ? UNIT_CODES[unit] : undefined;
-  // Spree stores 0 for a measurement nobody entered.
+  // Repalis stores 0 for a measurement nobody entered.
   if (value == null || !Number.isFinite(number) || number <= 0 || !unitCode) {
     return null;
   }
@@ -473,7 +473,7 @@ function parseProfileUrl(value: string): URL | null {
 
 /**
  * A social profile URL from a Store API value, which holds whatever the
- * merchant typed in Spree Admin: a handle (`acme`, `@acme`), a URL without
+ * merchant typed in Repalis Admin: a handle (`acme`, `@acme`), a URL without
  * its protocol (`facebook.com/acme`) or a full URL. Anything else is dropped.
  */
 export function socialProfileUrl(
@@ -514,7 +514,7 @@ function twitterProfileUrl(value: string | null | undefined): string | null {
 
 /**
  * Build JSON-LD Organization schema from the store's name, branding, social
- * accounts and support email (Spree Admin → Settings → Store).
+ * accounts and support email (Repalis Admin → Settings → Store).
  * https://schema.org/Organization
  */
 export function buildOrganizationJsonLd(store: Store): Record<string, unknown> {

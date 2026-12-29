@@ -1,7 +1,7 @@
 import type { LocaleCode } from "@/lib/repalis/sdk";
 import type { RouteCountry } from "@/lib/codes";
-export const REQUEST_PATHNAME_HEADER = "x-spree-request-pathname";
-export const REQUEST_SEARCH_HEADER = "x-spree-request-search";
+export const REQUEST_PATHNAME_HEADER = "x-repalis-request-pathname";
+export const REQUEST_SEARCH_HEADER = "x-repalis-request-search";
 
 interface LocalizedRedirectParams {
   country: RouteCountry;

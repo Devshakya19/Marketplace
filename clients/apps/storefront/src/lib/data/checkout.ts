@@ -9,7 +9,7 @@ import type {
   Order,
   OrderGroup,
 } from "@/lib/repalis/sdk";
-import { SpreeError } from "@/lib/repalis/sdk";
+import { RepalisError } from "@/lib/repalis/sdk";
 import { updateTag } from "next/cache";
 import { unstable_rethrow } from "next/navigation";
 import {
@@ -60,7 +60,7 @@ export async function getCheckoutOrder(cartId: string): Promise<Cart | null> {
   const cart = await getCart(undefined, surface);
   if (cart && cart.id === cartId) return cart;
 
-  // Cart completed — fetch the order it became. A Spree 6 order has no
+  // Cart completed — fetch the order it became. A Repalis 6 order has no
   // checkout step, so mark it complete: callers check `current_step` to send
   // the buyer to the order-placed page instead of reopening checkout.
   return withFallback(async () => {
@@ -111,7 +111,7 @@ export async function getCompletedOrder(
       // Only a 404 proves the cart left the incomplete set. Anything else —
       // a network failure, a 5xx — says nothing about where the checkout got
       // to, and a replay on that basis could complete a live cart.
-      if (!(error instanceof SpreeError) || error.status !== 404) throw error;
+      if (!(error instanceof RepalisError) || error.status !== 404) throw error;
     }
 
     return client.carts.complete(cartId, options);
@@ -267,7 +267,7 @@ function customFieldErrors(
 ): { fieldErrors: Record<string, string[]>; fieldsChanged: boolean } {
   const fieldErrors: Record<string, string[]> = {};
   let fieldsChanged = false;
-  if (!(error instanceof SpreeError) || !error.details) {
+  if (!(error instanceof RepalisError) || !error.details) {
     return { fieldErrors, fieldsChanged };
   }
 
@@ -359,7 +359,7 @@ export async function applyCode(cartId: string, code: string) {
     // Only fall back to gift card if the discount code was not found (422/404).
     // Network errors, 500s, etc. should surface the backend message directly.
     const isNotFound =
-      discountError instanceof SpreeError &&
+      discountError instanceof RepalisError &&
       (discountError.status === 422 || discountError.status === 404);
 
     if (!isNotFound) {
@@ -377,7 +377,7 @@ export async function applyCode(cartId: string, code: string) {
       // show the backend message. If both are just "not found", show the
       // discount error (the more common scenario).
       const isGiftCardNotFound =
-        giftCardError instanceof SpreeError &&
+        giftCardError instanceof RepalisError &&
         (giftCardError.code === "gift_card_not_found" ||
           giftCardError.code === "record_not_found");
 

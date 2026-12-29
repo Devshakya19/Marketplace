@@ -61,7 +61,7 @@ describe("RegionPreferences", () => {
       currency: "USD",
       locale: "en",
       loading: false,
-      storeName: "Spree Store",
+      storeName: "Repalis Store",
     });
   });
 

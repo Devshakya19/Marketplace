@@ -9,7 +9,7 @@ type StripeMethod = Pick<PaymentMethod, "type" | "public_preferences">;
  * can run several Stripe accounts, each its own payment method, so the key
  * travels with the method the cart was offered: confirming an intent with
  * another account's key fails. A method without one is misconfigured in
- * Spree and cannot take a payment.
+ * Repalis and cannot take a payment.
  */
 export function stripePublishableKey(
   method?: StripeMethod | null,

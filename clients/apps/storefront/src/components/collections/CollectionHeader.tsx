@@ -25,7 +25,7 @@ export async function CollectionHeader({
   const description = collection.description_html ? (
     <div
       className="prose max-w-none text-body font-light text-inherit prose-p:my-0 prose-a:text-inherit"
-      // Rich text is sanitized by Spree when it is saved.
+      // Rich text is sanitized by Repalis when it is saved.
       dangerouslySetInnerHTML={{ __html: collection.description_html }}
     />
   ) : (

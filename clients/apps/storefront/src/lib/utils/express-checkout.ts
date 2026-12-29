@@ -10,7 +10,7 @@ import { findStripeMethod, stripePublishableKey } from "@/lib/utils/stripe";
 
 /**
  * Stripe's own units, which are not always the currency's ISO minor unit. Kept
- * the same as the Spree Stripe gateway's, so the sheet shows what is charged.
+ * the same as the Repalis Stripe gateway's, so the sheet shows what is charged.
  * @see https://docs.stripe.com/currencies
  */
 const STRIPE_ZERO_DECIMAL_CURRENCIES = new Set([
@@ -93,7 +93,7 @@ export function canOfferExpressCheckout(cart: Cart): boolean {
   // a null total, which would otherwise mount Elements with `amount: 0` and
   // break the flow.
   if (!hasPayableTotal(cart)) return false;
-  // A Stripe method Spree sends without a publishable key is misconfigured;
+  // A Stripe method Repalis sends without a publishable key is misconfigured;
   // Stripe.js cannot load for it, so Express Checkout uses the first Stripe
   // method that has one, and is unavailable when none does.
   if (!stripePublishableKey(findStripeMethod(cart.payment_methods))) {
@@ -106,7 +106,7 @@ export function canOfferExpressCheckout(cart: Cart): boolean {
 }
 
 /**
- * Build the line items array for the Stripe payment sheet from a Spree order.
+ * Build the line items array for the Stripe payment sheet from a Repalis order.
  * NOTE: Shipping is excluded because the Express Checkout Element handles it
  * separately via shippingRates. Including it here would cause the line item
  * total to exceed the Elements amount, triggering an IntegrationError.
@@ -162,8 +162,8 @@ export function parseName(name: string): {
   };
 }
 
-/** Build a Spree-compatible address from Stripe address data. */
-export function buildSpreeAddress(
+/** Build a Repalis-compatible address from Stripe address data. */
+export function buildRepalisAddress(
   name: { firstname: string; lastname: string },
   address: {
     line1: string;
@@ -192,12 +192,12 @@ export function buildSpreeAddress(
 interface ShippingRateMapping {
   /** Stripe-formatted rates for the payment sheet, the cart's selection first */
   shippingRates: Array<{ id: string; displayName: string; amount: number }>;
-  /** Maps Stripe rate ID → the Spree delivery method it stands for */
+  /** Maps Stripe rate ID → the Repalis delivery method it stands for */
   methodIds: Map<string, string>;
 }
 
 /**
- * Build Stripe shipping rates from Spree fulfillments, one per delivery method.
+ * Build Stripe shipping rates from Repalis fulfillments, one per delivery method.
  * For Google Pay, appends a random suffix to each rate ID to work around its
  * duplicate-ID rejection.
  */

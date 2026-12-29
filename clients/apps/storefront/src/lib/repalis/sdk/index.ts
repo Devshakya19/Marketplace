@@ -1,5 +1,5 @@
 export { type Client, type ClientConfig, createClient } from "./client";
-export { RepalisError, SpreeError } from "./errors";
+export { RepalisError } from "./errors";
 export {
   compareMoney,
   formatMoney,

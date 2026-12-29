@@ -1,5 +1,5 @@
 import type { LocaleCode } from "@/lib/repalis/sdk";
-import { SpreeError } from "@/lib/repalis/sdk";
+import { RepalisError } from "@/lib/repalis/sdk";
 import { resolveSupportedLocale } from "@/i18n/locales";
 import { findMarketForCountry, isLocaleEnabledForMarket } from "@/i18n/markets";
 import { type RouteCountry, toRouteCountry } from "@/lib/codes";
@@ -153,7 +153,7 @@ export function markdownErrorResponse(
   error: unknown,
   what: string,
 ): Promise<Response> {
-  if (error instanceof SpreeError && error.status === 404) {
+  if (error instanceof RepalisError && error.status === 404) {
     return markdownNotFound(what);
   }
   console.error(`Markdown ${what}: the Store API request failed.`, error);

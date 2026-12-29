@@ -1,4 +1,4 @@
-import { SpreeError } from "@/lib/repalis/sdk";
+import { RepalisError } from "@/lib/repalis/sdk";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 const {
@@ -47,8 +47,8 @@ import {
 
 const options = { country: "DE", locale: "de" } as const;
 
-function apiError(status: number): SpreeError {
-  return new SpreeError(
+function apiError(status: number): RepalisError {
+  return new RepalisError(
     { error: { code: "error", message: "Store API error" } },
     status,
   );

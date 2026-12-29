@@ -1,5 +1,5 @@
 import * as Sentry from "@sentry/nextjs";
-import { SpreeError } from "@/lib/repalis/sdk";
+import { RepalisError } from "@/lib/repalis/sdk";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { isRateLimited, onRequestError } from "@/lib/sentry-request-error";
 
@@ -16,13 +16,13 @@ const context = {
   routeType: "render",
 } as const;
 
-function spreeError(status: number, code: string) {
-  return new SpreeError({ error: { code, message: "Failed" } }, status);
+function repalisError(status: number, code: string) {
+  return new RepalisError({ error: { code, message: "Failed" } }, status);
 }
 
 describe("isRateLimited", () => {
   it("is true for a Store API 429", () => {
-    expect(isRateLimited(spreeError(429, "rate_limit_exceeded"))).toBe(true);
+    expect(isRateLimited(repalisError(429, "rate_limit_exceeded"))).toBe(true);
   });
 
   it("is true when only the code survived", () => {
@@ -30,7 +30,7 @@ describe("isRateLimited", () => {
   });
 
   it("is false for other errors", () => {
-    expect(isRateLimited(spreeError(500, "internal_error"))).toBe(false);
+    expect(isRateLimited(repalisError(500, "internal_error"))).toBe(false);
     expect(isRateLimited(new Error("boom"))).toBe(false);
     expect(isRateLimited(null)).toBe(false);
   });
@@ -40,13 +40,13 @@ describe("onRequestError", () => {
   afterEach(() => vi.mocked(Sentry.captureRequestError).mockClear());
 
   it("does not report a rate-limited request", () => {
-    onRequestError(spreeError(429, "rate_limit_exceeded"), request, context);
+    onRequestError(repalisError(429, "rate_limit_exceeded"), request, context);
 
     expect(Sentry.captureRequestError).not.toHaveBeenCalled();
   });
 
   it("reports every other error", () => {
-    const error = spreeError(500, "internal_error");
+    const error = repalisError(500, "internal_error");
     onRequestError(error, request, context);
 
     expect(Sentry.captureRequestError).toHaveBeenCalledWith(

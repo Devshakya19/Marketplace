@@ -33,7 +33,7 @@ vi.mock("@/lib/repalis", () => ({
   // No wholesale cookie in these DTC tests → never poisoned.
   isPoisonedDtcCartId: vi.fn().mockResolvedValue(false),
   getCartOptions: vi.fn().mockResolvedValue({
-    spreeToken: "order-token-123",
+    cartToken: "order-token-123",
     token: undefined,
   }),
   requireCartId: vi.fn().mockResolvedValue("order-1"),
@@ -46,7 +46,7 @@ vi.mock("@/lib/repalis", () => ({
 }));
 
 vi.mock("@/lib/repalis/sdk", () => ({
-  SpreeError: class SpreeError extends Error {
+  RepalisError: class RepalisError extends Error {
     code: string;
     status: number;
     constructor(
@@ -64,7 +64,7 @@ vi.mock("next/cache", () => ({
   updateTag: vi.fn(),
 }));
 
-import { SpreeError } from "@/lib/repalis/sdk";
+import { RepalisError } from "@/lib/repalis/sdk";
 import {
   applyCode,
   getCheckoutOrder,
@@ -99,7 +99,7 @@ describe("checkout server actions", () => {
       expect(result).toBe(mockOrder);
     });
 
-    // A Spree 6 order has completed_at but no checkout step.
+    // A Repalis 6 order has completed_at but no checkout step.
     const placedOrder = {
       id: "or_1",
       cart_id: "order-1",
@@ -165,7 +165,7 @@ describe("checkout server actions", () => {
         "order-1",
         addresses,
         {
-          spreeToken: "order-token-123",
+          cartToken: "order-token-123",
           token: undefined,
         },
       );
@@ -205,7 +205,7 @@ describe("checkout server actions", () => {
       expect(mockClient.carts.update).toHaveBeenCalledWith(
         "order-1",
         { po_number: "PO-2026-0418" },
-        { spreeToken: "order-token-123", token: undefined },
+        { cartToken: "order-token-123", token: undefined },
       );
       expect(result).toEqual({ success: true, cart: updatedOrder });
     });
@@ -218,7 +218,7 @@ describe("checkout server actions", () => {
       expect(mockClient.carts.update).toHaveBeenCalledWith(
         "order-1",
         { po_number: null },
-        { spreeToken: "order-token-123", token: undefined },
+        { cartToken: "order-token-123", token: undefined },
       );
     });
 
@@ -265,7 +265,7 @@ describe("checkout server actions", () => {
         "GET",
         "/carts/order-1",
         expect.objectContaining({
-          spreeToken: "order-token-123",
+          cartToken: "order-token-123",
           params: { expand: "custom_fields" },
         }),
       );
@@ -358,16 +358,16 @@ describe("checkout server actions", () => {
         {
           custom_fields: [{ key: "checkout.gift_message", value: "Love you" }],
         },
-        expect.objectContaining({ spreeToken: "order-token-123" }),
+        expect.objectContaining({ cartToken: "order-token-123" }),
       );
       expect(result).toEqual({ success: true, cart: mockOrder });
     });
 
     it("names each refused field by its key", async () => {
-      const error = new SpreeError(
+      const error = new RepalisError(
         {
           error: { code: "validation_error", message: "Validation failed" },
-        } as ConstructorParameters<typeof SpreeError>[0],
+        } as ConstructorParameters<typeof RepalisError>[0],
         422,
       );
       Object.assign(error, {
@@ -395,10 +395,10 @@ describe("checkout server actions", () => {
     });
 
     it("names a field refused by its place in the request, and says the fields changed", async () => {
-      const error = new SpreeError(
+      const error = new RepalisError(
         {
           error: { code: "validation_error", message: "Validation failed" },
-        } as ConstructorParameters<typeof SpreeError>[0],
+        } as ConstructorParameters<typeof RepalisError>[0],
         422,
       );
       Object.assign(error, {
@@ -453,7 +453,7 @@ describe("checkout server actions", () => {
       expect(mockClient.carts.update).toHaveBeenCalledWith(
         "order-1",
         { currency: "EUR", locale: "de" },
-        { spreeToken: "order-token-123", token: undefined },
+        { cartToken: "order-token-123", token: undefined },
       );
       expect(result).toEqual({ success: true, cart: updatedOrder });
     });
@@ -499,7 +499,7 @@ describe("checkout server actions", () => {
         "order-1",
         "ship-1",
         { selected_delivery_rate_id: "rate-1" },
-        { spreeToken: "order-token-123", token: undefined },
+        { cartToken: "order-token-123", token: undefined },
       );
       expect(result).toEqual({ success: true });
     });
@@ -546,9 +546,9 @@ describe("checkout server actions", () => {
     });
 
     it("falls back to gift card when discount code returns 422", async () => {
-      const { SpreeError } = await import("@/lib/repalis/sdk");
+      const { RepalisError } = await import("@/lib/repalis/sdk");
       mockClient.carts.discountCodes.apply.mockRejectedValue(
-        new SpreeError(
+        new RepalisError(
           {
             error: { code: "processing_error", message: "Coupon not found" },
           },
@@ -567,9 +567,9 @@ describe("checkout server actions", () => {
     });
 
     it("returns error when both discount and gift card fail", async () => {
-      const { SpreeError } = await import("@/lib/repalis/sdk");
+      const { RepalisError } = await import("@/lib/repalis/sdk");
       mockClient.carts.discountCodes.apply.mockRejectedValue(
-        new SpreeError(
+        new RepalisError(
           {
             error: { code: "processing_error", message: "Coupon not found" },
           },
@@ -577,7 +577,7 @@ describe("checkout server actions", () => {
         ),
       );
       mockClient.carts.giftCards.apply.mockRejectedValue(
-        new SpreeError(
+        new RepalisError(
           {
             error: {
               code: "gift_card_not_found",
@@ -597,9 +597,9 @@ describe("checkout server actions", () => {
     });
 
     it("shows backend gift card error when gift card is expired", async () => {
-      const { SpreeError } = await import("@/lib/repalis/sdk");
+      const { RepalisError } = await import("@/lib/repalis/sdk");
       mockClient.carts.discountCodes.apply.mockRejectedValue(
-        new SpreeError(
+        new RepalisError(
           {
             error: { code: "processing_error", message: "Coupon not found" },
           },
@@ -607,7 +607,7 @@ describe("checkout server actions", () => {
         ),
       );
       mockClient.carts.giftCards.apply.mockRejectedValue(
-        new SpreeError(
+        new RepalisError(
           {
             error: {
               code: "gift_card_expired",
@@ -638,9 +638,9 @@ describe("checkout server actions", () => {
     });
 
     it("does not fall back to gift card on 500 errors", async () => {
-      const { SpreeError } = await import("@/lib/repalis/sdk");
+      const { RepalisError } = await import("@/lib/repalis/sdk");
       mockClient.carts.discountCodes.apply.mockRejectedValue(
-        new SpreeError(
+        new RepalisError(
           {
             error: {
               code: "internal_error",
@@ -671,7 +671,7 @@ describe("checkout server actions", () => {
         "order-1",
         "SAVE10",
         {
-          spreeToken: "order-token-123",
+          cartToken: "order-token-123",
           token: undefined,
         },
       );
@@ -702,7 +702,7 @@ describe("checkout server actions", () => {
         "order-1",
         "gc_abc123",
         {
-          spreeToken: "order-token-123",
+          cartToken: "order-token-123",
           token: undefined,
         },
       );

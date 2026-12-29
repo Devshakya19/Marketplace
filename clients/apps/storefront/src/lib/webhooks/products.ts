@@ -5,7 +5,7 @@ import { cacheTagSuffix, SURFACES } from "@/lib/repalis/surface";
 /**
  * Product events that can add a product to, change it in, or remove it from
  * the storefront catalog. The webhook endpoint must be subscribed to them in
- * Spree Admin → Settings → Developers → Webhooks.
+ * Repalis Admin → Settings → Developers → Webhooks.
  *
  * Taking a listing down (seller panel or admin) runs the Draft workflow,
  * which publishes `product.drafted` as well as `product.updated`.

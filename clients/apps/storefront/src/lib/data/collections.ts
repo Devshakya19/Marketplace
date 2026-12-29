@@ -8,7 +8,7 @@ import {
   type Product,
   type ProductFiltersResponse,
   type ProductListParams,
-  SpreeError,
+  RepalisError,
 } from "@/lib/repalis/sdk";
 import { cacheLife, cacheTag } from "next/cache";
 import { unstable_rethrow } from "next/navigation";
@@ -93,7 +93,7 @@ export async function cachedGetCollection(
     cacheLife("catalog");
     return collection;
   } catch (error) {
-    if (error instanceof SpreeError && error.status === 404) {
+    if (error instanceof RepalisError && error.status === 404) {
       cacheLife("seconds");
       return null;
     }

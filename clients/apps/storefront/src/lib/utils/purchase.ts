@@ -174,7 +174,7 @@ export interface SummaryLine {
 /**
  * What a purchase carries besides promotions, delivery and tax. Fees come on
  * carts and orders alike. Manual discounts are given by staff on a placed
- * order and are not in `discount_total`; an older Spree API leaves them out,
+ * order and are not in `discount_total`; an older Repalis API leaves them out,
  * so the field is optional here.
  */
 type LabelledRow = { label: string; amount: string | null };

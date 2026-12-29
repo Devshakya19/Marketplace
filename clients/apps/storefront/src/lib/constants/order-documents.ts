@@ -1,5 +1,5 @@
 /**
- * The largest order document the storefront accepts. Spree takes up to 10 MB,
+ * The largest order document the storefront accepts. Repalis takes up to 10 MB,
  * but the file goes through a Server Action, and Vercel caps a function's
  * request body at 4.5 MB, form included.
  */

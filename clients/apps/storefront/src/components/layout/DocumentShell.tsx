@@ -80,7 +80,7 @@ export function DocumentShell({ children, locale }: DocumentShellProps) {
       {/* biome-ignore lint/style/noHeadElement: this shell is used only by Next.js root layouts */}
       <head>
         {/* Lets technology profilers recognize the platform. Safe to remove. */}
-        <meta name="generator" content="Spree Commerce" />
+        <meta name="generator" content="Repalis Commerce" />
         {repalisApiOrigin && (
           <>
             <link rel="preconnect" href={repalisApiOrigin} />

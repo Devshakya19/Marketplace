@@ -7,8 +7,8 @@ import {
 } from "./support";
 
 /**
- * Whether the Spree backend replaces cart tokens (Spree 6.2). A request with
- * no token reaches the route and is refused; an older Spree has no route.
+ * Whether the Repalis backend replaces cart tokens (Repalis 6.2). A request with
+ * no token reaches the route and is refused; an older Repalis has no route.
  */
 async function backendReplacesCartTokens(
   page: Page,
@@ -17,7 +17,7 @@ async function backendReplacesCartTokens(
   const response = await page.request.patch(
     `${process.env.REPALIS_API_URL}/api/v3/store/carts/${cartId}/token`,
     {
-      headers: { "X-Spree-Api-Key": process.env.REPALIS_PUBLISHABLE_KEY ?? "" },
+      headers: { "X-Repalis-Api-Key": process.env.REPALIS_PUBLISHABLE_KEY ?? "" },
     },
   );
   return response.status() !== 404;
@@ -79,7 +79,7 @@ test.describe("an agent's checkout link", () => {
     const { id, link } = await checkoutLink(page);
     test.skip(
       !(await backendReplacesCartTokens(page, id)),
-      "The Spree image has no cart token replacement (Spree 6.2) yet.",
+      "The Repalis image has no cart token replacement (Repalis 6.2) yet.",
     );
 
     // Opening the link, as a link preview does, uses nothing up.
@@ -121,7 +121,7 @@ test.describe("an agent's checkout link", () => {
     const { id, link } = await checkoutLink(page);
     test.skip(
       !(await backendReplacesCartTokens(page, id)),
-      "The Spree image has no cart token replacement (Spree 6.2) yet.",
+      "The Repalis image has no cart token replacement (Repalis 6.2) yet.",
     );
 
     const shopper = await openLink(browser, link);

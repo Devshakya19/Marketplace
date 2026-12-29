@@ -1,6 +1,6 @@
 import { expect, type Page, test } from "@playwright/test";
 
-/** A product scripts/e2e/bootstrap-spree.sh gives two images. */
+/** A product scripts/e2e/bootstrap-repalis.sh gives two images. */
 const TWO_IMAGE_PRODUCT = "E2E Two-Option Tee";
 
 import {
