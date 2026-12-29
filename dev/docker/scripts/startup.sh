@@ -267,7 +267,7 @@ case "${1:-api}" in
         exec uv run dramatiq \
             -p 1 \
             -t 1 \
-            --queues high_priority medium_priority low_priority \
+            --queues high_priority medium_priority low_priority invoices_and_receipts webhooks \
             --watch repalis \
             -f repalis.worker.scheduler:start \
             repalis.worker.run
@@ -277,7 +277,7 @@ case "${1:-api}" in
         exec uv run dramatiq \
             -p 2 \
             -t 2 \
-            --queues high_priority medium_priority low_priority \
+            --queues high_priority medium_priority low_priority invoices_and_receipts webhooks \
             -f repalis.worker.scheduler:start \
             repalis.worker.run
         ;;
