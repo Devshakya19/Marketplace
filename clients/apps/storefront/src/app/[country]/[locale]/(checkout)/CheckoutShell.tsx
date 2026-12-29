@@ -6,7 +6,7 @@ import { useTranslations } from "next-intl";
 import { type ReactNode, useState } from "react";
 import { MainContent, SkipLink } from "@/components/layout/SkipLink";
 import { StoreLogo } from "@/components/layout/StoreLogo";
-import { ChevronDown } from "@/components/ui/icons";
+import { ChevronDown, Lock } from "@/components/ui/icons";
 import {
   CheckoutProvider,
   CheckoutSummary,
@@ -16,7 +16,7 @@ import { useStore } from "@/contexts/StoreContext";
 import { cn } from "@/lib/utils";
 import { extractBasePath } from "@/lib/utils/path";
 
-function CheckoutHeader() {
+function CheckoutHeader({ isDirectCheckout }: { isDirectCheckout: boolean }) {
   const pathname = usePathname();
   const basePath = extractBasePath(pathname);
   const t = useTranslations("checkoutLayout");
@@ -24,34 +24,65 @@ function CheckoutHeader() {
 
   return (
     <header className="border-b border-border bg-background">
-      <div className="flex h-22 items-center justify-center px-6">
-        {/* The logo is the way back to the store, so it carries that name. */}
+      <div
+        className={cn(
+          "mx-auto flex items-center px-6",
+          isDirectCheckout
+            ? "h-16 max-w-[1280px] justify-between md:px-10"
+            : "h-22 justify-center",
+        )}
+      >
         <Link
           href={basePath || "/"}
           aria-label={t("backToStore")}
           className="inline-flex items-center justify-center focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/50"
         >
-          <StoreLogo name={storeName} logoUrl={storeLogoUrl} />
+          <StoreLogo
+            name={storeName}
+            logoUrl={storeLogoUrl}
+            className={isDirectCheckout ? "[&_svg]:h-4 md:[&_svg]:h-[18px]" : undefined}
+          />
         </Link>
+        {isDirectCheckout && (
+          <span className="inline-flex items-center gap-1.5 text-sm font-normal text-muted-foreground">
+            <Lock size={14} className="shrink-0" />
+            <span className="hidden sm:inline">Secure checkout</span>
+          </span>
+        )}
       </div>
     </header>
   );
 }
 
-function CheckoutFooter({ policyLinks }: { policyLinks: ReactNode }) {
+function CheckoutFooter({
+  policyLinks,
+  isDirectCheckout,
+}: {
+  policyLinks: ReactNode;
+  isDirectCheckout: boolean;
+}) {
   const t = useTranslations("checkoutLayout");
   const { storeName } = useStore();
 
   return (
-    <footer className="border-t border-border bg-background px-6 py-5">
-      <div className="flex flex-wrap items-center justify-center gap-x-6 gap-y-2">
+    <footer className="border-t border-border bg-background px-6 py-5 md:px-10">
+      <div
+        className={cn(
+          "mx-auto flex flex-wrap items-center gap-x-6 gap-y-2",
+          isDirectCheckout
+            ? "max-w-[1280px] justify-between"
+            : "justify-center",
+        )}
+      >
         <p className="text-sm font-light text-muted-foreground">
           {t("allRightsReserved", {
             year: new Date().getFullYear(),
             storeName,
           })}
         </p>
-        {policyLinks}
+        <div className="flex flex-wrap items-center gap-x-6 gap-y-2">
+          {policyLinks}
+        </div>
       </div>
     </footer>
   );
@@ -118,14 +149,24 @@ function CheckoutLayoutContent({ children, policyLinks }: CheckoutShellProps) {
   // instead of the two columns. That is known from the URL, so the page
   // renders full width from its first paint, rather than in two columns until
   // its effect clears the summary.
+  const isDirectCheckout = pathname.includes("/checkout/");
   const hasSummary =
-    summaryContent !== null && !pathname.includes("/order-placed/");
+    summaryContent !== null &&
+    !pathname.includes("/order-placed/") &&
+    !isDirectCheckout;
 
   return (
     <div className="flex min-h-screen flex-col bg-background text-foreground">
       <SkipLink />
-      <CheckoutHeader />
-      <MainContent className="min-h-[calc(100vh-9.75rem)] flex-1">
+      <CheckoutHeader isDirectCheckout={isDirectCheckout} />
+      <MainContent
+        className={cn(
+          "flex-1",
+          isDirectCheckout
+            ? "min-h-[calc(100vh-8rem)]"
+            : "min-h-[calc(100vh-9.75rem)]",
+        )}
+      >
         {/* The page keeps one place in the tree whether or not the summary
             shows: moving it would remount the page, and order-placed reads
             its one-time completion cache on mount. */}
@@ -153,7 +194,10 @@ function CheckoutLayoutContent({ children, policyLinks }: CheckoutShellProps) {
           </section>
         </div>
       </MainContent>
-      <CheckoutFooter policyLinks={policyLinks} />
+      <CheckoutFooter
+        policyLinks={policyLinks}
+        isDirectCheckout={isDirectCheckout}
+      />
     </div>
   );
 }

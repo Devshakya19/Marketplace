@@ -299,14 +299,194 @@ export async function associateCartWithUser(
   return actionResult(async () => ({}), "Failed to associate cart");
 }
 
-export async function createRepalisCheckout(params: {
+export interface StorefrontCheckoutBenefit {
+  id?: string;
+  description?: string | null;
+}
+
+export interface StorefrontCheckoutProduct {
+  id: string;
+  name: string;
+  description?: string | null;
+  is_recurring?: boolean;
+  recurring_interval?: string | null;
+  benefits?: StorefrontCheckoutBenefit[] | null;
+  medias?: Array<{ public_url?: string | null }>;
+}
+
+export interface StorefrontCheckoutDiscount {
+  id?: string;
+  code?: string | null;
+  name?: string | null;
+  type?: string | null;
+  basis_points?: number | null;
+  amount?: number | null;
+}
+
+export interface StorefrontBillingAddress {
+  country: string;
+  state?: string | null;
+  city?: string | null;
+  postal_code?: string | null;
+  line1?: string | null;
+  line2?: string | null;
+}
+
+export interface StorefrontBillingAddressFields {
+  country?: boolean;
+  state?: boolean;
+  city?: boolean;
+  postal_code?: boolean;
+  line1?: boolean;
+  line2?: boolean;
+}
+
+export interface StorefrontCheckoutSession {
+  id: string;
+  client_secret: string;
+  status: string;
+  amount: number;
+  net_amount?: number;
+  tax_amount: number;
+  tax_behavior?: string | null;
+  discount_amount?: number;
+  total_amount: number;
+  currency: string;
+  allow_discount_codes?: boolean;
+  is_discount_applicable?: boolean;
+  is_payment_required: boolean;
+  is_payment_form_required?: boolean;
+  payment_processor?: string | null;
+  payment_processor_metadata?: Record<string, string> | null;
+  customer_email?: string | null;
+  customer_name?: string | null;
+  customer_billing_address?: StorefrontBillingAddress | null;
+  customer_billing_address_fields?: StorefrontBillingAddressFields | null;
+  discount?: StorefrontCheckoutDiscount | null;
+  product?: StorefrontCheckoutProduct | null;
+  organization?: { id: string; name: string; slug: string } | null;
+  url?: string | null;
+}
+
+const UUID_REGEX =
+  /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+const CLIENT_SECRET_PREFIX = "repalis_c_";
+
+function parseCheckoutError(payload: unknown, fallback: string): string {
+  if (!payload || typeof payload !== "object") return fallback;
+  const detail = (payload as { detail?: unknown }).detail;
+  if (typeof detail === "string" && detail.trim()) {
+    return detail.trim();
+  }
+  if (Array.isArray(detail) && detail.length > 0) {
+    const first = detail[0] as { msg?: string; loc?: unknown[] };
+    if (typeof first?.msg === "string" && first.msg.trim()) {
+      const field = Array.isArray(first.loc)
+        ? String(first.loc[first.loc.length - 1] ?? "")
+        : "";
+      if (field === "discount_code") return "That discount code is not valid for this order.";
+      if (field === "customer_email") return "Enter a valid email address.";
+      if (field === "customer_name") return "Enter a valid full name.";
+      if (field === "state") return "Select your billing state.";
+      if (field === "country") return "Select your billing country.";
+      return first.msg.trim();
+    }
+  }
+  const message = (payload as { error?: unknown; message?: unknown }).error ??
+    (payload as { message?: unknown }).message;
+  if (typeof message === "string" && message.trim()) return message.trim();
+  return fallback;
+}
+
+async function getAuthenticatedBuyerIdentity(sessionCookie?: string): Promise<{
+  email: string;
+  name: string | null;
+} | null> {
+  if (!sessionCookie) return null;
+  try {
+    const res = await fetch(`${getApiBaseUrl()}/v1/users/me`, {
+      headers: { cookie: `repalis_session=${sessionCookie}` },
+      cache: "no-store",
+    });
+    if (!res.ok) return null;
+    const data = (await res.json()) as {
+      email?: string;
+      first_name?: string | null;
+      last_name?: string | null;
+    };
+    if (!data?.email) return null;
+    const parts = [data.first_name, data.last_name]
+      .map((part) => (typeof part === "string" ? part.trim() : ""))
+      .filter(Boolean);
+    return {
+      email: data.email,
+      name: parts.length > 0 ? parts.join(" ") : null,
+    };
+  } catch {
+    return null;
+  }
+}
+
+function sanitizeCheckoutUpdateBody(
+  body: Record<string, unknown>,
+  identity: { email: string; name: string | null } | null,
+): Record<string, unknown> {
+  const sanitized: Record<string, unknown> = {};
+
+  if ("discount_code" in body) {
+    if (body.discount_code === null) {
+      sanitized.discount_code = null;
+    } else if (typeof body.discount_code === "string") {
+      sanitized.discount_code = body.discount_code.trim() || null;
+    }
+  }
+
+  if (identity) {
+    sanitized.customer_email = identity.email;
+    if (identity.name) {
+      sanitized.customer_name = identity.name;
+    } else if (typeof body.customer_name === "string" && body.customer_name.trim()) {
+      sanitized.customer_name = body.customer_name.trim();
+    }
+  } else {
+    if (typeof body.customer_email === "string" && body.customer_email.trim()) {
+      sanitized.customer_email = body.customer_email.trim();
+    }
+    if (typeof body.customer_name === "string" && body.customer_name.trim()) {
+      sanitized.customer_name = body.customer_name.trim();
+    }
+  }
+
+  const rawAddress = body.customer_billing_address;
+  if (rawAddress && typeof rawAddress === "object" && !Array.isArray(rawAddress)) {
+    const addr = rawAddress as Record<string, unknown>;
+    if (typeof addr.country === "string" && addr.country.trim().length === 2) {
+      const cleanAddr: Record<string, string> = {
+        country: addr.country.trim().toUpperCase(),
+      };
+      for (const key of ["state", "city", "postal_code", "line1", "line2"]) {
+        if (typeof addr[key] === "string" && addr[key].trim()) {
+          cleanAddr[key] = addr[key].trim();
+        }
+      }
+      sanitized.customer_billing_address = cleanAddr;
+    }
+  }
+
+  return sanitized;
+}
+
+export async function createStorefrontCheckoutSession(params: {
   productId: string;
   returnUrl?: string;
   successUrl?: string;
 }): Promise<
-  | { success: true; url: string }
+  | { success: true; checkout: StorefrontCheckoutSession }
   | { success: false; error: string }
 > {
+  if (!UUID_REGEX.test(params.productId)) {
+    return { success: false, error: "Invalid product identifier." };
+  }
   try {
     const cookieStore = await cookies();
     const sessionCookie = cookieStore.get("repalis_session")?.value;
@@ -326,31 +506,177 @@ export async function createRepalisCheckout(params: {
       cache: "no-store",
     });
     if (!res.ok) {
-      const err = (await res.json().catch(() => ({}))) as { detail?: string };
+      const err = await res.json().catch(() => ({}));
       return {
         success: false,
-        error: err.detail || "Could not start checkout",
+        error: parseCheckoutError(err, "Could not start checkout."),
       };
     }
-    const checkout = (await res.json()) as {
-      url?: string | null;
-      client_secret?: string;
-    };
-    const webBase =
-      process.env.NEXT_PUBLIC_FRONTEND_URL || "http://localhost:3000";
-    const url =
-      checkout.url ||
-      (checkout.client_secret
-        ? `${webBase}/checkout/${checkout.client_secret}`
-        : "");
-    if (!url) {
-      return { success: false, error: "Missing checkout URL" };
-    }
-    return { success: true, url };
+    const checkout = (await res.json()) as StorefrontCheckoutSession;
+    return { success: true, checkout };
   } catch (error) {
     return {
       success: false,
-      error: error instanceof Error ? error.message : "Could not start checkout",
+      error: error instanceof Error ? error.message : "Could not start checkout.",
+    };
+  }
+}
+
+export async function updateStorefrontCheckout(
+  clientSecret: string,
+  body: Record<string, unknown>,
+): Promise<
+  | { success: true; checkout: StorefrontCheckoutSession }
+  | { success: false; error: string }
+> {
+  if (!clientSecret.startsWith(CLIENT_SECRET_PREFIX)) {
+    return { success: false, error: "Invalid checkout session." };
+  }
+  try {
+    const cookieStore = await cookies();
+    const sessionCookie = cookieStore.get("repalis_session")?.value;
+    const identity = await getAuthenticatedBuyerIdentity(sessionCookie);
+    const payload = sanitizeCheckoutUpdateBody(body, identity);
+
+    const res = await fetch(
+      `${getApiBaseUrl()}/v1/checkouts/client/${encodeURIComponent(clientSecret)}`,
+      {
+        method: "PATCH",
+        headers: {
+          "Content-Type": "application/json",
+          ...(sessionCookie
+            ? { cookie: `repalis_session=${sessionCookie}` }
+            : undefined),
+        },
+        body: JSON.stringify(payload),
+        cache: "no-store",
+      },
+    );
+    if (!res.ok) {
+      const err = await res.json().catch(() => ({}));
+      return {
+        success: false,
+        error: parseCheckoutError(err, "Could not update checkout."),
+      };
+    }
+    const checkout = (await res.json()) as StorefrontCheckoutSession;
+    return { success: true, checkout };
+  } catch (error) {
+    return {
+      success: false,
+      error: error instanceof Error ? error.message : "Could not update checkout.",
+    };
+  }
+}
+
+export async function prepareStorefrontRazorpayOrder(
+  clientSecret: string,
+  body: Record<string, unknown> = {},
+): Promise<
+  | { success: true; checkout: StorefrontCheckoutSession }
+  | { success: false; error: string }
+> {
+  if (!clientSecret.startsWith(CLIENT_SECRET_PREFIX)) {
+    return { success: false, error: "Invalid checkout session." };
+  }
+  try {
+    const cookieStore = await cookies();
+    const sessionCookie = cookieStore.get("repalis_session")?.value;
+    const identity = await getAuthenticatedBuyerIdentity(sessionCookie);
+    const payload = sanitizeCheckoutUpdateBody(body, identity);
+
+    const res = await fetch(
+      `${getApiBaseUrl()}/v1/checkouts/client/${encodeURIComponent(clientSecret)}/razorpay-order`,
+      {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          ...(sessionCookie
+            ? { cookie: `repalis_session=${sessionCookie}` }
+            : undefined),
+        },
+        body: JSON.stringify(Object.keys(payload).length > 0 ? payload : null),
+        cache: "no-store",
+      },
+    );
+    if (!res.ok) {
+      const err = await res.json().catch(() => ({}));
+      return {
+        success: false,
+        error: parseCheckoutError(err, "Could not prepare payment order."),
+      };
+    }
+    const checkout = (await res.json()) as StorefrontCheckoutSession;
+    return { success: true, checkout };
+  } catch (error) {
+    return {
+      success: false,
+      error:
+        error instanceof Error
+          ? error.message
+          : "Could not prepare payment order.",
+    };
+  }
+}
+
+export async function confirmStorefrontCheckout(
+  clientSecret: string,
+  body: Record<string, unknown>,
+): Promise<
+  | { success: true; checkout: StorefrontCheckoutSession }
+  | { success: false; error: string }
+> {
+  if (!clientSecret.startsWith(CLIENT_SECRET_PREFIX)) {
+    return { success: false, error: "Invalid checkout session." };
+  }
+  try {
+    const cookieStore = await cookies();
+    const sessionCookie = cookieStore.get("repalis_session")?.value;
+    const identity = await getAuthenticatedBuyerIdentity(sessionCookie);
+    const payload = sanitizeCheckoutUpdateBody(body, identity);
+
+    if (
+      typeof body.razorpay_order_id === "string" &&
+      typeof body.razorpay_payment_id === "string" &&
+      typeof body.razorpay_signature === "string"
+    ) {
+      payload.razorpay_order_id = body.razorpay_order_id;
+      payload.razorpay_payment_id = body.razorpay_payment_id;
+      payload.razorpay_signature = body.razorpay_signature;
+    }
+
+    if (typeof body.confirmation_token_id === "string") {
+      payload.confirmation_token_id = body.confirmation_token_id;
+    }
+
+    const res = await fetch(
+      `${getApiBaseUrl()}/v1/checkouts/client/${encodeURIComponent(clientSecret)}/confirm`,
+      {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          ...(sessionCookie
+            ? { cookie: `repalis_session=${sessionCookie}` }
+            : undefined),
+        },
+        body: JSON.stringify(payload),
+        cache: "no-store",
+      },
+    );
+    if (!res.ok) {
+      const err = await res.json().catch(() => ({}));
+      return {
+        success: false,
+        error: parseCheckoutError(err, "Payment confirmation failed."),
+      };
+    }
+    const checkout = (await res.json()) as StorefrontCheckoutSession;
+    return { success: true, checkout };
+  } catch (error) {
+    return {
+      success: false,
+      error:
+        error instanceof Error ? error.message : "Payment confirmation failed.",
     };
   }
 }

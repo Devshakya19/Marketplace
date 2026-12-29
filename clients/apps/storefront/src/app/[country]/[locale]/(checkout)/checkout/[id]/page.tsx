@@ -1,27 +1,21 @@
 import type { Address, Cart, Country } from "@/lib/repalis/sdk";
-import { redirect } from "next/navigation";
-import { connection } from "next/server";
+import Link from "next/link";
 import { Suspense } from "react";
+import { Button } from "@/components/ui/button";
 import { routeParams } from "@/i18n/route-params";
-import { getCheckoutOrder, getCheckoutOrderFields } from "@/lib/data/checkout";
 import {
-  adoptSoleStandingCompany,
-  getCartAddresses,
-} from "@/lib/data/companies";
-import { isAuthenticated as checkAuth } from "@/lib/data/cookies";
-import { getCountry } from "@/lib/data/countries";
-import { getMarketCountries, resolveMarket } from "@/lib/data/markets";
+  createStorefrontCheckoutSession,
+  getCart,
+} from "@/lib/data/cart";
+import { getCustomer } from "@/lib/data/customer";
 import type { CheckoutOrderFields } from "@/types/custom-fields";
-import { CheckoutPageContent } from "./CheckoutPageContent";
+import { StorefrontCheckoutView } from "./StorefrontCheckoutView";
 
 export interface CheckoutInitialData {
   cart: Cart;
   countries: Country[];
   isAuthenticated: boolean;
-  /** Everything the cart accepts — the buyer's own book plus the sites of the
-   * company the purchase is for, each naming the book it came out of. */
   selectableAddresses: Address[];
-  /** The order fields shoppers fill in, and what the cart holds for them. */
   orderFields: CheckoutOrderFields;
 }
 
@@ -31,83 +25,96 @@ interface CheckoutPageProps {
     country: string;
     locale: string;
   }>;
+  searchParams?: Promise<{
+    product?: string;
+  }>;
 }
 
-async function CheckoutDataLoader({ params }: CheckoutPageProps) {
-  await connection();
-
-  const { id: cartId, country: urlCountry, locale } = routeParams(await params);
-
-  // Check auth first so we can skip address fetch for guests
-  const authStatus = await checkAuth();
-
-  // Fetch initial data in parallel during SSR
-  const [loadedCart, market] = await Promise.all([
-    getCheckoutOrder(cartId),
-    resolveMarket(urlCountry).catch(() => null),
+async function CheckoutDataLoader({ params, searchParams }: CheckoutPageProps) {
+  const [{ id, country: urlCountry, locale }, query] = await Promise.all([
+    params.then(routeParams),
+    searchParams ?? Promise.resolve({} as { product?: string }),
   ]);
+  const basePath = `/${urlCountry}/${locale}`;
 
-  // Redirect to order-placed if already complete
-  if (loadedCart?.current_step === "complete") {
-    redirect(`/${urlCountry}/${locale}/order-placed/${cartId}`);
+  const [cart, customer] = await Promise.all([getCart(), getCustomer()]);
+  const directProductId =
+    id === "direct" && typeof query.product === "string"
+      ? query.product
+      : undefined;
+  const targetProductId = directProductId ?? cart?.items[0]?.product_id;
+  const backHref = directProductId
+    ? `${basePath}/products/${encodeURIComponent(directProductId)}`
+    : `${basePath}/cart`;
+  const backLabel = directProductId ? "Back to product" : "Back to cart";
+
+  if (!targetProductId) {
+    return (
+      <div className="mx-auto max-w-md px-6 py-24 text-center">
+        <h1 className="text-3xl font-light tracking-tight text-foreground">
+          Your cart is empty
+        </h1>
+        <p className="mt-3 text-body font-light text-muted-foreground">
+          Add a product before continuing to checkout.
+        </p>
+        <Button asChild size="lg" className="mt-8">
+          <Link href={`${basePath}/products`}>Browse products</Link>
+        </Button>
+      </div>
+    );
   }
 
-  // Before the addresses are read, since the company decides which sites are
-  // on offer — and before the totals are rendered, since it also decides the
-  // catalog and the prices.
-  const cartData =
-    authStatus && loadedCart
-      ? ((await adoptSoleStandingCompany(loadedCart)) ?? loadedCart)
-      : loadedCart;
+  const sessionRes = await createStorefrontCheckoutSession({
+    productId: targetProductId,
+  });
 
-  // Which addresses checkout may offer depends on who the purchase is for, so
-  // the cart is asked rather than the books fetched beside it. Guests keep no
-  // book and the call needs an account, so skip it for them.
-  // The order fields read the cart again for their values, so after the
-  // company is settled rather than beside it.
-  const [selectableAddresses, orderFields] = cartData
-    ? await Promise.all([
-        authStatus ? getCartAddresses(cartData.id) : [],
-        getCheckoutOrderFields(cartData.id),
-      ])
-    : [[], { definitions: [], values: {}, failed: false }];
-
-  const countriesData = market
-    ? await getMarketCountries(market.id).catch(() => ({
-        data: [] as Country[],
-      }))
-    : { data: [] as Country[] };
-
-  // Prefetch states for the default country (warms the server cache)
-  const defaultIso =
-    cartData?.shipping_address?.country_code ?? countriesData.data[0]?.iso;
-  if (defaultIso) {
-    getCountry(defaultIso).catch(() => {});
+  if (!sessionRes.success) {
+    return (
+      <div className="mx-auto max-w-md px-6 py-24 text-center">
+        <h1 className="text-3xl font-light tracking-tight text-foreground">
+          Unable to start checkout
+        </h1>
+        <p className="mt-3 text-body font-light text-muted-foreground">
+          {sessionRes.error}
+        </p>
+        <Button asChild size="lg" className="mt-8">
+          <Link href={backHref}>{backLabel}</Link>
+        </Button>
+      </div>
+    );
   }
 
-  const initialData: CheckoutInitialData | null = cartData
+  const fullNameParts = [customer?.first_name, customer?.last_name]
+    .map((part) => (typeof part === "string" ? part.trim() : ""))
+    .filter(Boolean);
+  const authenticatedUser = customer?.email
     ? {
-        cart: cartData,
-        countries: countriesData.data,
-        isAuthenticated: authStatus,
-        selectableAddresses,
-        orderFields,
+        email: customer.email,
+        name: fullNameParts.length > 0 ? fullNameParts.join(" ") : null,
       }
     : null;
 
   return (
-    <CheckoutPageContent
-      cartId={cartId}
-      urlCountry={urlCountry}
-      initialData={initialData}
+    <StorefrontCheckoutView
+      initialCheckout={sessionRes.checkout}
+      cart={directProductId ? null : cart}
+      basePath={basePath}
+      backHref={backHref}
+      backLabel={backLabel}
+      isDirect={Boolean(directProductId)}
+      defaultCountry={urlCountry.toUpperCase()}
+      authenticatedUser={authenticatedUser}
     />
   );
 }
 
-export default function CheckoutPage({ params }: CheckoutPageProps) {
+export default function CheckoutPage({
+  params,
+  searchParams,
+}: CheckoutPageProps) {
   return (
     <Suspense>
-      <CheckoutDataLoader params={params} />
+      <CheckoutDataLoader params={params} searchParams={searchParams} />
     </Suspense>
   );
 }

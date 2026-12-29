@@ -1,6 +1,7 @@
 "use client";
 
 import type { Product, Seller, Variant } from "@/lib/repalis/sdk";
+import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { type ReactNode, useEffect, useEffectEvent, useState } from "react";
 import { toast } from "sonner";
@@ -20,7 +21,6 @@ import { WishlistButton } from "@/components/wishlist/WishlistButton";
 import { useCart } from "@/contexts/CartContext";
 import { useStore } from "@/contexts/StoreContext";
 import { useFormatMoney } from "@/hooks/useFormatMoney";
-import { createRepalisCheckout } from "@/lib/data/cart";
 import { trackAddToCart, trackViewItem } from "@/lib/analytics/gtm";
 import {
   trackKlaviyoAddedToCart,
@@ -60,7 +60,8 @@ export function ProductDetails({
   relatedProducts,
   showWishlist = true,
 }: ProductDetailsProps) {
-  const { addItem } = useCart();
+  const router = useRouter();
+  const { addItem, closeCart } = useCart();
   const { currency } = useStore();
   const t = useTranslations("products");
   const ts = useTranslations("sellers");
@@ -173,17 +174,10 @@ export function ProductDetails({
   const handleBuyNow = async () => {
     setBuying(true);
     try {
-      const origin = window.location.origin;
-      const result = await createRepalisCheckout({
-        productId: product.id,
-        returnUrl: window.location.href,
-        successUrl: `${origin}${basePath}/account/orders`,
-      });
-      if (!result.success) {
-        toast.error(result.error);
-        return;
-      }
-      window.location.href = result.url;
+      closeCart();
+      router.push(
+        `${basePath}/checkout/direct?product=${encodeURIComponent(product.id)}`,
+      );
     } finally {
       setBuying(false);
     }
