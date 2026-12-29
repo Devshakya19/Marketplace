@@ -8,7 +8,7 @@ from repalis.kit.repository import RepositoryBase
 from repalis.kit.visibility import Visibility
 from repalis.models import Organization, Product
 from repalis.models.organization import OrganizationStatus
-from repalis.models.product_price import ProductPrice, ProductPriceFixed, ProductPriceType
+from repalis.models.product_price import ProductPriceFixed
 
 
 class MarketplaceProductRepository(RepositoryBase[Product]):
@@ -106,16 +106,7 @@ class MarketplaceProductRepository(RepositoryBase[Product]):
             stmt = stmt.where(Product.recurring_interval.is_not(None))
 
         if free_only:
-            free_price_exists = (
-                select(ProductPrice.id)
-                .where(
-                    ProductPrice.product_id == Product.id,
-                    ProductPrice.is_archived.is_(False),
-                    ProductPrice.type == ProductPriceType.free,
-                )
-                .exists()
-            )
-            stmt = stmt.where(or_(free_price_exists, price_subquery == 0))
+            stmt = stmt.where(price_subquery == 0)
         else:
             if min_price is not None:
                 stmt = stmt.where(price_subquery >= min_price)
