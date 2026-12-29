@@ -1,6 +1,6 @@
 "use client";
 
-import type { Media } from "@spree/sdk";
+import type { Media } from "@/lib/repalis/sdk";
 import dynamic from "next/dynamic";
 import { useTranslations } from "next-intl";
 import {
@@ -121,7 +121,7 @@ function MediaGalleryInner({
                   label={`${productName}: ${galleryLabel} ${index + 1} / ${imageCount}`}
                   onZoom={() => zoom(index)}
                   productName={productName}
-                  sizes="100vw"
+                  sizes="(min-width: 768px) 50vw, 92vw"
                 />
               </div>
             ))}
@@ -132,7 +132,7 @@ function MediaGalleryInner({
             label={galleryLabel}
             onZoom={() => zoom(safeIndex)}
             productName={productName}
-            sizes="100vw"
+            sizes="(min-width: 768px) 50vw, 92vw"
           />
         )}
 
@@ -242,7 +242,7 @@ function GalleryDots({
 }
 
 function GalleryImageButton({
-  aspectClassName = "aspect-square",
+  aspectClassName = "aspect-[4/3]",
   image,
   isCurrent,
   isPriority = true,
@@ -278,7 +278,7 @@ function GalleryImageButton({
           src={src}
           alt={image?.alt || productName}
           fill
-          className="object-cover object-center max-lg:landscape:object-contain"
+          className="object-contain object-center"
           fetchPriority={isPriority ? "high" : "auto"}
           loading={isPriority ? "eager" : "lazy"}
           quality={85}

@@ -1,7 +1,6 @@
 "use client";
 
-import type { Product, Seller, Variant } from "@spree/sdk";
-import Link from "next/link";
+import type { Product, Seller, Variant } from "@/lib/repalis/sdk";
 import { useTranslations } from "next-intl";
 import { type ReactNode, useEffect, useEffectEvent, useState } from "react";
 import { QuantityPickerField } from "@/components/cart/QuantityPickerField";
@@ -12,7 +11,6 @@ import {
   recipientFromDraft,
 } from "@/components/gift-cards/GiftCardRecipientFields";
 import { IntentLink } from "@/components/navigation/IntentLink";
-import { HiddenPricePrompt } from "@/components/products/HiddenPricePrompt";
 import { MediaGallery } from "@/components/products/MediaGallery";
 import { ProductCustomFields } from "@/components/products/ProductCustomFields";
 import { VariantPicker } from "@/components/products/VariantPicker";
@@ -20,7 +18,6 @@ import { Button } from "@/components/ui/button";
 import { ChevronRight } from "@/components/ui/icons";
 import { WishlistButton } from "@/components/wishlist/WishlistButton";
 import { useCart } from "@/contexts/CartContext";
-import { useHiddenPricing } from "@/contexts/HiddenPricingContext";
 import { useStore } from "@/contexts/StoreContext";
 import { useFormatMoney } from "@/hooks/useFormatMoney";
 import { trackAddToCart, trackViewItem } from "@/lib/analytics/gtm";
@@ -29,6 +26,7 @@ import {
   trackKlaviyoViewedProduct,
 } from "@/lib/analytics/klaviyo";
 import { cn } from "@/lib/utils";
+import { isGiftCardsEnabled } from "@/lib/repalis/config";
 import { initialVariant, strikethroughAmount } from "@/lib/utils/price";
 
 interface ProductDetailsProps {
@@ -65,12 +63,7 @@ export function ProductDetails({
   const { currency } = useStore();
   const t = useTranslations("products");
   const ts = useTranslations("sellers");
-  const tw = useTranslations("wholesale");
   const formatMoney = useFormatMoney();
-  // Non-null inside a HiddenPricingProvider (wholesale `prices_hidden`, guest
-  // view): prices are null on purpose, and ordering is gated behind sign-in.
-  const hiddenPricing = useHiddenPricing();
-  const pricesHidden = hiddenPricing !== null;
 
   const variants = (product.variants || []).filter(Boolean);
 
@@ -187,7 +180,7 @@ export function ProductDetails({
     selectedVariant?.id ||
     product.default_variant?.id ||
     product.default_variant_id;
-  const available = inStock && (isPurchasable || pricesHidden);
+  const available = inStock && isPurchasable;
 
   return (
     <article className="w-full px-5 pt-4 pb-16 md:px-8 md:pt-8 md:pb-24">
@@ -231,11 +224,7 @@ export function ProductDetails({
               {variantDescription}
             </p>
             <p className="flex max-w-full min-w-0 flex-wrap items-baseline justify-end gap-x-3 gap-y-1 text-right text-foreground wrap-anywhere">
-              {displayPrice ? (
-                <span>{displayPrice}</span>
-              ) : (
-                <HiddenPricePrompt className="inline-flex items-center justify-end gap-1.5 text-body font-light text-foreground underline decoration-1 underline-offset-4 transition-colors hover:text-muted-foreground" />
-              )}
+              {displayPrice && <span>{displayPrice}</span>}
               {onSale && strikethroughPrice && (
                 <span className="text-lg text-muted-foreground line-through">
                   {strikethroughPrice}
@@ -271,7 +260,7 @@ export function ProductDetails({
             </div>
           )}
 
-          {product.gift_card && !pricesHidden && (
+          {isGiftCardsEnabled() && product.gift_card && (
             <div className="mt-8">
               <GiftCardRecipientFields
                 draft={recipientDraft}
@@ -285,16 +274,7 @@ export function ProductDetails({
               hasVariants && optionTypes.length > 0 ? "mt-3" : "mt-8 md:mt-10",
             )}
           >
-            {pricesHidden ? (
-              // Guest on a prices-hidden channel: no pricing, no ordering —
-              // route them through the wholesale sign-in first.
-              <Button asChild size="lg" className="h-14 w-full">
-                <Link href={hiddenPricing.signInHref}>
-                  {tw("hiddenPrice.signInToOrder")}
-                </Link>
-              </Button>
-            ) : (
-              <div className="flex gap-3">
+            <div className="flex gap-3">
                 <QuantityPickerField
                   quantity={quantity}
                   onQuantityChange={setQuantity}
@@ -315,7 +295,6 @@ export function ProductDetails({
                       : t("outOfStock")}
                 </Button>
               </div>
-            )}
           </div>
 
           {/* Stock status — stock with no price cannot be bought, so it reads as out of stock like the button; a guest who must sign in to see prices gets no button, so stock alone decides */}

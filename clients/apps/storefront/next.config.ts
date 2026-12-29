@@ -1,3 +1,4 @@
+import path from "node:path";
 import { withSentryConfig } from "@sentry/nextjs/config";
 import type { NextConfig } from "next";
 import type { RemotePattern } from "next/dist/shared/lib/image-config";
@@ -7,33 +8,29 @@ import { MARKDOWN_REWRITES } from "./src/lib/markdown/rewrites";
 const withNextIntl = createNextIntlPlugin();
 
 /**
- * Allow product/asset images served by the configured Spree backend. Spree
- * returns Active Storage URLs on its own host (which may differ from
- * SPREE_API_URL's — e.g. store URL vs API URL, http vs https, with or without a
- * port), so we allow the SPREE_API_URL hostname over both protocols and any
- * port rather than hardcoding specific hosts. Set SPREE_IMAGES_URL when images
- * are served from a different host than the API — e.g. spree.sh puts images
- * behind a CDN (console.spree.sh) — and it takes precedence over SPREE_API_URL.
- * The pathname stays scoped to Active Storage. Falls back to `localhost` when
- * neither variable is set (dev).
+ * Allow product/asset images served by the configured Repalis backend or CDN.
  */
-function spreeImagePatterns(): RemotePattern[] {
-  const raw = (
-    process.env.SPREE_IMAGES_URL || process.env.SPREE_API_URL
-  )?.trim();
-  let hostname = "localhost";
-  if (raw) {
+function repalisImagePatterns(): RemotePattern[] {
+  const hosts = new Set<string>(["localhost", "127.0.0.1"]);
+  for (const raw of [
+    process.env.REPALIS_IMAGES_URL,
+    process.env.REPALIS_API_URL,
+  ]) {
+    const trimmed = raw?.trim();
+    if (!trimmed) continue;
     try {
-      hostname = new URL(raw).hostname;
+      hosts.add(new URL(trimmed).hostname);
     } catch {
-      // Malformed URL — keep the localhost fallback.
+      // Malformed URL — skip.
     }
   }
-  const pathname = "/rails/active_storage/**";
-  return [
-    { protocol: "http", hostname, pathname },
-    { protocol: "https", hostname, pathname },
-  ];
+  const s3Host = process.env.S3_PUBLIC_IMAGES_BUCKET_HOSTNAME?.trim();
+  if (s3Host) hosts.add(s3Host);
+
+  return [...hosts].flatMap((hostname) => [
+    { protocol: "http" as const, hostname, pathname: "/**" },
+    { protocol: "https" as const, hostname, pathname: "/**" },
+  ]);
 }
 
 const nextConfig: NextConfig = {
@@ -42,13 +39,11 @@ const nextConfig: NextConfig = {
     "shop.lvh.me",
     "*.trycloudflare.com",
     "192.168.33.13",
-    // Spree monorepo worktrees: store.<branch>.spree.localhost
-    "**.spree.localhost",
+    "**.repalis.localhost",
   ],
   env: {
     NEXT_PUBLIC_SENTRY_DSN: process.env.SENTRY_DSN || "",
   },
-  transpilePackages: ["@spree/sdk"],
   reactCompiler: true,
   experimental: {
     // Real 404 responses for missing products, categories and policies render
@@ -62,7 +57,7 @@ const nextConfig: NextConfig = {
     exposeTestingApiInProductionBuild: process.env.EXPOSE_TESTING_API === "1",
   },
   turbopack: {
-    root: __dirname,
+    root: path.resolve(__dirname, "../.."),
   },
   async rewrites() {
     return { beforeFiles: MARKDOWN_REWRITES, afterFiles: [], fallback: [] };
@@ -107,9 +102,9 @@ const nextConfig: NextConfig = {
     deviceSizes: [640, 750, 828, 1080, 1200, 1920, 2048, 3840],
     imageSizes: [16, 32, 48, 64, 96, 128, 256, 384],
     remotePatterns: [
-      // Derived from SPREE_IMAGES_URL (if set) or SPREE_API_URL.
-      ...spreeImagePatterns(),
-      // Hosted demo / tunnel backends whose image host differs from SPREE_API_URL.
+      // Derived from REPALIS_IMAGES_URL (if set) or REPALIS_API_URL.
+      ...repalisImagePatterns(),
+      // Hosted demo / tunnel backends whose image host differs from REPALIS_API_URL.
     ],
   },
 };

@@ -1,11 +1,10 @@
 "use client";
 
-import type { CurrencyCode, Product } from "@spree/sdk";
+import type { CurrencyCode, Product } from "@/lib/repalis/sdk";
 import Image from "next/image";
 import { useTranslations } from "next-intl";
 import { memo, useState } from "react";
 import { IntentLink } from "@/components/navigation/IntentLink";
-import { HiddenPricePrompt } from "@/components/products/HiddenPricePrompt";
 import { ProductVariantSwatches } from "@/components/products/ProductVariantSwatches";
 import { ProductImage } from "@/components/ui/product-image";
 import { WishlistButton } from "@/components/wishlist/WishlistButton";
@@ -131,7 +130,7 @@ export const ProductCard = memo(function ProductCard({
 
   return (
     <article className="group relative isolate min-w-0">
-      <div className="relative aspect-square w-full overflow-hidden bg-muted">
+      <div className="relative aspect-[4/3] w-full overflow-hidden bg-muted">
         {(onSale || !offer.purchasable) && (
           <div className="absolute top-3 left-3 z-10 flex flex-wrap gap-1.5">
             {onSale && (
@@ -150,7 +149,7 @@ export const ProductCard = memo(function ProductCard({
           src={imageUrl}
           alt={product.name}
           fill
-          className="object-cover object-center"
+          className="object-contain object-center p-1"
           sizes={PRODUCT_CARD_SIZES[variant]}
           fallbackLabel={t("noImageAvailable")}
           fetchPriority={fetchPriority}
@@ -167,7 +166,7 @@ export const ProductCard = memo(function ProductCard({
               src={hoverUrl}
               alt=""
               fill
-              className="object-cover object-center"
+              className="object-contain object-center p-1"
               sizes={PRODUCT_CARD_SIZES[variant]}
             />
           </div>
@@ -205,13 +204,7 @@ export const ProductCard = memo(function ProductCard({
         )}
 
         <p className="flex max-w-full flex-wrap items-baseline gap-x-2 gap-y-1 pt-0.5 text-body font-light text-foreground">
-          {displayPrice ? (
-            <span>{displayPrice}</span>
-          ) : (
-            // Null price: a deliberate hide inside a HiddenPricingProvider
-            // (renders a sign-in prompt), otherwise renders nothing.
-            <HiddenPricePrompt />
-          )}
+          {displayPrice && <span>{displayPrice}</span>}
           {onSale && strikethroughPrice && (
             <span className="text-sm text-muted-foreground line-through">
               {strikethroughPrice}
