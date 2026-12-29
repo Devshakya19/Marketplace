@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { type ReactNode, useEffect, useRef, useState } from "react";
 import { iconButtonClass } from "@/components/ui/close-icon";
-import { ArrowRight, Search } from "@/components/ui/icons";
+import { ArrowRight, Clock, Search, X } from "@/components/ui/icons";
 import { ProductImage } from "@/components/ui/product-image";
 import { useAuth } from "@/contexts/AuthContext";
 import { useStore } from "@/contexts/StoreContext";
@@ -38,6 +38,54 @@ type Suggestion =
 const DEBOUNCE_MS = 150;
 /** Recent queries kept in memory so backspacing and reopening are instant. */
 const RESULT_CACHE_SIZE = 30;
+const RECENT_SEARCHES_KEY = "repalis_recent_searches";
+const MAX_RECENT_SEARCHES = 5;
+
+function readRecentSearches(): string[] {
+  if (typeof window === "undefined") return [];
+  try {
+    const raw = window.localStorage.getItem(RECENT_SEARCHES_KEY);
+    if (!raw) return [];
+    const parsed = JSON.parse(raw);
+    return Array.isArray(parsed)
+      ? parsed.filter((x): x is string => typeof x === "string" && x.trim().length > 0).slice(0, MAX_RECENT_SEARCHES)
+      : [];
+  } catch {
+    return [];
+  }
+}
+
+function saveRecentSearch(term: string): string[] {
+  const clean = term.trim();
+  if (!clean || typeof window === "undefined") return [];
+  const next = [
+    clean,
+    ...readRecentSearches().filter((x) => x.toLowerCase() !== clean.toLowerCase()),
+  ].slice(0, MAX_RECENT_SEARCHES);
+  try {
+    window.localStorage.setItem(RECENT_SEARCHES_KEY, JSON.stringify(next));
+  } catch {
+    // ignore storage quota errors
+  }
+  return next;
+}
+
+function renderHighlightedText(text: string, query: string): ReactNode {
+  const clean = query.trim();
+  if (!clean) return text;
+  const escaped = clean.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  const parts = text.split(new RegExp(`(${escaped})`, "gi"));
+  if (parts.length <= 1) return text;
+  return parts.map((part, idx) =>
+    part.toLowerCase() === clean.toLowerCase() ? (
+      <mark key={`${idx}-${part}`} className="rounded-xs bg-foreground/10 px-0.5 font-medium text-foreground">
+        {part}
+      </mark>
+    ) : (
+      part
+    ),
+  );
+}
 
 /**
  * Module-level so it survives the SearchBar remount each time the overlay
@@ -124,8 +172,21 @@ export function SearchBar({
   const [isOpen, setIsOpen] = useState(false);
   const [loading, setLoading] = useState(false);
   const [selectedIndex, setSelectedIndex] = useState(-1);
+  const [recentSearches, setRecentSearches] = useState<string[]>([]);
   const rootRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
+
+  useEffect(() => {
+    setRecentSearches(readRecentSearches());
+    const onGlobalKeyDown = (e: KeyboardEvent) => {
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") {
+        e.preventDefault();
+        inputRef.current?.focus();
+      }
+    };
+    window.addEventListener("keydown", onGlobalKeyDown);
+    return () => window.removeEventListener("keydown", onGlobalKeyDown);
+  }, []);
   const debounceRef = useRef<NodeJS.Timeout | null>(null);
   const blurTimeoutRef = useRef<NodeJS.Timeout | null>(null);
   // Every keystroke takes a sequence number. GET requests run in parallel, so
@@ -273,7 +334,11 @@ export function SearchBar({
   };
 
   const viewAllResults = () => {
-    router.push(`${basePath}/products?q=${encodeURIComponent(query.trim())}`);
+    const clean = query.trim();
+    if (clean) {
+      setRecentSearches(saveRecentSearch(clean));
+    }
+    router.push(`${basePath}/products?q=${encodeURIComponent(clean)}`);
     setIsOpen(false);
     inputRef.current?.blur();
     onNavigate?.();
@@ -287,6 +352,9 @@ export function SearchBar({
 
   // Handle suggestion click
   const handleSuggestionClick = (suggestion: Suggestion) => {
+    if (query.trim()) {
+      setRecentSearches(saveRecentSearch(query.trim()));
+    }
     if (suggestion.kind === "product") {
       trackSelectItem(
         suggestion.item,
@@ -356,6 +424,8 @@ export function SearchBar({
     (suggestions.length > 0 ||
       loading ||
       trimmedQuery.length >= QUICK_SEARCH_MIN_LENGTH);
+  const showIdlePanel =
+    isOpen && !showSuggestions && trimmedQuery.length < QUICK_SEARCH_MIN_LENGTH;
 
   const renderOption = (
     suggestion: Suggestion,
@@ -437,12 +507,19 @@ export function SearchBar({
   };
 
   const renderNameOption = (s: Suggestion): React.JSX.Element =>
-    renderOption(s, s.item.name);
+    renderOption(s, renderHighlightedText(s.item.name, trimmedQuery));
+
+  const handleClear = () => {
+    setQuery("");
+    setResults(EMPTY_QUICK_SEARCH_RESULTS);
+    setSelectedIndex(-1);
+    inputRef.current?.focus();
+  };
 
   return (
     <div ref={rootRef} className="relative w-full">
       <form onSubmit={handleSubmit}>
-        <div className="flex h-10 items-center gap-2.5 rounded-full border border-border bg-muted/60 px-3.5 text-foreground transition-colors hover:not-focus-within:border-foreground/30 focus-within:border-foreground focus-within:bg-background focus-within:ring-2 focus-within:ring-ring/20 motion-reduce:transition-none">
+        <div className="flex h-10 items-center gap-2 rounded-full border border-border bg-muted/60 px-3.5 text-foreground transition-colors hover:not-focus-within:border-foreground/30 focus-within:border-foreground focus-within:bg-background focus-within:ring-2 focus-within:ring-ring/20 motion-reduce:transition-none">
           <Search
             aria-hidden="true"
             className="size-4 shrink-0 text-muted-foreground"
@@ -459,7 +536,7 @@ export function SearchBar({
             onKeyDown={handleKeyDown}
             placeholder={t("search")}
             role="combobox"
-            aria-expanded={showSuggestions}
+            aria-expanded={showSuggestions || showIdlePanel}
             aria-controls="search-suggestions"
             aria-activedescendant={
               selectedIndex >= 0 ? `search-option-${selectedIndex}` : undefined
@@ -468,17 +545,100 @@ export function SearchBar({
             aria-label={t("search")}
             className="min-w-0 flex-1 border-none bg-transparent text-sm font-normal text-foreground outline-none placeholder:text-muted-foreground"
           />
-          {query.trim().length > 0 && (
-            <button
-              type="submit"
-              aria-label={ts("viewSearchResults")}
-              className={iconButtonClass}
-            >
-              <ArrowRight aria-hidden="true" className="size-4" />
-            </button>
+          {query.length > 0 ? (
+            <div className="flex shrink-0 items-center gap-1">
+              <button
+                type="button"
+                onClick={handleClear}
+                aria-label="Clear search"
+                className="inline-flex size-6 items-center justify-center rounded-full text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
+              >
+                <X aria-hidden="true" className="size-3.5" />
+              </button>
+              {trimmedQuery.length > 0 && (
+                <button
+                  type="submit"
+                  aria-label={ts("viewSearchResults")}
+                  className={iconButtonClass}
+                >
+                  <ArrowRight aria-hidden="true" className="size-4" />
+                </button>
+              )}
+            </div>
+          ) : (
+            <kbd className="hidden shrink-0 rounded-md border border-border bg-background px-1.5 py-0.5 text-[11px] font-normal text-muted-foreground sm:inline-block">
+              Ctrl K
+            </kbd>
           )}
         </div>
       </form>
+
+      {showIdlePanel && (
+        <div
+          className="absolute top-[calc(100%+0.5rem)] right-0 z-50 w-full min-w-[min(22rem,calc(100vw-2rem))] rounded-2xl border border-border bg-background p-4 shadow-xl sm:w-[24rem]"
+          onMouseDown={handleSuggestionsMouseDown}
+        >
+          <div className="space-y-4">
+            {recentSearches.length > 0 && (
+              <div className="space-y-2">
+                <p className="text-[11px] font-medium uppercase tracking-wider text-muted-foreground">
+                  Recent searches
+                </p>
+                <div className="flex flex-wrap gap-1.5">
+                  {recentSearches.map((term) => (
+                    <button
+                      key={term}
+                      type="button"
+                      onClick={() => {
+                        handleQueryChange(term);
+                        inputRef.current?.focus();
+                      }}
+                      className="inline-flex items-center gap-1.5 rounded-full border border-border bg-muted/40 px-3 py-1 text-xs font-normal text-foreground transition-colors hover:border-foreground/40 hover:bg-muted"
+                    >
+                      <Clock size={12} className="text-muted-foreground" />
+                      <span>{term}</span>
+                    </button>
+                  ))}
+                </div>
+              </div>
+            )}
+            <div className="space-y-2">
+              <p className="text-[11px] font-medium uppercase tracking-wider text-muted-foreground">
+                Quick filters
+              </p>
+              <div className="flex flex-wrap gap-1.5">
+                {[
+                  { label: "All products", href: `${basePath}/products` },
+                  {
+                    label: "Free",
+                    href: `${basePath}/products?free_only=true`,
+                  },
+                  {
+                    label: "Subscriptions",
+                    href: `${basePath}/products?billing_type=recurring`,
+                  },
+                  {
+                    label: "One-time",
+                    href: `${basePath}/products?billing_type=one_time`,
+                  },
+                ].map((chip) => (
+                  <button
+                    key={chip.label}
+                    type="button"
+                    onClick={() => {
+                      setIsOpen(false);
+                      router.push(chip.href);
+                    }}
+                    className="inline-flex items-center rounded-full border border-border px-3 py-1 text-xs font-normal text-foreground transition-colors hover:border-foreground/40 hover:bg-muted/50"
+                  >
+                    {chip.label}
+                  </button>
+                ))}
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
 
       {showSuggestions && (
         <div
@@ -523,7 +683,7 @@ export function SearchBar({
                           </div>
                           <div className="min-w-0 flex-1 space-y-1">
                             <p className="line-clamp-2 text-sm font-normal">
-                              {s.item.name}
+                              {renderHighlightedText(s.item.name, trimmedQuery)}
                             </p>
                             {s.item.price?.amount && (
                               <p className="text-body font-light">

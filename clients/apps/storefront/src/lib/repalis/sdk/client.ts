@@ -571,6 +571,18 @@ export function createClient(config: ClientConfig): Client {
         if (params?.sort) {
           mappedParams.sort = params.sort;
         }
+        if (params?.billing_type) {
+          mappedParams.billing_type = params.billing_type;
+        }
+        if (params?.free_only) {
+          mappedParams.free_only = params.free_only;
+        }
+        if (params?.min_price !== undefined) {
+          mappedParams.min_price = params.min_price;
+        }
+        if (params?.max_price !== undefined) {
+          mappedParams.max_price = params.max_price;
+        }
 
         const res = await request<Record<string, unknown>>(
           "GET",
