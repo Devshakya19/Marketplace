@@ -20,7 +20,9 @@ import {
   login as loginAction,
   logout as logoutAction,
   register as registerAction,
+  requestEmailOtp as requestEmailOtpAction,
   syncSession,
+  verifyEmailOtp as verifyEmailOtpAction,
 } from "@/lib/data/customer";
 import { whileReplacingCart, whileUsingCart } from "@/lib/utils/cart-lock";
 
@@ -38,10 +40,14 @@ interface AuthContextType {
     email: string,
     password: string,
   ) => Promise<{ success: boolean; error?: string }>;
+  requestEmailOtp: (
+    email: string,
+  ) => Promise<{ success: boolean; error?: string }>;
+  verifyEmailOtp: (
+    code: string,
+  ) => Promise<{ success: boolean; error?: string }>;
   register: (params: {
     email: string;
-    password: string;
-    password_confirmation: string;
     first_name?: string;
     last_name?: string;
     phone?: string;
@@ -142,27 +148,40 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     [router],
   );
 
+  const requestEmailOtp = useCallback(async (email: string) => {
+    return requestEmailOtpAction(email);
+  }, []);
+
+  const verifyEmailOtp = useCallback(
+    async (code: string) => {
+      const result = await whileUsingCart(() => verifyEmailOtpAction(code));
+      if (result.success) {
+        if (result.user) {
+          setUser(toUser(result.user));
+          identifyKlaviyo(result.user.email);
+        } else {
+          await refreshUser();
+        }
+        router.refresh();
+      }
+      return result;
+    },
+    [refreshUser, router],
+  );
+
   // Register
   const register = useCallback(
     async (params: {
       email: string;
-      password: string;
-      password_confirmation: string;
       first_name?: string;
       last_name?: string;
       phone?: string;
       metadata?: Record<string, unknown>;
       terms_of_service?: boolean;
     }) => {
-      const result = await whileUsingCart(() => registerAction(params));
-      if (result.success && result.user) {
-        setUser(toUser(result.user));
-        identifyKlaviyo(result.user.email);
-        router.refresh();
-      }
-      return result;
+      return whileUsingCart(() => registerAction(params));
     },
-    [router],
+    [],
   );
 
   // Logout
@@ -185,12 +204,14 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       user,
       loading,
       login,
+      requestEmailOtp,
+      verifyEmailOtp,
       register,
       logout,
       refreshUser,
       isAuthenticated: !!user,
     }),
-    [user, loading, login, register, logout, refreshUser],
+    [user, loading, login, requestEmailOtp, verifyEmailOtp, register, logout, refreshUser],
   );
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;

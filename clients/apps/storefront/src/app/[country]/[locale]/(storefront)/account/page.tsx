@@ -19,12 +19,12 @@ import {
   AuthShell,
   AuthSubmitButton,
 } from "@/components/account/AuthShell";
-import { PasswordField } from "@/components/account/PasswordField";
+import { Button } from "@/components/ui/button";
 import {
   ChevronRight,
   CreditCard,
+  Heart,
   Mail,
-  MapPin,
   ShoppingBag,
   User,
 } from "@/components/ui/icons";
@@ -39,27 +39,41 @@ export default function AccountPage() {
   const basePath = extractBasePath(pathname);
   const t = useTranslations("account");
   const tc = useTranslations("common");
-  const { login, isAuthenticated, loading: authLoading } = useAuth();
+  const { requestEmailOtp, verifyEmailOtp, isAuthenticated, loading: authLoading } =
+    useAuth();
 
-  // Get redirect URL from query params (e.g., from checkout)
   const redirectUrl = resolveAccountRedirect(
     searchParams.get("redirect"),
     basePath,
   );
 
   const [email, setEmail] = useState("");
-  const [password, setPassword] = useState("");
+  const [otpCode, setOtpCode] = useState("");
+  const [otpSent, setOtpSent] = useState(false);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  const handleSubmit = async (e: React.FormEvent) => {
+  const handleRequestOtp = async (e: React.FormEvent) => {
     e.preventDefault();
     setError(null);
     setLoading(true);
 
-    const result = await login(email, password);
+    const result = await requestEmailOtp(email);
     if (result.success) {
-      // Redirect to the specified URL or stay on account page
+      setOtpSent(true);
+    } else {
+      setError(result.error || t("invalidCredentials"));
+    }
+    setLoading(false);
+  };
+
+  const handleVerifyOtp = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setError(null);
+    setLoading(true);
+
+    const result = await verifyEmailOtp(otpCode);
+    if (result.success) {
       if (redirectUrl) {
         router.push(redirectUrl);
       }
@@ -69,13 +83,14 @@ export default function AccountPage() {
     setLoading(false);
   };
 
-  // Show loading state while auth is initializing
   if (authLoading) {
     return <AuthShellSkeleton label={tc("loading")} />;
   }
 
-  // Show login form if not authenticated
   if (!isAuthenticated) {
+    const returnTo = redirectUrl || `${basePath}/account`;
+    const apiBase = process.env.NEXT_PUBLIC_API_URL || "";
+
     return (
       <AuthShell
         title={t("signIn")}
@@ -95,53 +110,116 @@ export default function AccountPage() {
           </p>
         }
       >
-        <form onSubmit={handleSubmit} className="space-y-5">
-          {error && <AuthMessage tone="error">{error}</AuthMessage>}
+        {!otpSent ? (
+          <form onSubmit={handleRequestOtp} className="space-y-5">
+            {error && <AuthMessage tone="error">{error}</AuthMessage>}
 
-          <AccountField
-            type="email"
-            spellCheck={false}
-            id="email"
-            name="email"
-            autoComplete="email"
-            inputMode="email"
-            value={email}
-            onChange={(e) => setEmail(e.target.value)}
-            required
-            disabled={loading}
-            placeholder="you@example.com"
-            label={t("email")}
-            className={accountAuthInputClassName}
-            labelClassName={accountAuthLabelClassName}
-            leadingIcon={<Mail aria-hidden="true" className="h-4 w-4" />}
-          />
-
-          <div className="space-y-2">
-            <PasswordField
-              id="password"
-              name="current-password"
-              autoComplete="current-password"
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
+            <AccountField
+              type="email"
+              spellCheck={false}
+              id="email"
+              name="email"
+              autoComplete="email"
+              inputMode="email"
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
               required
               disabled={loading}
-              placeholder="••••••••"
-              label={t("password")}
+              placeholder="you@example.com"
+              label={t("email")}
+              className={accountAuthInputClassName}
+              labelClassName={accountAuthLabelClassName}
+              leadingIcon={<Mail aria-hidden="true" className="h-4 w-4" />}
             />
-            <div className="flex justify-end">
-              <Link
-                href={`${basePath}/account/forgot-password`}
+
+            <AuthSubmitButton disabled={loading}>
+              {loading ? t("signingIn") : t("signIn")}
+            </AuthSubmitButton>
+
+            <div className="relative py-1">
+              <div className="absolute inset-0 flex items-center">
+                <span className="w-full border-t border-border" />
+              </div>
+              <div className="relative flex justify-center text-xs uppercase">
+                <span className="bg-background px-2 text-muted-foreground">or</span>
+              </div>
+            </div>
+
+            <div className="grid grid-cols-2 gap-3">
+              <Button
+                type="button"
+                variant="outline"
+                asChild
+              >
+                <a
+                  href={`${apiBase}/v1/integrations/google/login?return_to=${encodeURIComponent(returnTo)}`}
+                >
+                  Google
+                </a>
+              </Button>
+              <Button
+                type="button"
+                variant="outline"
+                asChild
+              >
+                <a
+                  href={`${apiBase}/v1/integrations/github/login?return_to=${encodeURIComponent(returnTo)}`}
+                >
+                  GitHub
+                </a>
+              </Button>
+            </div>
+          </form>
+        ) : (
+          <form onSubmit={handleVerifyOtp} className="space-y-5">
+            {error && <AuthMessage tone="error">{error}</AuthMessage>}
+            <p className="text-body font-light text-muted-foreground">
+              We sent a 6-digit login code to <strong className="font-normal text-foreground">{email}</strong>.
+            </p>
+
+            <AccountField
+              type="text"
+              inputMode="numeric"
+              autoComplete="one-time-code"
+              id="otp-code"
+              name="code"
+              value={otpCode}
+              onChange={(e) => setOtpCode(e.target.value)}
+              required
+              disabled={loading}
+              placeholder="123456"
+              label="Verification code"
+              className={accountAuthInputClassName}
+              labelClassName={accountAuthLabelClassName}
+            />
+
+            <AuthSubmitButton disabled={loading}>
+              {loading ? t("signingIn") : "Verify & Sign In"}
+            </AuthSubmitButton>
+
+            <div className="flex justify-between text-sm">
+              <button
+                type="button"
+                onClick={() => {
+                  setOtpSent(false);
+                  setOtpCode("");
+                  setError(null);
+                }}
                 className={accountInlineLinkClassName}
               >
-                {t("forgotPassword")}
-              </Link>
+                Change email
+              </button>
+              <button
+                type="button"
+                disabled={loading}
+                onClick={() => void requestEmailOtp(email)}
+                className={accountInlineLinkClassName}
+              >
+                Resend code
+              </button>
             </div>
-          </div>
-
-          <AuthSubmitButton disabled={loading}>
-            {loading ? t("signingIn") : t("signIn")}
-          </AuthSubmitButton>
-        </form>
+          </form>
+        )}
       </AuthShell>
     );
   }
@@ -154,10 +232,16 @@ export default function AccountPage() {
       icon: ShoppingBag,
     },
     {
-      href: "/account/addresses",
-      title: t("addresses"),
-      description: t("addressesDescription"),
-      icon: MapPin,
+      href: "/account/subscriptions",
+      title: "Subscriptions",
+      description: "Manage recurring plans across all sellers.",
+      icon: CreditCard,
+    },
+    {
+      href: "/account/wishlist",
+      title: t("wishlist"),
+      description: t("wishlist"),
+      icon: Heart,
     },
     {
       href: "/account/credit-cards",
@@ -173,7 +257,6 @@ export default function AccountPage() {
     },
   ];
 
-  // Show account dashboard if authenticated
   return (
     <AccountShell>
       <div className="space-y-6">

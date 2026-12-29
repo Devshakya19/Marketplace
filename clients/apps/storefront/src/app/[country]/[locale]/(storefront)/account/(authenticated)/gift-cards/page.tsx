@@ -1,3 +1,4 @@
+import { notFound } from "next/navigation";
 import { connection } from "next/server";
 import { getTranslations } from "next-intl/server";
 import {
@@ -10,12 +11,16 @@ import { GiftCardList } from "@/components/account/GiftCardList";
 import { Gift, Info } from "@/components/ui/icons";
 import { routeParams } from "@/i18n/route-params";
 import { getGiftCards } from "@/lib/data/gift-cards";
+import { isGiftCardsEnabled } from "@/lib/repalis";
 
 interface GiftCardsPageProps {
   params: Promise<{ country: string; locale: string }>;
 }
 
 export default async function GiftCardsPage({ params }: GiftCardsPageProps) {
+  if (!isGiftCardsEnabled()) {
+    notFound();
+  }
   await connection();
   const { locale } = routeParams(await params);
   const t = await getTranslations({

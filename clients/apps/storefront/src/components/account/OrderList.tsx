@@ -1,5 +1,5 @@
-import type { LocaleCode, Order, OrderGroup } from "@spree/sdk";
-import { formatMoney } from "@spree/sdk";
+import type { LocaleCode, Order, OrderGroup } from "@/lib/repalis/sdk";
+import { formatMoney } from "@/lib/repalis/sdk";
 import Link from "next/link";
 import { getTranslations } from "next-intl/server";
 import { formatDate, getStatusLabel } from "@/lib/utils/format";

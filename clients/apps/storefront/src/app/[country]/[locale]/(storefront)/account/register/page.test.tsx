@@ -3,6 +3,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 const mocks = vi.hoisted(() => ({
   register: vi.fn(),
+  verifyEmailOtp: vi.fn(),
 }));
 
 vi.mock("next-intl", () => ({
@@ -11,6 +12,7 @@ vi.mock("next-intl", () => ({
 vi.mock("@/contexts/AuthContext", () => ({
   useAuth: () => ({
     register: mocks.register,
+    verifyEmailOtp: mocks.verifyEmailOtp,
     isAuthenticated: false,
     loading: false,
   }),
@@ -27,12 +29,6 @@ function fillForm() {
   });
   fireEvent.change(screen.getByLabelText("email"), {
     target: { value: "jane@example.com" },
-  });
-  fireEvent.change(screen.getByLabelText("password"), {
-    target: { value: "secret123" },
-  });
-  fireEvent.change(screen.getByLabelText("confirmPassword"), {
-    target: { value: "secret123" },
   });
 }
 
@@ -73,8 +69,6 @@ describe("RegisterPage", () => {
     await waitFor(() => expect(mocks.register).toHaveBeenCalledOnce());
     expect(mocks.register).toHaveBeenCalledWith({
       email: "jane@example.com",
-      password: "secret123",
-      password_confirmation: "secret123",
       first_name: "Jane",
       last_name: "Doe",
       terms_of_service: true,

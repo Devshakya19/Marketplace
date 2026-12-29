@@ -1,6 +1,6 @@
 "use server";
 
-import type { Customer } from "@spree/sdk";
+import type { Customer } from "@/lib/repalis/sdk";
 import { updateTag } from "next/cache";
 import { unstable_rethrow } from "next/navigation";
 import {
@@ -22,7 +22,7 @@ import {
   setAccessToken,
   setRefreshToken,
   withAuthRefresh,
-} from "@/lib/spree";
+} from "@/lib/repalis";
 import { actionResult } from "./utils";
 
 /**
@@ -154,19 +154,61 @@ export async function login(
  * Register a new customer account.
  * Automatically associates any guest cart with the new account.
  */
+export async function requestEmailOtp(
+  email: string,
+): Promise<{ success: boolean; error?: string }> {
+  try {
+    const opts = await getBuyerIpOptions();
+    await getClient().auth.start({}, opts);
+    await getClient().auth.requestEmailOtp({ email }, opts);
+    return { success: true };
+  } catch (error) {
+    return {
+      success: false,
+      error: error instanceof Error ? error.message : "Failed to send login code",
+    };
+  }
+}
+
+export async function verifyEmailOtp(code: string): Promise<{
+  success: boolean;
+  user?: {
+    id: string;
+    email: string;
+    first_name?: string | null;
+    last_name?: string | null;
+  };
+  error?: string;
+}> {
+  try {
+    const opts = await getBuyerIpOptions();
+    await getClient().auth.verifyEmailOtp({ code }, opts);
+    const result = await getClient().auth.complete(opts);
+    if (result?.token && result?.refresh_token) {
+      await finalizeAuth(result.token, result.refresh_token);
+    } else {
+      updateTag("customer");
+      updateTag("cart");
+    }
+    return { success: true, user: result?.user };
+  } catch (error) {
+    return {
+      success: false,
+      error:
+        error instanceof Error ? error.message : "Invalid or expired code",
+    };
+  }
+}
+
+/**
+ * Register a new customer account via passwordless OTP.
+ */
 export async function register(params: {
   email: string;
-  password: string;
-  password_confirmation: string;
   first_name?: string;
   last_name?: string;
   phone?: string;
-  /** Arbitrary key-value data stored on the customer (e.g. wholesale company). */
   metadata?: Record<string, unknown>;
-  /**
-   * True when the customer ticked the Terms of Service box. Spree records it
-   * as a terms_of_service consent (source: registration) on the new customer.
-   */
   terms_of_service?: boolean;
 }): Promise<{
   success: boolean;
@@ -178,19 +220,7 @@ export async function register(params: {
   };
   error?: string;
 }> {
-  try {
-    const result = await getClient().customers.create(
-      params,
-      await getBuyerIpOptions(),
-    );
-    await finalizeAuth(result.token, result.refresh_token);
-    return { success: true, user: result.user };
-  } catch (error) {
-    return {
-      success: false,
-      error: error instanceof Error ? error.message : "Registration failed",
-    };
-  }
+  return requestEmailOtp(params.email);
 }
 
 /**
@@ -227,52 +257,10 @@ export async function logout(): Promise<void> {
   updateTag("credit-cards");
 }
 
-export async function requestPasswordReset(
-  email: string,
-  redirectUrl?: string,
-) {
-  return getClient().passwordResets.create(
-    {
-      email,
-      ...(redirectUrl && { redirect_url: redirectUrl }),
-    },
-    await getBuyerIpOptions(),
-  );
-}
-
-/**
- * Reset password using a token from the password reset email.
- * On success, the user is automatically logged in and guest cart is associated.
- */
-export async function resetPassword(
-  token: string,
-  password: string,
-  passwordConfirmation: string,
-): Promise<{ success: boolean; error?: string }> {
-  try {
-    const result = await getClient().passwordResets.update(
-      token,
-      {
-        password,
-        password_confirmation: passwordConfirmation,
-      },
-      await getBuyerIpOptions(),
-    );
-    await finalizeAuth(result.token, result.refresh_token);
-    return { success: true };
-  } catch (error) {
-    return {
-      success: false,
-      error: error instanceof Error ? error.message : "Password reset failed",
-    };
-  }
-}
-
 export async function updateCustomer(data: {
   first_name?: string;
   last_name?: string;
   email?: string;
-  current_password?: string;
 }) {
   return actionResult(async () => {
     let customer;

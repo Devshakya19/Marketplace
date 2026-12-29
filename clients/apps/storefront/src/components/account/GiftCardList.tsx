@@ -1,6 +1,6 @@
 "use client";
 
-import type { GiftCard, GiftCardStatus } from "@spree/sdk";
+import type { GiftCard, GiftCardStatus } from "@/lib/repalis/sdk";
 import { useLocale, useTranslations } from "next-intl";
 import { useEffect, useState } from "react";
 import { Check, ClipboardCopy } from "@/components/ui/icons";

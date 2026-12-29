@@ -18,10 +18,13 @@ function getNavItems(t: ReturnType<typeof useTranslations<"account">>): {
   return [
     { href: "/account", label: t("overview") },
     { href: "/account/orders", label: t("orders") },
+    { href: "/account/subscriptions", label: "Subscriptions" },
+    { href: "/account/usage", label: "Usage" },
     { href: "/account/wishlist", label: t("wishlist") },
-    { href: "/account/addresses", label: t("addresses") },
     { href: "/account/credit-cards", label: t("paymentMethods") },
-    { href: "/account/gift-cards", label: t("giftCards") },
+    ...(process.env.NEXT_PUBLIC_REPALIS_GIFT_CARDS_ENABLED === "true"
+      ? [{ href: "/account/gift-cards", label: t("giftCards") }]
+      : []),
     { href: "/account/profile", label: t("profile") },
   ];
 }

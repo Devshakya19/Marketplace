@@ -12,7 +12,6 @@ import {
   accountAuthInputClassName,
   accountAuthLabelClassName,
 } from "@/components/account/AccountUi";
-import { PasswordField } from "@/components/account/PasswordField";
 import { Button } from "@/components/ui/button";
 import { CircleAlert, Hash, Mail, User } from "@/components/ui/icons";
 import { useAuth } from "@/contexts/AuthContext";
@@ -39,35 +38,23 @@ function ProfileForm({
     last_name: user.last_name || "",
     email: user.email || "",
   });
-  const [currentPassword, setCurrentPassword] = useState("");
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [passwordError, setPasswordError] = useState<string | null>(null);
 
   const emailChanged = formData.email.trim() !== user.email;
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setError(null);
-    setPasswordError(null);
     setSaving(true);
 
-    const result = await updateCustomer({
-      ...formData,
-      ...(emailChanged && { current_password: currentPassword }),
-    });
+    const result = await updateCustomer(formData);
 
     if (result.success) {
       toast.success(t("profileUpdated"));
-      setCurrentPassword("");
       await refreshUser();
     } else {
-      const message = result.error || t("failedToUpdate");
-      if (emailChanged && /current password/i.test(message)) {
-        setPasswordError(message);
-      } else {
-        setError(message);
-      }
+      setError(result.error || t("failedToUpdate"));
     }
 
     setSaving(false);
@@ -149,24 +136,6 @@ function ProfileForm({
             labelClassName={accountAuthLabelClassName}
             leadingIcon={<Mail aria-hidden="true" className="h-4 w-4" />}
           />
-
-          {emailChanged && (
-            <PasswordField
-              id="current_password"
-              autoComplete="current-password"
-              required
-              value={currentPassword}
-              onChange={(e) => {
-                setCurrentPassword(e.target.value);
-                if (passwordError) setPasswordError(null);
-              }}
-              disabled={saving}
-              placeholder="••••••••"
-              label={t("currentPassword")}
-              description={passwordError ? undefined : t("currentPasswordHelp")}
-              error={passwordError}
-            />
-          )}
 
           <div className="flex justify-end border-t border-border pt-5">
             <Button type="submit" disabled={saving || !isDirty}>

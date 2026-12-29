@@ -13,7 +13,7 @@ const mocks = vi.hoisted(() => ({
 
 vi.mock("next/headers", () => ({ headers: mocks.headers }));
 vi.mock("next/navigation", () => ({ redirect: mocks.redirect }));
-vi.mock("@/lib/spree", () => ({
+vi.mock("@/lib/repalis", () => ({
   getAccessToken: () => Promise.resolve(mocks.accessToken),
   getRefreshToken: () => Promise.resolve(mocks.refreshToken),
 }));

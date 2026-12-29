@@ -1,6 +1,6 @@
 "use client";
 
-import type { DataRequest } from "@spree/sdk";
+import type { DataRequest } from "@/lib/repalis/sdk";
 import Link from "next/link";
 import { usePathname, useSearchParams } from "next/navigation";
 import { useTranslations } from "next-intl";

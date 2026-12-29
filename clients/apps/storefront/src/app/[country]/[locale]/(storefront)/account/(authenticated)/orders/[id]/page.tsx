@@ -3,11 +3,15 @@ import { connection } from "next/server";
 import { getTranslations } from "next-intl/server";
 import {
   AccountEmptyState,
+  AccountSectionHeader,
+  AccountSurface,
   accountTextLinkClassName,
 } from "@/components/account/AccountUi";
+import { BenefitGrantsList } from "@/components/account/BenefitGrantsList";
 import { OrderDetail } from "@/components/account/OrderDetail";
 import { ChevronLeft, PackageSearch } from "@/components/ui/icons";
 import { routeParams } from "@/i18n/route-params";
+import { getBuyerBenefitGrants } from "@/lib/data/buyer";
 import { getOrder } from "@/lib/data/orders";
 
 interface OrderDetailPageProps {
@@ -28,7 +32,11 @@ export default async function OrderDetailPage({
     namespace: "orders",
   });
   const basePath = `/${country}/${locale}`;
-  const order = await getOrder(id);
+  const [order, { items: allGrants }] = await Promise.all([
+    getOrder(id),
+    getBuyerBenefitGrants(),
+  ]);
+  const orderGrants = allGrants.filter((g) => g.order_id === id);
 
   // The history lists one row per checkout, so this id is a group's whenever
   // the basket reached several sellers — `/orders/:id` resolves either shape,
@@ -53,5 +61,20 @@ export default async function OrderDetailPage({
     );
   }
 
-  return <OrderDetail order={order} basePath={basePath} locale={locale} />;
+  return (
+    <div className="space-y-6">
+      <OrderDetail order={order} basePath={basePath} locale={locale} />
+      {orderGrants.length > 0 && (
+        <AccountSurface>
+          <AccountSectionHeader
+            title="Digital Benefits & License Keys"
+            description="Downloads, license keys, and access granted with this order."
+          />
+          <div className="mt-4">
+            <BenefitGrantsList grants={orderGrants} />
+          </div>
+        </AccountSurface>
+      )}
+    </div>
+  );
 }
