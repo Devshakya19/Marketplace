@@ -249,3 +249,55 @@
     display: none;
   }
 }
+
+/* Smooth theme transition & theme toggle button animation */
+html,
+body,
+#sidebar,
+#topbar,
+#content-area {
+  transition:
+    background-color 280ms cubic-bezier(0.22, 1, 0.36, 1),
+    color 220ms ease,
+    border-color 220ms ease;
+}
+
+button[aria-label*="theme" i],
+button[aria-label*="mode" i],
+button[aria-label*="dark" i],
+button[aria-label*="light" i] {
+  transition: transform 200ms cubic-bezier(0.22, 1, 0.36, 1), background-color 200ms ease;
+}
+
+button[aria-label*="theme" i] svg,
+button[aria-label*="mode" i] svg,
+button[aria-label*="dark" i] svg,
+button[aria-label*="light" i] svg {
+  transition: transform 360ms cubic-bezier(0.34, 1.56, 0.64, 1), opacity 200ms ease;
+}
+
+button[aria-label*="theme" i]:active svg,
+button[aria-label*="mode" i]:active svg,
+button[aria-label*="dark" i]:active svg,
+button[aria-label*="light" i]:active svg {
+  transform: rotate(180deg) scale(0.85);
+}
+
+html.dark button[aria-label*="theme" i] svg,
+html.dark button[aria-label*="mode" i] svg {
+  transform: rotate(360deg);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html,
+  body,
+  #sidebar,
+  #topbar,
+  #content-area,
+  button[aria-label*="theme" i],
+  button[aria-label*="mode" i],
+  button[aria-label*="theme" i] svg,
+  button[aria-label*="mode" i] svg {
+    transition: none !important;
+  }
+}
