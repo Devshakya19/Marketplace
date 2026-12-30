@@ -19,6 +19,7 @@ function safeRelativePath(raw: string | null, fallback: string): string {
 export async function POST(request: Request) {
   const url = new URL(request.url);
   const clientSecret = url.searchParams.get("client_secret") || "";
+  const bundleId = url.searchParams.get("bundle_id") || "";
   const redirectTo = safeRelativePath(
     url.searchParams.get("redirect_to"),
     "/in/en/account/orders",
@@ -36,7 +37,7 @@ export async function POST(request: Request) {
     return NextResponse.redirect(target, 303);
   };
 
-  if (!clientSecret.startsWith("repalis_c_")) {
+  if (!bundleId && !clientSecret.startsWith("repalis_c_")) {
     return failRedirect("Invalid checkout session.");
   }
 
@@ -70,24 +71,25 @@ export async function POST(request: Request) {
   const cookieStore = await cookies();
   const sessionCookie = cookieStore.get("repalis_session")?.value;
 
-  const confirmRes = await fetch(
-    `${getApiBaseUrl()}/v1/checkouts/client/${encodeURIComponent(clientSecret)}/confirm`,
-    {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-        ...(sessionCookie
-          ? { cookie: `repalis_session=${sessionCookie}` }
-          : undefined),
-      },
-      body: JSON.stringify({
-        razorpay_order_id: razorpayOrderId,
-        razorpay_payment_id: razorpayPaymentId,
-        razorpay_signature: razorpaySignature,
-      }),
-      cache: "no-store",
+  const confirmEndpoint = bundleId
+    ? `${getApiBaseUrl()}/v1/marketplace/cart-checkouts/${encodeURIComponent(bundleId)}/confirm`
+    : `${getApiBaseUrl()}/v1/checkouts/client/${encodeURIComponent(clientSecret)}/confirm`;
+
+  const confirmRes = await fetch(confirmEndpoint, {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+      ...(sessionCookie
+        ? { cookie: `repalis_session=${sessionCookie}` }
+        : undefined),
     },
-  );
+    body: JSON.stringify({
+      razorpay_order_id: razorpayOrderId,
+      razorpay_payment_id: razorpayPaymentId,
+      razorpay_signature: razorpaySignature,
+    }),
+    cache: "no-store",
+  });
 
   if (!confirmRes.ok) {
     const err = (await confirmRes.json().catch(() => ({}))) as {

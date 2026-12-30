@@ -249,7 +249,7 @@ export async function addToCart(
     };
     const existing = stored.items.find((i) => i.variant_id === variantId);
     if (existing) {
-      existing.quantity += Math.max(1, quantity);
+      existing.quantity = 1;
       if (sellerId) existing.seller_id = sellerId;
       if (sellerName) existing.seller_name = sellerName;
       if (sellerSlug) existing.seller_slug = sellerSlug;
@@ -261,7 +261,7 @@ export async function addToCart(
         slug: product.id,
         name: product.name,
         thumbnail,
-        quantity: Math.max(1, quantity),
+        quantity: 1,
         price_cents: priceCents,
         currency,
         seller_id: sellerId,
@@ -706,6 +706,126 @@ export async function confirmStorefrontCheckout(
     }
     const checkout = (await res.json()) as StorefrontCheckoutSession;
     return { success: true, checkout };
+  } catch (error) {
+    return {
+      success: false,
+      error:
+        error instanceof Error ? error.message : "Payment confirmation failed.",
+    };
+  }
+}
+
+export interface StorefrontCartBundleItem {
+  checkout_id: string;
+  client_secret: string;
+  product_id: string;
+  product_name: string;
+  seller_name: string;
+  native_currency: string;
+  native_amount: number;
+  converted_amount: number;
+  fx_rate: number;
+}
+
+export interface StorefrontCartBundleSession {
+  bundle_id: string;
+  presentment_currency: string;
+  total_amount: number;
+  fx_source: "live" | "cache" | "fallback";
+  fx_updated_at: string;
+  razorpay_order_id: string;
+  razorpay_key_id: string;
+  items: StorefrontCartBundleItem[];
+}
+
+export async function createStorefrontCartBundleSession(params: {
+  productIds: string[];
+  presentmentCurrency: string;
+  customerEmail?: string | null;
+  customerName?: string | null;
+}): Promise<
+  | { success: true; bundle: StorefrontCartBundleSession }
+  | { success: false; error: string }
+> {
+  const validIds = params.productIds.filter((id) => UUID_REGEX.test(id));
+  if (validIds.length === 0) {
+    return { success: false, error: "No valid products in cart." };
+  }
+  try {
+    const cookieStore = await cookies();
+    const sessionCookie = cookieStore.get("repalis_session")?.value;
+    const res = await fetch(`${getApiBaseUrl()}/v1/marketplace/cart-checkouts`, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        ...(sessionCookie
+          ? { cookie: `repalis_session=${sessionCookie}` }
+          : undefined),
+      },
+      body: JSON.stringify({
+        product_ids: validIds,
+        presentment_currency: params.presentmentCurrency.toUpperCase(),
+        customer_email: params.customerEmail ?? undefined,
+        customer_name: params.customerName ?? undefined,
+      }),
+      cache: "no-store",
+    });
+    if (!res.ok) {
+      const err = await res.json().catch(() => ({}));
+      return {
+        success: false,
+        error: parseCheckoutError(err, "Could not start unified cart checkout."),
+      };
+    }
+    const bundle = (await res.json()) as StorefrontCartBundleSession;
+    return { success: true, bundle };
+  } catch (error) {
+    return {
+      success: false,
+      error:
+        error instanceof Error
+          ? error.message
+          : "Could not start unified cart checkout.",
+    };
+  }
+}
+
+export async function confirmStorefrontCartBundle(
+  bundleId: string,
+  body: {
+    razorpay_order_id: string;
+    razorpay_payment_id: string;
+    razorpay_signature: string;
+    customer_name?: string;
+    customer_email?: string;
+  },
+): Promise<{ success: true; order_count: number } | { success: false; error: string }> {
+  try {
+    const cookieStore = await cookies();
+    const sessionCookie = cookieStore.get("repalis_session")?.value;
+    const res = await fetch(
+      `${getApiBaseUrl()}/v1/marketplace/cart-checkouts/${encodeURIComponent(bundleId)}/confirm`,
+      {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          ...(sessionCookie
+            ? { cookie: `repalis_session=${sessionCookie}` }
+            : undefined),
+        },
+        body: JSON.stringify(body),
+        cache: "no-store",
+      },
+    );
+    if (!res.ok) {
+      const err = await res.json().catch(() => ({}));
+      return {
+        success: false,
+        error: parseCheckoutError(err, "Payment confirmation failed."),
+      };
+    }
+    const data = (await res.json()) as { order_count?: number };
+    return { success: true, order_count: data.order_count ?? 1 };
   } catch (error) {
     return {
       success: false,

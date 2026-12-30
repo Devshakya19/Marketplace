@@ -24,9 +24,11 @@ import { ProductImage } from "@/components/ui/product-image";
 import { useCart } from "@/contexts/CartContext";
 import {
   clearCart,
+  confirmStorefrontCartBundle,
   confirmStorefrontCheckout,
   prepareStorefrontRazorpayOrder,
   removeCartProduct,
+  type StorefrontCartBundleSession,
   type StorefrontCheckoutSession,
   updateStorefrontCheckout,
 } from "@/lib/data/cart";
@@ -42,6 +44,7 @@ interface AuthenticatedBuyer {
 
 interface StorefrontCheckoutViewProps {
   initialCheckout: StorefrontCheckoutSession;
+  cartBundle?: StorefrontCartBundleSession | null;
   cart: Cart | null;
   basePath: string;
   backHref: string;
@@ -291,6 +294,7 @@ function OrderSummaryPattern() {
 
 export function StorefrontCheckoutView({
   initialCheckout,
+  cartBundle,
   cart,
   basePath,
   backHref,
@@ -353,17 +357,24 @@ export function StorefrontCheckoutView({
     }
   }, [basePath, isDirect, refreshCart, router]);
 
-  const currency = (checkout.currency || cart?.currency || "INR").toUpperCase();
-  const amount = checkout.net_amount ?? checkout.amount ?? 0;
-  const discountAmount = checkout.discount_amount ?? 0;
-  const taxAmount = checkout.tax_amount ?? 0;
-  const totalAmount = checkout.total_amount ?? 0;
-  const isFreeOrder = !checkout.is_payment_required || totalAmount <= 0;
+  const currency = (
+    cartBundle?.presentment_currency ||
+    checkout.currency ||
+    cart?.currency ||
+    "INR"
+  ).toUpperCase();
+  const amount = cartBundle?.total_amount ?? checkout.net_amount ?? checkout.amount ?? 0;
+  const discountAmount = cartBundle ? 0 : (checkout.discount_amount ?? 0);
+  const taxAmount = cartBundle ? 0 : (checkout.tax_amount ?? 0);
+  const totalAmount = cartBundle?.total_amount ?? checkout.total_amount ?? 0;
+  const isFreeOrder = cartBundle
+    ? totalAmount <= 0
+    : !checkout.is_payment_required || totalAmount <= 0;
   const isTaxInclusive = checkout.tax_behavior === "inclusive";
-  const allowDiscounts = checkout.allow_discount_codes !== false;
+  const allowDiscounts = !cartBundle && checkout.allow_discount_codes !== false;
 
   const subtotalFormatted = formatMoney(
-    (checkout.amount ?? amount) / 100,
+    (cartBundle?.total_amount ?? checkout.amount ?? amount) / 100,
     currency,
   );
   const discountFormatted = formatMoney(discountAmount / 100, currency);
@@ -480,6 +491,89 @@ export function StorefrontCheckoutView({
 
     try {
       const buyerPayload = getBuyerPayload();
+
+      if (cartBundle) {
+        const loaded = await loadRazorpayScript();
+        if (!loaded || !window.Razorpay) {
+          stopSubmitting(
+            "Could not load the payment window. Check your connection and try again.",
+          );
+          return;
+        }
+
+        const returnTo = `${window.location.pathname}${window.location.search}`;
+        const callbackUrl = new URL(
+          "/api/checkout/razorpay-callback",
+          window.location.origin,
+        );
+        callbackUrl.searchParams.set("bundle_id", cartBundle.bundle_id);
+        callbackUrl.searchParams.set("redirect_to", `${basePath}/account/orders`);
+        callbackUrl.searchParams.set("return_to", returnTo);
+        callbackUrl.searchParams.set("clear_cart", "1");
+
+        const rzp = new window.Razorpay({
+          key: cartBundle.razorpay_key_id,
+          amount: cartBundle.total_amount,
+          currency: cartBundle.presentment_currency.toUpperCase(),
+          name: "Repalis Marketplace",
+          description: `${cartBundle.items.length} digital items`,
+          order_id: cartBundle.razorpay_order_id,
+          redirect: true,
+          callback_url: callbackUrl.toString(),
+          prefill: {
+            name: resolvedName,
+            email: resolvedEmail,
+          },
+          theme: {
+            color: "#111111",
+          },
+          handler: async (response: RazorpaySuccessResponse) => {
+            if (
+              !response.razorpay_order_id ||
+              !response.razorpay_payment_id ||
+              !response.razorpay_signature
+            ) {
+              stopSubmitting(
+                "Payment response was incomplete. Contact support before retrying if charged.",
+              );
+              return;
+            }
+            setPaymentStage("verifying");
+            const confirmed = await confirmStorefrontCartBundle(
+              cartBundle.bundle_id,
+              {
+                razorpay_order_id: response.razorpay_order_id,
+                razorpay_payment_id: response.razorpay_payment_id,
+                razorpay_signature: response.razorpay_signature,
+                customer_name: resolvedName,
+                customer_email: resolvedEmail,
+              },
+            );
+            if (!confirmed.success) {
+              stopSubmitting(confirmed.error);
+              return;
+            }
+            await finalizeSuccess();
+          },
+          modal: {
+            ondismiss: () => {
+              stopSubmitting();
+            },
+          },
+        });
+
+        rzp.on("payment.failed", (response: RazorpayFailureResponse) => {
+          stopSubmitting(
+            response.error?.description ||
+              "Payment could not be completed. No charge was captured.",
+          );
+        });
+
+        setPaymentStage("waiting");
+        rzp.open();
+        return;
+      }
+
       const updated = await updateStorefrontCheckout(
         checkout.client_secret,
         buyerPayload,
@@ -640,7 +734,71 @@ export function StorefrontCheckoutView({
 
   const summaryItemsList = (compact = false) => (
     <ul className="divide-y divide-border">
-      {checkout.product ? (
+      {cartBundle ? (
+        cartBundle.items.map((item) => {
+          const matchedCartItem = cart?.items.find(
+            (ci) => ci.product_id === item.product_id,
+          );
+          const nativeFormatted = formatMoney(
+            item.native_amount / 100,
+            item.native_currency,
+          );
+          const convertedFormatted = formatMoney(
+            item.converted_amount / 100,
+            currency,
+          );
+          const isConverted = item.native_currency !== currency;
+          return (
+            <li
+              key={item.checkout_id}
+              className="flex items-center gap-4 py-3 first:pt-0 last:pb-0"
+            >
+              <div
+                className={cn(
+                  "relative aspect-[4/3] shrink-0 overflow-hidden rounded-xl border border-border bg-background",
+                  compact ? "w-16" : "w-20",
+                )}
+              >
+                <ProductImage
+                  src={matchedCartItem?.thumbnail_url ?? null}
+                  alt={item.product_name}
+                  fill
+                  className="object-contain object-center p-1.5"
+                  sizes={compact ? "64px" : "80px"}
+                />
+              </div>
+              <div className="min-w-0 flex-1 space-y-0.5">
+                <p
+                  className={cn(
+                    "truncate font-semibold text-foreground",
+                    compact ? "text-sm" : "text-base",
+                  )}
+                >
+                  {item.product_name}
+                </p>
+                <p className="truncate text-[13px] font-normal text-muted-foreground">
+                  {item.seller_name}
+                </p>
+              </div>
+              <div className="shrink-0 text-right">
+                <p
+                  className={cn(
+                    "font-semibold tabular-nums text-foreground",
+                    compact ? "text-sm" : "text-base",
+                  )}
+                >
+                  {convertedFormatted}
+                </p>
+                {isConverted && (
+                  <p className="text-[11px] font-normal text-muted-foreground tabular-nums">
+                    {nativeFormatted}
+                  </p>
+                )}
+              </div>
+            </li>
+          );
+        })
+      ) : checkout.product ? (
         <li className="flex items-center gap-4">
           <div
             className={cn(
