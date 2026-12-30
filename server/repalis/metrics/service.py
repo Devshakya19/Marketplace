@@ -106,6 +106,24 @@ class _TinybirdFilters(NamedTuple):
     external_customer_id: list[str] | None
 
 
+_PG_TIMEZONE_ALIASES: dict[str, str] = {
+    "Asia/Calcutta": "Asia/Kolkata",
+    "Asia/Saigon": "Asia/Ho_Chi_Minh",
+    "Asia/Katmandu": "Asia/Kathmandu",
+    "Asia/Rangoon": "Asia/Yangon",
+    "Europe/Kiev": "Europe/Kyiv",
+    "America/Buenos_Aires": "America/Argentina/Buenos_Aires",
+    "US/Eastern": "America/New_York",
+    "US/Central": "America/Chicago",
+    "US/Mountain": "America/Denver",
+    "US/Pacific": "America/Los_Angeles",
+}
+
+
+def _resolve_pg_timezone(timezone: ZoneInfo) -> str:
+    return _PG_TIMEZONE_ALIASES.get(timezone.key, timezone.key)
+
+
 class MetricsService:
     # Dashboard CRUD
 
@@ -251,7 +269,8 @@ class MetricsService:
             if cached is not None:
                 return cached
 
-        await session.execute(text(f"SET LOCAL TIME ZONE '{timezone.key}'"))
+        pg_tz = _resolve_pg_timezone(timezone)
+        await session.execute(text(f"SET LOCAL TIME ZONE '{pg_tz}'"))
         await session.execute(text("SET LOCAL plan_cache_mode = 'force_custom_plan'"))
         start_timestamp = datetime(
             start_date.year, start_date.month, start_date.day, 0, 0, 0, 0, timezone
