@@ -46,7 +46,6 @@ import {
 } from 'react'
 import { useForm, useWatch, useFormState } from 'react-hook-form'
 import { twMerge } from 'tailwind-merge'
-import { useCustomerPortalContext } from '../CustomerPortal/CustomerPortalProvider'
 
 type Variant = NonNullable<Parameters<typeof buttonVariants>[0]>['variant']
 type Size = NonNullable<Parameters<typeof buttonVariants>[0]>['size']
@@ -578,39 +577,6 @@ export const DownloadInvoiceDashboard = ({
       hideEditButton={hideEditButton}
       headless={headless}
       editInvoiceRef={editInvoiceRef}
-    />
-  )
-}
-
-export const DownloadInvoicePortal = ({
-  order,
-  onInvoiceGenerated,
-  dropdown = false,
-  variant,
-  size,
-  className,
-}: {
-  customerSessionToken?: string
-  order: schemas['CustomerOrder']
-  onInvoiceGenerated: () => void
-  variant?: Variant
-  size?: Size
-  className?: string
-  dropdown?: boolean
-}) => {
-  const { customerSSE, client: api } = useCustomerPortalContext()
-  return (
-    <DownloadInvoice
-      order={order}
-      api={api}
-      onInvoiceGenerated={onInvoiceGenerated}
-      eventEmitter={customerSSE}
-      invoiceURL="/v1/customer-portal/orders/{id}/invoice"
-      orderURL="/v1/customer-portal/orders/{id}"
-      dropdown={dropdown}
-      variant={variant}
-      size={size}
-      className={className}
     />
   )
 }

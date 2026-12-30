@@ -8,7 +8,6 @@ import type EventEmitter from 'eventemitter3'
 import { type RefObject, useCallback, useEffect, useRef, useState } from 'react'
 import { twMerge } from 'tailwind-merge'
 import { toast } from '@/components/Toast/use-toast'
-import { useCustomerPortalContext } from '../CustomerPortal/CustomerPortalProvider'
 import { buttonVariants } from '@repalis/orbit/ui/button'
 
 type Variant = NonNullable<Parameters<typeof buttonVariants>[0]>['variant']
@@ -210,25 +209,6 @@ export const DownloadReceiptDashboard = ({
       variant={variant}
       headless={headless}
       receiptRef={receiptRef}
-    />
-  )
-}
-
-export const DownloadReceiptPortal = ({
-  order,
-  className,
-}: {
-  order: schemas['CustomerOrder']
-  className?: string
-}) => {
-  const { client: api, customerSSE } = useCustomerPortalContext()
-  return (
-    <DownloadReceipt
-      order={order}
-      api={api}
-      eventEmitter={customerSSE}
-      receiptURL="/v1/customer-portal/orders/{id}/receipt"
-      className={className}
     />
   )
 }
