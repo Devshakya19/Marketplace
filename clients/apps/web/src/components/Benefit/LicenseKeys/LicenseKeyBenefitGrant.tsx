@@ -1,6 +1,6 @@
 'use client'
 
-import { PortalConfirmDialog } from '@/components/CustomerPortal/PortalDialog'
+import { ConfirmModal } from '@/components/Modal/ConfirmModal'
 import { toast } from '@/components/Toast/use-toast'
 import {
   useCustomerLicenseKey,
@@ -90,7 +90,7 @@ const LicenseKey = ({
         licenseKey={licenseKey}
         locale={locale}
       />
-      <PortalConfirmDialog
+      <ConfirmModal
         isShown={showRotateConfirm}
         hide={() => setShowRotateConfirm(false)}
         title="Rotate this license key?"

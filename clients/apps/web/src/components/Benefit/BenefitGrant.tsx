@@ -13,7 +13,6 @@ import {
   Text,
 } from '@repalis/orbit'
 import { Box } from '@repalis/orbit/Box'
-import { PortalText } from '@/components/CustomerPortal/PortalPrimitives'
 import {
   DEFAULT_LOCALE,
   useTranslations,
@@ -524,9 +523,9 @@ export const BenefitGrant = ({
           <Text variant="body" as="h3">
             {benefit.description}
           </Text>
-          <PortalText tone="secondary" block className="truncate text-sm">
+          <Text variant="bodySmall" color="secondary" as="p">
             {t(benefitTypeTranslationKeys[benefit.type])}
-          </PortalText>
+          </Text>
         </Box>
       </Box>
       {benefit.type === 'custom' && (
