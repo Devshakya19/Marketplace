@@ -13,6 +13,7 @@ from repalis.checkout.schemas import Checkout as CheckoutSchema
 from repalis.checkout.schemas import CheckoutProductsCreate
 from repalis.checkout.service import checkout as checkout_service
 from repalis.config import settings
+from repalis.customer.repository import CustomerRepository
 from repalis.enums import PaymentProcessor
 from repalis.exceptions import BadRequest, ResourceNotFound
 from repalis.integrations.razorpay import payment as razorpay_payment
@@ -20,7 +21,7 @@ from repalis.integrations.razorpay.service import razorpay as razorpay_service
 from repalis.kit.fx import convert_minor_amount, get_usd_fx_rates
 from repalis.kit.pagination import ListResource, PaginationParamsQuery
 from repalis.kit.schemas import Schema
-from repalis.models import User
+from repalis.models import Customer, User
 from repalis.models.checkout import CheckoutStatus
 from repalis.openapi import APITag
 from repalis.organization.schemas import Organization as OrganizationSchema
@@ -451,6 +452,7 @@ async def confirm_marketplace_cart_checkout(
         payment_info = {}
 
     checkout_repo = CheckoutRepository.from_session(session)
+    customer_repo = CustomerRepository.from_session(session)
     items = bundle.get("items") or []
 
     for idx, item in enumerate(items):
@@ -464,6 +466,34 @@ async def confirm_marketplace_cart_checkout(
         if checkout.status == CheckoutStatus.succeeded:
             continue
 
+        resolved_email = (
+            body.customer_email
+            or checkout.customer_email
+            or (
+                str(payment_info.get("email"))
+                if payment_info.get("email")
+                else None
+            )
+        )
+        resolved_name = body.customer_name or checkout.customer_name
+
+        customer = checkout.customer
+        if customer is None and resolved_email:
+            customer = await customer_repo.get_by_email_and_organization(
+                resolved_email, checkout.organization_id
+            )
+            if customer is None:
+                customer = Customer(
+                    email=resolved_email,
+                    name=resolved_name,
+                    email_verified=False,
+                    stripe_customer_id=None,
+                    organization=checkout.organization,
+                    user_metadata={},
+                )
+                session.add(customer)
+                await session.flush()
+
         update_dict: dict[str, object] = {
             "status": CheckoutStatus.confirmed,
             "payment_processor_metadata": {
@@ -471,13 +501,15 @@ async def confirm_marketplace_cart_checkout(
                 "cart_bundle_id": bundle_id,
                 "master_razorpay_payment_id": body.razorpay_payment_id,
                 "master_razorpay_order_id": body.razorpay_order_id,
-                "locked_fx_rate": item.get("fx_rate"),
+                "locked_fx_rate": str(item.get("fx_rate") or 1.0),
             },
         }
-        if body.customer_name:
-            update_dict["customer_name"] = body.customer_name
-        if body.customer_email:
-            update_dict["customer_email"] = body.customer_email
+        if customer is not None:
+            update_dict["customer_id"] = customer.id
+        if resolved_name:
+            update_dict["customer_name"] = resolved_name
+        if resolved_email:
+            update_dict["customer_email"] = resolved_email
 
         checkout = await checkout_repo.update(checkout, update_dict=update_dict)
 
