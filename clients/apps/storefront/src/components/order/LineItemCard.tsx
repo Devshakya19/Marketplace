@@ -18,7 +18,13 @@ export function LineItemCard({ item, basePath }: LineItemCardProps) {
   const t = useTranslations("orders");
   const tc = useTranslations("common");
   const formatMoney = useFormatMoney();
-  const productHref = `${basePath}/products/${item.slug}`;
+  const productSlugOrId =
+    item.slug ||
+    item.product_id ||
+    (item as { product?: { id?: string } }).product?.id;
+  const productHref = productSlugOrId
+    ? `${basePath}/products/${productSlugOrId}`
+    : `${basePath}/products`;
 
   return (
     <div className="flex flex-col gap-5 border border-border bg-muted p-4 sm:flex-row sm:items-start sm:gap-6 sm:p-5">

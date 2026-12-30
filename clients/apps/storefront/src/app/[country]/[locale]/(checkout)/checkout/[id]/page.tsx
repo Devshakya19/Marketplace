@@ -13,6 +13,7 @@ import {
 import { getCustomer } from "@/lib/data/customer";
 import { getStore } from "@/lib/data/store";
 import type { CheckoutOrderFields } from "@/types/custom-fields";
+import { CheckoutSuccessScreen } from "./CheckoutSuccessScreen";
 import { StorefrontCheckoutView } from "./StorefrontCheckoutView";
 
 export interface CheckoutInitialData {
@@ -32,15 +33,20 @@ interface CheckoutPageProps {
   searchParams?: Promise<{
     product?: string;
     from_cart?: string;
+    payment_status?: string;
   }>;
 }
 
 async function CheckoutDataLoader({ params, searchParams }: CheckoutPageProps) {
   const [{ id, country: urlCountry, locale }, query] = await Promise.all([
     params.then(routeParams),
-    searchParams ?? Promise.resolve({} as { product?: string; from_cart?: string }),
+    searchParams ?? Promise.resolve({} as { product?: string; from_cart?: string; payment_status?: string }),
   ]);
   const basePath = `/${urlCountry}/${locale}`;
+
+  if (query.payment_status === "success") {
+    return <CheckoutSuccessScreen basePath={basePath} />;
+  }
 
   const [cart, customer, store] = await Promise.all([
     getCart(),
