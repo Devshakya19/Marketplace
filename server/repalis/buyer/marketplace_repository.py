@@ -1,7 +1,8 @@
 from typing import Literal
+from typing import Any
 from uuid import UUID
 
-from sqlalchemy import Select, and_, case, func, literal, or_, select
+from sqlalchemy import ColumnElement, Select, and_, case, func, literal, or_, select
 from sqlalchemy.orm import joinedload, selectinload, undefer
 
 from repalis.kit.repository import RepositoryBase
@@ -61,7 +62,7 @@ class MarketplaceProductRepository(RepositoryBase[Product]):
             else literal(0.0)
         )
 
-        order_clauses: list = []
+        order_clauses: list[Any] = []
         if clean_query and sort in (None, "", "relevance"):
             exact_boost = case(
                 (func.lower(Product.name) == clean_query.lower(), 3),
@@ -147,7 +148,7 @@ class MarketplaceProductRepository(RepositoryBase[Product]):
         if clean_query:
             pattern = f"%{clean_query}%"
             ts_query = func.websearch_to_tsquery("english", clean_query)
-            conditions = [
+            conditions: list[ColumnElement[bool]] = [
                 Product.name.ilike(pattern),
                 Product.description.ilike(pattern),
                 Organization.name.ilike(pattern),
@@ -187,7 +188,7 @@ class MarketplaceSellerRepository(RepositoryBase[Organization]):
         )
         if clean_query:
             pattern = f"%{clean_query}%"
-            conditions = [
+            conditions: list[ColumnElement[bool]] = [
                 Organization.name.ilike(pattern),
                 Organization.slug.ilike(pattern),
             ]

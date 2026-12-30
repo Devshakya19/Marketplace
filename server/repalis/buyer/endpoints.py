@@ -3,6 +3,7 @@ from pydantic import UUID4
 
 from repalis.authz.dependencies import AuthorizeWebUserRead, AuthorizeWebUserWrite
 from repalis.customer.service import customer as customer_service
+from repalis.payment_method.service import payment_method as payment_method_service
 from repalis.customer_portal.schemas.benefit_grant import (
     CustomerBenefitGrant,
     CustomerBenefitGrantAdapter,
@@ -295,4 +296,4 @@ async def delete_payment_method(
     if payment_method is None:
         raise ResourceNotFound()
 
-    await customer_service.delete_payment_method(session, payment_method)
+    await payment_method_service.delete(session, payment_method)
