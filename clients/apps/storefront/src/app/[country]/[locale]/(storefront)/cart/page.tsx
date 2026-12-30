@@ -8,21 +8,19 @@ import { CartOrderSummary } from "@/components/cart/CartOrderSummary";
 import { CartPageLineItem } from "@/components/cart/CartPageLineItem";
 import { IntentLink } from "@/components/navigation/IntentLink";
 import { Button } from "@/components/ui/button";
+import { ShoppingBag } from "@/components/ui/icons";
 import { useCart } from "@/contexts/CartContext";
 import { trackRemoveFromCart, trackViewCart } from "@/lib/analytics/gtm";
 import { extractBasePath } from "@/lib/utils/path";
 
 export default function CartPage() {
-  const { cart, loading, updating, itemCount, updateItem, removeItem } =
-    useCart();
+  const { cart, loading, updating, itemCount, removeItem } = useCart();
   const pathname = usePathname();
   const basePath = extractBasePath(pathname);
   const viewCartFiredRef = useRef(false);
   const t = useTranslations("cart");
   const tc = useTranslations("common");
-  const tp = useTranslations("policies");
 
-  // Track view_cart when cart loads with items
   useEffect(() => {
     if (
       !loading &&
@@ -44,72 +42,89 @@ export default function CartPage() {
 
   if (loading) {
     return (
-      <section className="w-full px-5 py-14 md:px-8">
-        <p className="text-body font-light text-muted-foreground">
-          {t("loadingCart")}
-        </p>
-      </section>
-    );
-  }
-
-  if (!cart?.items || cart.items.length === 0) {
-    return (
-      <section className="w-full px-5 py-10 md:px-8 lg:py-14">
-        <div className="mx-auto max-w-3xl border-y border-border py-16 text-center sm:py-24">
-          <h1 className="text-3xl leading-tight font-light tracking-tight break-words text-foreground md:text-4xl">
-            {t("emptyCart")}
-          </h1>
-          <p className="mx-auto mt-4 max-w-xl text-body font-light text-muted-foreground">
-            {t("emptyCartDescription")}
-          </p>
-          <div className="mt-10 flex flex-col items-center justify-center gap-4 sm:flex-row">
-            <Button className="min-w-56 px-8" asChild>
-              <IntentLink href={`${basePath}/products`}>
-                {tc("continueShopping")}
-              </IntentLink>
-            </Button>
-            <IntentLink
-              href={`${basePath}/policies/shipping-policy`}
-              className="text-sm font-light text-muted-foreground underline decoration-1 underline-offset-4 transition hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/50"
-            >
-              {tp("shippingPolicy")}
-            </IntentLink>
+      <section className="mx-auto w-full max-w-6xl px-5 py-10 md:px-8 lg:py-14">
+        <div className="space-y-4">
+          <div className="h-8 w-48 animate-pulse rounded-lg bg-muted" />
+          <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_22rem]">
+            <div className="space-y-4">
+              {[0, 1].map((idx) => (
+                <div
+                  key={idx}
+                  className="flex items-center gap-4 rounded-2xl border border-border/70 p-5"
+                >
+                  <div className="size-20 shrink-0 animate-pulse rounded-xl bg-muted" />
+                  <div className="flex-1 space-y-2.5">
+                    <div className="h-4 w-1/2 animate-pulse rounded bg-muted" />
+                    <div className="h-3 w-1/4 animate-pulse rounded bg-muted" />
+                  </div>
+                </div>
+              ))}
+            </div>
+            <div className="h-64 animate-pulse rounded-2xl border border-border/70 bg-muted/40" />
           </div>
         </div>
       </section>
     );
   }
 
+  if (!cart?.items || cart.items.length === 0) {
+    return (
+      <section className="mx-auto w-full max-w-6xl px-5 py-12 md:px-8 lg:py-20">
+        <div className="mx-auto flex max-w-lg flex-col items-center rounded-3xl border border-border/70 bg-muted/20 px-6 py-16 text-center sm:px-10">
+          <div className="flex size-16 items-center justify-center rounded-2xl border border-border/70 bg-background text-muted-foreground shadow-xs">
+            <ShoppingBag aria-hidden="true" className="size-7" />
+          </div>
+          <h1 className="mt-6 text-2xl font-medium tracking-tight text-foreground sm:text-3xl">
+            {t("emptyCart")}
+          </h1>
+          <p className="mt-2.5 max-w-sm text-sm leading-relaxed text-muted-foreground">
+            {t("emptyCartDescription")}
+          </p>
+          <Button
+            className="mt-8 h-11 rounded-full px-8 text-sm font-medium"
+            asChild
+          >
+            <IntentLink href={`${basePath}/products`}>
+              {tc("continueShopping")}
+            </IntentLink>
+          </Button>
+        </div>
+      </section>
+    );
+  }
+
   return (
-    <section className="w-full px-5 py-8 md:px-8 lg:py-12">
-      <div className="space-y-6 lg:space-y-8">
-        <header className="space-y-4">
-          <h1 className="text-3xl leading-tight font-light tracking-tight break-words text-foreground md:text-4xl">
-            {t("shoppingCart")}
-            <span className="ml-3 inline-block font-light text-muted-foreground">
+    <section className="mx-auto w-full max-w-6xl px-5 py-8 md:px-8 lg:py-12">
+      <div className="space-y-7 lg:space-y-9">
+        <header className="flex flex-wrap items-baseline justify-between gap-4 border-b border-border/70 pb-5">
+          <div className="flex items-center gap-3">
+            <h1 className="text-2xl font-medium tracking-tight text-foreground sm:text-3xl">
+              {t("shoppingCart")}
+            </h1>
+            <span className="inline-flex items-center rounded-full bg-muted px-3 py-0.5 text-xs font-medium text-muted-foreground tabular-nums">
               {t("itemCount", { count: itemCount })}
             </span>
-          </h1>
-          <p className="max-w-2xl text-body font-light text-muted-foreground">
-            {t("shippingNote")}
+          </div>
+          <p className="text-sm text-muted-foreground">
+            Instant digital access after payment
           </p>
         </header>
 
-        <div className="grid gap-10 lg:grid-cols-[minmax(0,1fr)_22rem] xl:grid-cols-[minmax(0,1fr)_24rem]">
-          <section>
-            <ul>
+        <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_23rem] xl:grid-cols-[minmax(0,1fr)_25rem]">
+          <section className="overflow-hidden rounded-2xl border border-border/80 bg-background">
+            <ul className="divide-y divide-border/60">
               {cart.items.map((item) => (
                 <CartPageLineItem
                   key={item.id}
                   item={item}
                   basePath={basePath}
                   disabled={updating}
-                  onQuantityChange={(quantity) => updateItem(item.id, quantity)}
                   onRemove={() => handleRemove(item)}
                 />
               ))}
             </ul>
           </section>
+
           <CartOrderSummary cart={cart} basePath={basePath} />
         </div>
       </div>

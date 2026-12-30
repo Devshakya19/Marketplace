@@ -55,6 +55,7 @@ export interface SellerCartGroup {
   items: CartLineWithSeller[];
   currencyTotals: Array<{ currency: string; amount: number; formatted: string }>;
   primaryProductId: string;
+  primaryProductName: string;
 }
 
 export function convertApproxMoney(
@@ -110,6 +111,7 @@ export function groupCartItemsBySeller(
       items: groupItems,
       currencyTotals: getCurrencyTotals(groupItems),
       primaryProductId: first?.product_id || first?.variant_id || "",
+      primaryProductName: first?.name || first?.seller_name || "Item",
     };
   });
 }

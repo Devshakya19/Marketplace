@@ -1,17 +1,21 @@
 "use client";
 
-import dynamic from "next/dynamic";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useTranslations } from "next-intl";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef } from "react";
 import { CartLineItemOptions } from "@/components/cart/CartLineItemOptions";
 import { CartPrice } from "@/components/cart/CartPrice";
-import { CartQuantitySelector } from "@/components/cart/CartQuantitySelector";
 import { LineItemGiftCardDetails } from "@/components/gift-cards/LineItemGiftCardDetails";
 import { IntentLink } from "@/components/navigation/IntentLink";
 import { Button } from "@/components/ui/button";
-import { ArrowRight, LockKeyhole, X } from "@/components/ui/icons";
+import {
+  ArrowRight,
+  LockKeyhole,
+  ShoppingBag,
+  Trash2,
+  X,
+} from "@/components/ui/icons";
 import { ProductImage } from "@/components/ui/product-image";
 import {
   Sheet,
@@ -25,26 +29,14 @@ import { useStore } from "@/contexts/StoreContext";
 import { useFormatMoney } from "@/hooks/useFormatMoney";
 import { useOpenOnceMounted } from "@/hooks/useLazyOverlay";
 import { trackRemoveFromCart, trackViewCart } from "@/lib/analytics/gtm";
+import { useLiveFxRates } from "@/lib/hooks/use-fx-rates";
 import {
   formatEstimatedCombinedTotal,
   getCurrencyTotals,
-  groupCartItemsBySeller,
 } from "@/lib/utils/currency-fx";
-import { useLiveFxRates } from "@/lib/hooks/use-fx-rates";
 import { extractBasePath } from "@/lib/utils/path";
 
-const ExpressCheckoutButton = dynamic(
-  () =>
-    import("@/components/checkout/ExpressCheckoutButton").then((m) => ({
-      default: m.ExpressCheckoutButton,
-    })),
-  { ssr: false },
-);
-
-const TOTAL_ROW_CLASS =
-  "flex items-center justify-between gap-4 text-body font-light text-muted-foreground max-lg:landscape:gap-2 max-lg:landscape:leading-4";
-
-/** The drawer itself. Rendered through `CartDrawer`, which loads it. */
+/** The slide-over cart drawer. Rendered through `CartDrawer`. */
 export function CartDrawerSheet() {
   const {
     cart,
@@ -53,36 +45,22 @@ export function CartDrawerSheet() {
     isOpen,
     closeCart,
     markCartShown,
-    updateItem,
     removeItem,
     itemCount,
-    refreshCart,
   } = useCart();
   const t = useTranslations("cart");
   const tc = useTranslations("common");
   const { currency: marketCurrency } = useStore();
   const formatMoney = useFormatMoney();
-  const [expressProcessing, setExpressProcessing] = useState(false);
   const pathname = usePathname();
   const basePath = extractBasePath(pathname);
   const sheetOpen = useOpenOnceMounted(isOpen);
   const viewCartFiredRef = useRef(false);
-  const prevPathnameRef = useRef(pathname);
 
-  // `CartDrawer` closes the drawer when navigating.
-  useEffect(() => {
-    if (prevPathnameRef.current !== pathname) {
-      prevPathnameRef.current = pathname;
-      setExpressProcessing(false);
-    }
-  }, [pathname]);
-
-  // `cart` changes when an item is added while the drawer is open.
   useEffect(() => {
     if (sheetOpen && cart) markCartShown();
   }, [sheetOpen, cart, markCartShown]);
 
-  // Track view_cart when drawer opens with items (fire once per open)
   useEffect(() => {
     if (
       isOpen &&
@@ -100,10 +78,8 @@ export function CartDrawerSheet() {
 
   const lineItems = cart?.items || [];
   const isEmpty = lineItems.length === 0;
-  const sellerGroups = groupCartItemsBySeller(lineItems);
   const currencyTotals = getCurrencyTotals(lineItems);
   const hasMultipleCurrencies = currencyTotals.length > 1;
-  const hasMultipleSellers = sellerGroups.length > 1;
   const fxRates = useLiveFxRates();
   const estimatedCombined = formatEstimatedCombinedTotal(
     lineItems,
@@ -119,17 +95,15 @@ export function CartDrawerSheet() {
       onOpenChange={(open) => {
         if (!open) {
           closeCart();
-          setExpressProcessing(false);
         }
       }}
     >
       <SheetContent
         side="right"
-        className="gap-0 overflow-hidden rounded-none bg-background p-0 text-body font-light text-foreground shadow-none outline-none data-[side=right]:w-full data-[side=right]:max-w-lg data-[side=right]:border-l-0 data-[side=right]:sm:max-w-lg max-lg:landscape:min-h-0"
-        overlayClassName="bg-black/45"
+        className="gap-0 overflow-hidden rounded-none border-l border-border/80 bg-background p-0 text-sm font-normal text-foreground shadow-2xl outline-none data-[side=right]:w-full data-[side=right]:max-w-[440px] data-[side=right]:sm:max-w-[460px] max-lg:landscape:min-h-0"
+        overlayClassName="bg-black/40 backdrop-blur-[2px]"
         showCloseButton={false}
         aria-describedby={undefined}
-        // An Escape that cancels a typed quantity must not close the cart.
         onEscapeKeyDown={(event) => {
           if (
             event.target instanceof Element &&
@@ -139,122 +113,128 @@ export function CartDrawerSheet() {
           }
         }}
       >
-        <SheetHeader className="relative block shrink-0 gap-0 border-b-0 p-0">
-          <div className="flex min-h-16 items-center gap-3 border-b border-border px-4 sm:min-h-20 sm:gap-3.5 sm:px-5 max-lg:landscape:min-h-12 max-lg:landscape:gap-2 max-lg:landscape:px-3">
-            <SheetTitle className="flex min-w-0 flex-wrap items-baseline gap-x-2 gap-y-1 sm:gap-x-3">
-              <span className="text-2xl leading-none font-light tracking-tight text-foreground max-lg:landscape:text-xl">
+        <SheetHeader className="relative block shrink-0 gap-0 border-b border-border/80 bg-background px-5 py-4 sm:px-6 sm:py-5">
+          <div className="flex items-center justify-between gap-3">
+            <SheetTitle className="flex min-w-0 items-center gap-2.5">
+              <span className="text-lg font-medium tracking-tight text-foreground sm:text-xl">
                 {t("cart")}
               </span>
-              {!loading && (
-                <span className="text-2xl leading-none font-light tracking-tight text-muted-foreground max-lg:landscape:text-xl">
+              {!loading && itemCount > 0 && (
+                <span className="inline-flex items-center rounded-full bg-muted px-2.5 py-0.5 text-xs font-medium text-muted-foreground tabular-nums">
                   {t("itemCount", { count: itemCount })}
                 </span>
               )}
             </SheetTitle>
             <SheetClose
               aria-label={t("closeCart")}
-              className="relative ml-auto h-fit w-fit shrink-0 cursor-pointer p-0 text-foreground transition-colors before:absolute before:top-1/2 before:left-1/2 before:h-full before:min-h-11 before:w-full before:min-w-11 before:-translate-x-1/2 before:-translate-y-1/2 before:content-[''] hover:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/50 disabled:opacity-50"
+              className="inline-flex size-9 shrink-0 cursor-pointer items-center justify-center rounded-full text-muted-foreground transition-colors hover:bg-muted hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/50 disabled:opacity-50"
             >
-              <X
-                aria-hidden="true"
-                className="pointer-events-none block size-5 shrink-0"
-              />
+              <X aria-hidden="true" className="size-4.5" />
             </SheetClose>
           </div>
         </SheetHeader>
 
         <div className="flex min-h-0 flex-1 flex-col">
-          <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain">
+          <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-5 py-4 sm:px-6">
             {loading ? (
-              <p className="px-5 py-6 text-body font-light text-muted-foreground">
-                {t("loadingCart")}
-              </p>
+              <div className="space-y-4 py-2">
+                {[0, 1].map((idx) => (
+                  <div
+                    key={idx}
+                    className="flex items-center gap-3.5 rounded-2xl border border-border/60 p-3.5"
+                  >
+                    <div className="size-16 shrink-0 animate-pulse rounded-xl bg-muted" />
+                    <div className="flex-1 space-y-2">
+                      <div className="h-4 w-2/3 animate-pulse rounded bg-muted" />
+                      <div className="h-3 w-1/3 animate-pulse rounded bg-muted" />
+                    </div>
+                  </div>
+                ))}
+              </div>
             ) : isEmpty ? (
-              <div className="flex min-h-full flex-col items-center justify-center px-5 py-16 text-center">
-                <h2 className="mt-7 text-2xl font-light tracking-tight text-foreground">
+              <div className="flex min-h-full flex-col items-center justify-center px-4 py-16 text-center">
+                <div className="flex size-14 items-center justify-center rounded-2xl border border-border/70 bg-muted/50 text-muted-foreground">
+                  <ShoppingBag aria-hidden="true" className="size-6" />
+                </div>
+                <h2 className="mt-5 text-lg font-medium tracking-tight text-foreground">
                   {t("emptyCart")}
                 </h2>
-                <p className="mt-4 max-w-md text-body font-light text-muted-foreground">
+                <p className="mt-2 max-w-xs text-sm text-muted-foreground">
                   {t("emptyCartDescription")}
                 </p>
-                <Button className="mt-8 px-8" asChild>
+                <Button
+                  className="mt-7 h-10 rounded-full px-7 text-sm font-medium"
+                  asChild
+                >
                   <IntentLink href={`${basePath}/products`} onClick={closeCart}>
                     {tc("continueShopping")}
                   </IntentLink>
                 </Button>
               </div>
             ) : (
-              <ul>
+              <ul className="divide-y divide-border/70">
                 {lineItems.map((item) => {
                   const productHref = `${basePath}/products/${item.slug}`;
                   return (
-                    <li
-                      key={item.id}
-                      className="px-4 sm:px-5 max-lg:landscape:px-3"
-                    >
-                      <div className="flex items-stretch gap-3 border-b border-border py-4 last:border-b-0 sm:gap-4 sm:py-6 max-lg:landscape:gap-2 max-lg:landscape:py-3">
-                        {/* The name link below carries the accessible name;
-                            this one repeats it for pointer users only. */}
+                    <li key={item.id} className="py-4 first:pt-1 last:pb-1">
+                      <div className="flex items-start gap-3.5">
                         <IntentLink
                           href={productHref}
                           onClick={closeCart}
                           tabIndex={-1}
                           aria-hidden="true"
-                          className="relative block aspect-[4/3] w-20 shrink-0 overflow-hidden bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/50 sm:w-24 max-lg:landscape:w-16"
+                          className="relative block size-16 shrink-0 overflow-hidden rounded-xl border border-border/60 bg-muted/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/50 sm:size-18"
                         >
                           <ProductImage
                             src={item.thumbnail_url}
                             alt={item.name}
                             fill
-                            className="h-full w-full object-contain object-center p-1"
-                            sizes="(min-width: 640px) 96px, 80px"
+                            className="h-full w-full object-contain object-center p-1.5"
+                            sizes="72px"
                           />
                         </IntentLink>
 
                         <div className="flex min-w-0 flex-1 flex-col">
-                          <div className="grid grid-cols-[minmax(0,1fr)_max-content] items-start gap-x-2 sm:gap-x-4">
+                          <div className="flex items-start justify-between gap-3">
                             <div className="min-w-0">
                               <IntentLink
                                 href={productHref}
                                 onClick={closeCart}
-                                className="block text-body font-light text-foreground transition hover:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/50 sm:leading-5 max-lg:landscape:leading-4"
+                                className="line-clamp-2 text-sm font-medium leading-snug text-foreground transition-colors hover:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/50"
                               >
                                 {item.name}
                               </IntentLink>
+                              {item.seller_name && (
+                                <p className="mt-0.5 truncate text-xs text-muted-foreground">
+                                  {item.seller_name}
+                                </p>
+                              )}
                               <CartLineItemOptions
                                 item={item}
-                                className="mt-0.5 flex flex-wrap items-center gap-x-2 gap-y-0.5 text-sm font-light leading-5 text-muted-foreground sm:mt-1 sm:gap-x-2.5 sm:gap-y-1 sm:leading-5 max-lg:landscape:mt-0.5 max-lg:landscape:gap-x-2 max-lg:landscape:gap-y-0.5 max-lg:landscape:leading-4"
-                                optionClassName="inline-flex items-center gap-x-2 sm:gap-x-3 max-lg:landscape:gap-x-2"
+                                className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-0.5 text-xs text-muted-foreground"
+                                optionClassName="inline-flex items-center gap-x-2"
                               />
                               <LineItemGiftCardDetails item={item} />
                             </div>
 
-                            <div className="flex shrink-0 items-start text-right">
+                            <div className="shrink-0 text-right">
                               <CartPrice
                                 amount={item.total}
                                 compareAtAmount={item.compare_at_amount}
                                 currency={item.currency}
                                 variant="detail"
-                                className="text-body font-light"
+                                className="text-sm font-medium tabular-nums"
                               />
                             </div>
                           </div>
 
-                          <div className="mt-auto flex flex-wrap items-end gap-x-3 gap-y-2 pt-3 sm:gap-x-5 sm:gap-y-4 sm:pt-6 max-lg:landscape:gap-x-2 max-lg:landscape:gap-y-2 max-lg:landscape:pt-2">
-                            <CartQuantitySelector
-                              size="drawer"
-                              quantity={item.quantity}
-                              onQuantityChange={(quantity) =>
-                                updateItem(item.id, quantity)
-                              }
-                              disabled={updating}
-                            />
+                          <div className="mt-2.5 flex items-center justify-end">
                             <button
                               type="button"
                               aria-label={t("removeItemLabel", {
                                 name: item.name,
                               })}
-                              className="pb-0.5 text-sm font-light text-muted-foreground underline decoration-1 underline-offset-4 transition hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/50 disabled:cursor-not-allowed disabled:opacity-50 sm:pb-1"
+                              className="inline-flex items-center gap-1 rounded-full px-2 py-1 text-xs font-medium text-muted-foreground transition-colors hover:bg-destructive/10 hover:text-destructive focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/50 disabled:cursor-not-allowed disabled:opacity-50"
                               disabled={updating}
                               onClick={async () => {
                                 await removeItem(item.id);
@@ -263,7 +243,11 @@ export function CartDrawerSheet() {
                                 }
                               }}
                             >
-                              {tc("remove")}
+                              <Trash2
+                                aria-hidden="true"
+                                className="size-3.5"
+                              />
+                              <span>{tc("remove")}</span>
                             </button>
                           </div>
                         </div>
@@ -276,108 +260,71 @@ export function CartDrawerSheet() {
           </div>
 
           {!isEmpty && !loading && cart && (
-            <div className="shrink-0 border-t border-border bg-background max-lg:landscape:min-h-0 max-lg:landscape:max-h-[50dvh] max-lg:landscape:overflow-y-auto max-lg:landscape:overscroll-contain">
-                  <div className="space-y-2 px-4 pt-3 pb-3 sm:px-5 sm:pt-5 sm:pb-5 max-lg:landscape:space-y-1.5 max-lg:landscape:px-3 max-lg:landscape:pt-2 max-lg:landscape:pb-2">
-                {!expressProcessing && (
-                  <>
-                    <div className={TOTAL_ROW_CLASS}>
-                      <span>{tc("subtotal")}</span>
-                      <span className="text-right text-foreground">
-                        {currencyTotals.length > 0
-                          ? currencyTotals.map((ct) => ct.formatted).join(" + ")
-                          : formatMoney(cart.item_total, cart.currency)}
-                      </span>
-                    </div>
-                    {hasDiscount && (
-                      <div className={TOTAL_ROW_CLASS}>
-                        <span>{tc("discount")}</span>
-                        <span className="text-foreground">
-                          {formatMoney(cart.discount_total, cart.currency)}
-                        </span>
-                      </div>
-                    )}
-                    <div className={TOTAL_ROW_CLASS}>
-                      <span>{tc("shipping")}</span>
-                      <span className="text-foreground">
-                        {t("shippingCalculatedAtCheckout")}
-                      </span>
-                    </div>
-                    <div className="border-t border-border pt-3 sm:pt-5 max-lg:landscape:pt-2">
-                      <div className="flex items-center justify-between gap-4 text-body font-normal text-foreground max-lg:landscape:gap-2">
-                        <span>{tc("total")}</span>
-                        <span className="text-right tabular-nums">
-                          {hasMultipleCurrencies
-                            ? estimatedCombined
-                              ? `≈ ${estimatedCombined.formatted} ${estimatedCombined.targetCurrency}`
-                              : currencyTotals.map((ct) => ct.formatted).join(" + ")
-                            : currencyTotals[0]?.formatted ??
-                              formatMoney(cart.total, cart.currency)}
-                        </span>
-                      </div>
-                      {hasMultipleCurrencies && (
-                        <p className="mt-1 text-xs font-light text-muted-foreground">
-                          Mixed currencies converted at estimated rate. Each
-                          seller settles in their own currency.
-                        </p>
-                      )}
-                    </div>
-                  </>
+            <div className="shrink-0 border-t border-border/80 bg-muted/25 px-5 py-4 sm:px-6 sm:py-5 max-lg:landscape:max-h-[50dvh] max-lg:landscape:overflow-y-auto">
+              <div className="space-y-2 text-sm">
+                <div className="flex items-center justify-between gap-4 text-muted-foreground">
+                  <span>{tc("subtotal")}</span>
+                  <span className="font-medium text-foreground tabular-nums">
+                    {currencyTotals.length > 0
+                      ? currencyTotals.map((ct) => ct.formatted).join(" + ")
+                      : formatMoney(cart.item_total, cart.currency)}
+                  </span>
+                </div>
+
+                {hasDiscount && (
+                  <div className="flex items-center justify-between gap-4 text-muted-foreground">
+                    <span>{tc("discount")}</span>
+                    <span className="font-medium text-emerald-600 tabular-nums">
+                      {formatMoney(cart.discount_total, cart.currency)}
+                    </span>
+                  </div>
                 )}
 
-                {!expressProcessing && (
-                  <>
-                    {hasMultipleSellers ? (
-                      <div className="mt-3 space-y-2 sm:mt-4">
-                        {sellerGroups.map((group) => (
-                          <Button
-                            key={group.sellerKey}
-                            variant="default"
-                            className="w-full justify-between"
-                            asChild
-                          >
-                            <Link
-                              href={`${basePath}/checkout/direct?product=${encodeURIComponent(group.primaryProductId)}&from_cart=1`}
-                              onClick={closeCart}
-                            >
-                              <span className="truncate">
-                                Checkout {group.sellerName}
-                              </span>
-                              <span className="shrink-0 tabular-nums">
-                                {group.currencyTotals
-                                  .map((ct) => ct.formatted)
-                                  .join(" + ")}
-                              </span>
-                            </Link>
-                          </Button>
-                        ))}
-                      </div>
-                    ) : (
-                      <Button
-                        className="mt-3 w-full sm:mt-5 max-lg:landscape:mt-2 max-lg:landscape:h-11"
-                        asChild
-                      >
-                        <Link
-                          href={`${basePath}/checkout/${cart.id}`}
-                          onClick={closeCart}
-                        >
-                          <span>{t("checkout")}</span>
-                          <ArrowRight aria-hidden="true" className="size-5" />
-                        </Link>
-                      </Button>
-                    )}
-                    <Link
-                      href={`${basePath}/cart`}
-                      onClick={closeCart}
-                      className="mt-3 inline-flex w-full justify-center text-center text-sm font-light text-muted-foreground underline decoration-1 underline-offset-4 transition hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/50 max-lg:landscape:mt-2"
-                    >
-                      {t("viewCart")}
-                    </Link>
-                  </>
+                <div className="flex items-center justify-between gap-4 border-t border-border/70 pt-3">
+                  <span className="text-base font-medium text-foreground">
+                    {tc("total")}
+                  </span>
+                  <span className="text-base font-semibold text-foreground tabular-nums">
+                    {hasMultipleCurrencies
+                      ? estimatedCombined
+                        ? `≈ ${estimatedCombined.formatted} ${estimatedCombined.targetCurrency}`
+                        : currencyTotals.map((ct) => ct.formatted).join(" + ")
+                      : currencyTotals[0]?.formatted ??
+                        formatMoney(cart.total, cart.currency)}
+                  </span>
+                </div>
+
+                {hasMultipleCurrencies && (
+                  <p className="text-xs leading-relaxed text-muted-foreground">
+                    Estimated using live FX rates. Each seller settles in their
+                    own currency at checkout.
+                  </p>
                 )}
               </div>
-              <div className="flex flex-wrap items-center justify-center gap-x-5 gap-y-2 border-t border-border px-4 py-3 text-sm font-light leading-5 text-muted-foreground sm:gap-2 sm:px-5 sm:pt-5 sm:pb-5 max-lg:landscape:gap-x-3 max-lg:landscape:gap-y-1 max-lg:landscape:px-3 max-lg:landscape:pt-2 max-lg:landscape:pb-2 max-lg:landscape:leading-4">
-                <span className="inline-flex items-center gap-1.5 sm:gap-2">
-                  <LockKeyhole aria-hidden="true" className="size-4" />
+
+              <Button
+                className="mt-4 h-11 w-full rounded-full text-sm font-medium normal-case"
+                asChild
+              >
+                <Link
+                  href={`${basePath}/checkout/${cart.id}`}
+                  onClick={closeCart}
+                >
+                  <span>{t("checkout")}</span>
+                  <ArrowRight aria-hidden="true" className="size-4.5" />
+                </Link>
+              </Button>
+
+              <div className="mt-3.5 flex items-center justify-between gap-3 text-xs text-muted-foreground">
+                <Link
+                  href={`${basePath}/cart`}
+                  onClick={closeCart}
+                  className="font-medium text-foreground underline decoration-border underline-offset-4 transition-colors hover:decoration-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/50"
+                >
+                  {t("viewCart")}
+                </Link>
+                <span className="inline-flex items-center gap-1.5">
+                  <LockKeyhole aria-hidden="true" className="size-3.5" />
                   {t("secureCheckout")}
                 </span>
               </div>
@@ -385,10 +332,9 @@ export function CartDrawerSheet() {
           )}
         </div>
 
-        {/* Blocks the drawer while a cart change is on its way */}
         {updating && (
-          <div className="absolute inset-0 flex items-center justify-center bg-background/50">
-            <div className="size-6 animate-spin rounded-full border border-foreground border-t-transparent motion-reduce:animate-none" />
+          <div className="absolute inset-0 flex items-center justify-center bg-background/60 backdrop-blur-[1px]">
+            <div className="size-6 animate-spin rounded-full border-2 border-foreground border-t-transparent motion-reduce:animate-none" />
           </div>
         )}
       </SheetContent>
