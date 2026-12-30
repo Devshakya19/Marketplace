@@ -6,7 +6,7 @@ import httpx
 import structlog
 from redis.exceptions import RedisError
 
-from repalis.kit.currency import PresentmentCurrency
+from repalis.kit.currency import PresentmentCurrency, get_currency_decimal_factor
 from repalis.redis import Redis
 
 log = structlog.get_logger(__name__)
@@ -137,3 +137,32 @@ async def get_usd_fx_rates(
             pass
 
     return dict(_FALLBACK_USD_RATES), "fallback", now_iso
+
+
+def convert_minor_amount(
+    amount_minor: int,
+    from_currency: str,
+    to_currency: str,
+    usd_rates: dict[str, float],
+) -> tuple[int, float]:
+    """Convert minor units between currencies using USD-based rates.
+
+    Returns `(converted_minor_amount, cross_rate)`.
+    """
+    from_code = from_currency.upper()
+    to_code = to_currency.upper()
+    if from_code == to_code:
+        return amount_minor, 1.0
+
+    from_rate = usd_rates.get(from_code) or _FALLBACK_USD_RATES.get(from_code)
+    to_rate = usd_rates.get(to_code) or _FALLBACK_USD_RATES.get(to_code)
+    if not from_rate or not to_rate:
+        return amount_minor, 1.0
+
+    from_factor = get_currency_decimal_factor(from_code)
+    to_factor = get_currency_decimal_factor(to_code)
+    major_from = amount_minor / from_factor
+    cross_rate = to_rate / from_rate
+    converted_minor = round(major_from * cross_rate * to_factor)
+    return max(0, converted_minor), cross_rate
+
