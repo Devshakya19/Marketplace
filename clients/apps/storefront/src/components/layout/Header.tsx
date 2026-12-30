@@ -3,7 +3,6 @@ import dynamic from "next/dynamic";
 import Link from "next/link";
 import { getTranslations } from "next-intl/server";
 import type { ReactNode } from "react";
-import { AnnouncementBar } from "@/components/layout/AnnouncementBar";
 import { CartButton } from "@/components/layout/CartButton";
 import {
   DesktopMegaMenu,
@@ -26,14 +25,6 @@ const LazyMobileMenu = dynamic(
   {
     loading: () => <div aria-hidden="true" className="size-6 xl:hidden" />,
   },
-);
-
-const LazyRegionPreferences = dynamic(
-  () =>
-    import("@/components/layout/RegionPreferences").then((mod) => ({
-      default: mod.RegionPreferences,
-    })),
-  { loading: () => null },
 );
 
 interface HeaderProps {
@@ -105,19 +96,13 @@ export async function Header({
   mobileNavigation,
   desktopNavigation,
 }: HeaderProps) {
-  const [t, ta, store] = await Promise.all([
+  const [t, store] = await Promise.all([
     getTranslations({ locale, namespace: "header" }),
-    getTranslations({ locale, namespace: "announcement" }),
     getStore(locale),
   ]);
 
   return (
     <header className="sticky top-0 z-30 bg-background">
-      <AnnouncementBar
-        label={ta("label")}
-        messages={[ta("newArrivals")]}
-        aside={<LazyRegionPreferences variant="header" />}
-      />
       {/* Its height is --site-header-height in globals.css. */}
       <div className="border-b border-border bg-background">
         <div className="flex h-16 w-full items-center gap-4 px-5 md:gap-6 md:px-8 xl:h-18 xl:gap-8">
