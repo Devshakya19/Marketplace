@@ -214,7 +214,7 @@ services:
       dockerfile: dev/docker/Dockerfile.web.dev
     entrypoint: ["sh", "-c"]
     command:
-      - cd /app/clients && pnpm install --no-frozen-lockfile && exec pnpm --filter @repalis/storefront dev
+      - cd /app/clients && pnpm --config.ignore-scripts=true --filter @repalis/storefront... install --no-frozen-lockfile && exec pnpm --filter @repalis/storefront dev
     env_file: *common-env-file
     environment:
       NODE_OPTIONS: "--max-old-space-size=2048"
@@ -226,6 +226,7 @@ services:
     volumes:
       - ../../clients:/app/clients:cached
       - ../../dev:/app/dev:cached
+      - ../../sdk:/app/sdk:cached
       - storefront_node_modules:/app/clients/node_modules
       - storefront_next_cache:/app/clients/apps/storefront/.next
     ports:

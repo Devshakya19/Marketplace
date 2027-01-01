@@ -1,12 +1,19 @@
+'use client'
+
 import { ArrowOutwardOutlined } from '@repalis/orbit/icons'
 import { Grid, Text } from '@repalis/orbit'
 import { Box } from '@repalis/orbit/Box'
 import Link from 'next/link'
-import { PropsWithChildren } from 'react'
+import { PropsWithChildren, useEffect, useState } from 'react'
 import { RepalisLogotype } from '../Layout/Public/RepalisLogotype'
 import { CookiePreferencesButton } from '../Privacy/CookiePreferencesButton'
 
 const Footer = () => {
+  const [year, setYear] = useState(2026)
+
+  useEffect(() => {
+    setYear(new Date().getFullYear())
+  }, [])
   return (
     <Box
       as="footer"
@@ -72,7 +79,7 @@ const Footer = () => {
               </Box>
             </Link>
             <Text variant="body" color="muted">
-              &copy; Repalis {new Date().getFullYear()}
+              &copy; Repalis {year}
             </Text>
           </Box>
         </Box>
